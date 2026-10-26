@@ -222,14 +222,14 @@ export function ChatPanel() {
             </div>
             {unseen > 0 && (
               <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center">
-                <button
+                <Button
                   type="button"
                   onClick={jumpToLatest}
-                  className="animate-chat-in pointer-events-auto flex items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-xs font-medium text-primary-foreground shadow-lg outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+                  className="animate-chat-in pointer-events-auto h-auto gap-1.5 rounded-full px-3 py-1.5 text-xs shadow-lg"
                 >
                   <ArrowDownIcon className="size-3.5" />
                   {t("newMessages", { count: unseen })}
-                </button>
+                </Button>
               </div>
             )}
           </div>

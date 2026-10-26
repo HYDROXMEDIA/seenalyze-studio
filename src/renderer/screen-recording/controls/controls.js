@@ -1,6 +1,8 @@
 import { initI18n, t } from '../shared/i18n.js';
+import { installButtonMotion } from '../shared/button-motion.js';
 
 initI18n();
+installButtonMotion();
 
 const api = window.recordingControls;
 const timeElement = document.getElementById('time');

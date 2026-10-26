@@ -70,6 +70,22 @@
   /* White text on live badges and buttons reads at 5:1 (0.63 was 3.9). */
   --live: oklch(0.57 0.23 25);
   --surface: oklch(0.985 0 0);
+  /* Buttons (press, hover glow, label swap): a fast-starting, soft-settling curve moves visibly on the first
+     frame of a press. The durations collapse to 0 under Reduce Motion, so every transition built on them is
+     instant. */
+  --motion-press: 300ms;
+  --motion-glow: 400ms;
+  --motion-label: 450ms;
+  --motion-ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-press: 0ms;
+    --motion-glow: 0ms;
+    --motion-label: 0ms;
+  }
 }
 
 .dark {
@@ -654,10 +670,10 @@
   line-height: 1.3;
   cursor: pointer;
   outline: none;
-  transition: scale 120ms ease;
+  transition: scale var(--motion-press) var(--motion-ease-soft);
 }
 
-.signin-cta:active {
+.signin-cta:active:not(:disabled) {
   scale: 0.98;
 }
 
@@ -679,16 +695,22 @@
     inset -28px 0 34px -28px rgba(255, 255, 255, 0.6),
     inset 0 0 18px rgba(255, 255, 255, 0.08);
   opacity: 0;
-  transition: opacity 500ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity var(--motion-glow) var(--motion-ease-expo);
 }
 
-.signin-cta:focus-visible::after {
+.signin-cta:focus-visible:not(:disabled)::after {
   opacity: 1;
 }
 
 @media (hover: hover) {
-  .signin-cta:hover::after {
+  .signin-cta:hover:not(:disabled)::after {
     opacity: 1;
+  }
+}
+
+@media (forced-colors: active) {
+  .signin-cta::after {
+    display: none;
   }
 }
 
@@ -764,7 +786,7 @@
 .swap-piece > span {
   grid-area: 1 / 1;
   white-space: pre;
-  transition: transform 450ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform var(--motion-label) var(--motion-ease-expo);
   transition-delay: var(--swap-delay, 0ms);
 }
 
@@ -773,10 +795,10 @@
 }
 
 @media (hover: hover) {
-  button:hover:not(:disabled) .swap-piece > span:first-child {
+  button:hover:not(:disabled):not([aria-disabled="true"]) .swap-piece > span:first-child {
     transform: translateY(-130%);
   }
-  button:hover:not(:disabled) .swap-piece > span + span {
+  button:hover:not(:disabled):not([aria-disabled="true"]) .swap-piece > span + span {
     transform: none;
   }
 }
@@ -798,11 +820,99 @@ button:focus-visible .swap-piece > span + span {
   .signin-cta::after {
     transition: none;
   }
+  .signin-cta:active {
+    scale: 1;
+  }
   .swap-piece > span {
     transition: none;
     transform: none !important;
   }
   .swap-piece > span + span {
     visibility: hidden;
+  }
+}
+
+/*
+ * Shared Button (components/ui/button.tsx). Utilities such as `scale-*` or `opacity-*` on a particular button
+ * still win over these defaults because this sits in the components layer.
+ *
+ * - Press: the button scales in on pointer-down (icon-only buttons deeper, so it reads at their size) and
+ *   springs back on release. Disabled buttons never animate.
+ * - Glow: a thin ring with soft inner edge light on a layer that only fades (opacity), so lighting up never
+ *   repaints the button or shifts its layout. Filled buttons glow brightly in their text colour; outlined and
+ *   secondary ones get a quieter ring in the foreground colour. Ghost buttons have none.
+ */
+@layer components {
+  [data-slot="button"] {
+    position: relative;
+    transition:
+      background-color var(--motion-press) var(--motion-ease-soft),
+      color var(--motion-press) var(--motion-ease-soft),
+      border-color var(--motion-press) var(--motion-ease-soft),
+      opacity 160ms ease,
+      scale var(--motion-press) var(--motion-ease-soft),
+      box-shadow 160ms ease;
+  }
+  [data-slot="button"]:active:not(:disabled):not([aria-disabled="true"]) {
+    scale: 0.98;
+  }
+  [data-slot="button"][data-size="icon"]:active:not(:disabled):not([aria-disabled="true"]),
+  [data-slot="button"][data-size="icon-sm"]:active:not(:disabled):not([aria-disabled="true"]) {
+    scale: 0.94;
+  }
+
+  [data-slot="button"][data-variant="default"],
+  [data-slot="button"][data-variant="destructive"],
+  [data-slot="button"][data-variant="live"],
+  [data-slot="button"][data-variant="outline"],
+  [data-slot="button"][data-variant="secondary"] {
+    --btn-glow: var(--foreground);
+    --btn-glow-edge: 34%;
+  }
+  [data-slot="button"][data-variant="default"] {
+    --btn-glow: var(--primary-foreground);
+    --btn-glow-edge: 62%;
+  }
+  [data-slot="button"][data-variant="destructive"],
+  [data-slot="button"][data-variant="live"] {
+    --btn-glow: rgb(255 255 255 / 0.92);
+    --btn-glow-edge: 62%;
+  }
+  [data-slot="button"][data-variant="default"]::after,
+  [data-slot="button"][data-variant="destructive"]::after,
+  [data-slot="button"][data-variant="live"]::after,
+  [data-slot="button"][data-variant="outline"]::after,
+  [data-slot="button"][data-variant="secondary"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow:
+      inset 0 0 0 1px var(--btn-glow),
+      inset 28px 0 34px -28px color-mix(in srgb, var(--btn-glow) var(--btn-glow-edge), transparent),
+      inset -28px 0 34px -28px color-mix(in srgb, var(--btn-glow) var(--btn-glow-edge), transparent),
+      inset 0 0 18px color-mix(in srgb, var(--btn-glow) 8%, transparent);
+    opacity: 0;
+    transition: opacity var(--motion-glow) var(--motion-ease-expo);
+  }
+  @media (hover: hover) {
+    [data-slot="button"][data-variant]:not([data-variant="ghost"]):hover:not(:disabled):not([aria-disabled="true"])::after {
+      opacity: 1;
+    }
+  }
+  [data-slot="button"][data-variant]:not([data-variant="ghost"]):focus-visible:not(:disabled):not([aria-disabled="true"])::after {
+    opacity: 1;
+  }
+  @media (forced-colors: active) {
+    [data-slot="button"]::after {
+      display: none;
+    }
+  }
+  /* Reduce Motion: no press scale; the glow and label swap use the collapsed motion tokens. */
+  @media (prefers-reduced-motion: reduce) {
+    [data-slot="button"]:active:not(:disabled):not([aria-disabled="true"]) {
+      scale: 1;
+    }
   }
 }

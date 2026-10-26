@@ -1,0 +1,143 @@
+/* Button motion for the screen-recording windows (see button-motion.js): press scale on every button,
+   hover and keyboard-focus glow on filled and control-surface text buttons, and the label swap. Only
+   transform and opacity change, so no button or its neighbours ever resize or move. */
+
+:root {
+  --motion-press: 300ms;
+  --motion-glow: 400ms;
+  --motion-label: 450ms;
+  --motion-ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-press: 0ms;
+    --motion-glow: 0ms;
+    --motion-label: 0ms;
+  }
+}
+
+/* Press: the button scales in on pointer-down and springs back on release. Icon-only buttons press deeper
+   so the feedback reads at their size. Choice buttons (radios) and disabled buttons never animate. */
+button {
+  transition-property: background-color, color, border-color, filter, opacity, scale;
+  transition-duration: var(--motion-press);
+  transition-timing-function: var(--motion-ease-soft);
+}
+button:not([role='radio']):active:not(:disabled):not([aria-disabled='true']) {
+  scale: 0.98;
+}
+button:is(.icon-button, .control, .stop, .record-more, .toolbar-close):active:not(:disabled):not([aria-disabled='true']) {
+  scale: 0.94;
+}
+
+/* Glow: a thin ring with soft inner edge light, drawn on a layer that only fades (opacity). */
+.primary-button,
+.danger-button,
+.text-button,
+.tool-button,
+.capture-button {
+  position: relative;
+  --btn-glow: var(--text, #fff);
+  --btn-glow-edge: 34%;
+}
+.primary-button {
+  --btn-glow: var(--accent-ink, #fff);
+  --btn-glow-edge: 62%;
+}
+.danger-button,
+.capture-button {
+  --btn-glow: rgb(255 255 255 / 0.92);
+  --btn-glow-edge: 62%;
+}
+.primary-button::after,
+.danger-button::after,
+.text-button::after,
+.tool-button::after,
+.capture-button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 1px var(--btn-glow),
+    inset 28px 0 34px -28px color-mix(in srgb, var(--btn-glow) var(--btn-glow-edge), transparent),
+    inset -28px 0 34px -28px color-mix(in srgb, var(--btn-glow) var(--btn-glow-edge), transparent),
+    inset 0 0 18px color-mix(in srgb, var(--btn-glow) 8%, transparent);
+  opacity: 0;
+  transition: opacity var(--motion-glow) var(--motion-ease-expo);
+}
+@media (hover: hover) {
+  :is(.primary-button, .danger-button, .text-button, .tool-button, .capture-button):hover:not(:disabled):not([aria-disabled='true'])::after {
+    opacity: 1;
+  }
+}
+:is(.primary-button, .danger-button, .text-button, .tool-button, .capture-button):focus-visible:not(:disabled):not([aria-disabled='true'])::after {
+  opacity: 1;
+}
+@media (forced-colors: active) {
+  :is(.primary-button, .danger-button, .text-button, .tool-button, .capture-button)::after {
+    display: none;
+  }
+}
+
+/* Label swap: on hover or keyboard focus each character slides up out of its box while an identical copy
+   rises into place, one after another. Every box keeps the label's own line height. */
+.swap-label > .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.swap-word {
+  display: inline-flex;
+  white-space: nowrap;
+}
+.swap-piece {
+  display: inline-grid;
+  /* A little room past the box so accents and descenders are never cut, still hiding the copies. */
+  overflow: clip;
+  overflow-clip-margin: 0.2em;
+}
+.swap-piece > span {
+  grid-area: 1 / 1;
+  white-space: pre;
+  transition: transform var(--motion-label) var(--motion-ease-expo);
+  transition-delay: var(--swap-delay, 0ms);
+}
+.swap-piece > span + span {
+  transform: translateY(130%);
+}
+@media (hover: hover) {
+  button:hover:not(:disabled):not([aria-disabled='true']) .swap-piece > span:first-child {
+    transform: translateY(-130%);
+  }
+  button:hover:not(:disabled):not([aria-disabled='true']) .swap-piece > span + span {
+    transform: none;
+  }
+}
+button:focus-visible .swap-piece > span:first-child {
+  transform: translateY(-130%);
+}
+button:focus-visible .swap-piece > span + span {
+  transform: none;
+}
+
+/* Reduce Motion: no press scale, and the label stays put (the copy is never shown). `!important` beats the
+   hover and focus rules above whatever their specificity. */
+@media (prefers-reduced-motion: reduce) {
+  button:active:not(:disabled):not([aria-disabled='true']) {
+    scale: 1 !important;
+  }
+  .swap-piece > span {
+    transition: none;
+    transform: none !important;
+  }
+  .swap-piece > span + span {
+    visibility: hidden;
+  }
+}

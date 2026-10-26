@@ -2,6 +2,7 @@ import { normalizeCaptions, subtitleText } from './captions.js';
 import { t, formatNumber, initI18n, onLocaleChange } from '../shared/i18n.js';
 import { installSelectMenus } from '../shared/select-menu.js';
 import { installTooltips } from '../shared/tooltip.js';
+import { installButtonMotion } from '../shared/button-motion.js';
 import {
   ASPECTS,
   BACKGROUNDS,
@@ -40,6 +41,7 @@ import { keyVariant, soundSet } from './sounds.js';
 initI18n({ direction: true });
 installSelectMenus();
 installTooltips();
+installButtonMotion();
 
 const api = window.recordingEditor;
 const DEFAULT_BACKGROUND = 'dusk';

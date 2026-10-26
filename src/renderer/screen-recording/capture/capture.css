@@ -462,10 +462,6 @@ body[data-mode='screen'] .target-highlight {
   filter: brightness(1.08);
 }
 
-.capture-button:active {
-  transform: scale(0.97);
-}
-
 .toolbar-hint {
   position: fixed;
   left: 50%;

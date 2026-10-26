@@ -1,10 +1,14 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import { Slot } from "radix-ui";
-import type { ComponentProps } from "react";
+import { Children, type ComponentProps, type ReactNode } from "react";
+import { SwapLabel } from "@/components/SwapLabel";
+import { groupLabelRuns } from "@/lib/swap-label";
 import { cn } from "@/lib/utils";
 
+// Colour, glow, label swap and press scale are styled in styles.css (`[data-slot="button"]`), keyed by the
+// data-variant and data-size attributes below, so every button gets the same motion.
 const buttonVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all outline-none focus-visible:ring-[3px] focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -27,13 +31,31 @@ const buttonVariants = cva(
   },
 );
 
+/** Text children become swap labels; icons, spinners and other elements stay as they are. */
+function withSwapLabels(children: ReactNode): ReactNode {
+  const runs = groupLabelRuns<ReactNode>(Children.toArray(children));
+  if (!runs.some((run) => run.kind === "label")) return children;
+  return runs.map((run, index) => (run.kind === "label" ? <SwapLabel key={`${index}:${run.text}`} text={run.text} /> : run.node));
+}
+
 export function Button({
   className,
   variant,
   size,
   asChild = false,
+  children,
   ...props
 }: ComponentProps<"button"> & VariantProps<typeof buttonVariants> & { asChild?: boolean }) {
   const Comp = asChild ? Slot.Root : "button";
-  return <Comp data-slot="button" className={cn(buttonVariants({ variant, size, className }))} {...props} />;
+  return (
+    <Comp
+      data-slot="button"
+      data-variant={variant ?? "default"}
+      data-size={size ?? "default"}
+      className={cn(buttonVariants({ variant, size, className }))}
+      {...props}
+    >
+      {asChild ? children : withSwapLabels(children)}
+    </Comp>
+  );
 }

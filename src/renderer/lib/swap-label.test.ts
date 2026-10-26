@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { SWAP_STEP_MS, SWAP_TOTAL_MS, swapLabelLayout } from "./swap-label";
+import { SWAP_STEP_MS, SWAP_TOTAL_MS, groupLabelRuns, swapLabelLayout } from "./swap-label";
 
 describe("button label swap", () => {
   test("splits each word into characters with a running position", () => {
@@ -26,6 +26,33 @@ describe("button label swap", () => {
     const long = swapLabelLayout("x".repeat(60));
     expect(long.stepMs * 60).toBeLessThanOrEqual(SWAP_TOTAL_MS + 60);
     expect(long.stepMs).toBeLessThan(SWAP_STEP_MS);
+  });
+
+  test("uses the same 34ms step as the other apps for short labels", () => {
+    expect(SWAP_STEP_MS).toBe(34);
+    expect(swapLabelLayout("Save").stepMs).toBe(34);
+  });
+
+  test("groups neighbouring text into one label and leaves other nodes alone", () => {
+    const icon = { icon: true };
+    expect(groupLabelRuns([icon, "Add ", 3, " items"])).toEqual([
+      { kind: "node", node: icon },
+      { kind: "label", text: "Add 3 items" },
+    ]);
+    expect(groupLabelRuns(["Go", icon, "Back"])).toEqual([
+      { kind: "label", text: "Go" },
+      { kind: "node", node: icon },
+      { kind: "label", text: "Back" },
+    ]);
+  });
+
+  test("skips empty children and keeps whitespace-only text plain", () => {
+    expect(groupLabelRuns([null, undefined, false, true])).toEqual([]);
+    expect(groupLabelRuns(["Edit", { x: 1 }, " "])).toEqual([
+      { kind: "label", text: "Edit" },
+      { kind: "node", node: { x: 1 } },
+      { kind: "node", node: " " },
+    ]);
   });
 
   test("ignores extra spaces", () => {

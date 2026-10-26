@@ -2,7 +2,7 @@
 // identical copy rises in behind it, one after another. Pure, so it can be tested.
 
 /** Delay between pieces; long labels use a shorter one so the whole swap stays quick. */
-export const SWAP_STEP_MS = 16;
+export const SWAP_STEP_MS = 34;
 export const SWAP_TOTAL_MS = 420;
 
 /**
@@ -39,4 +39,27 @@ export function swapLabelLayout(text: string): SwapLayout {
     count += pieces.length;
   }
   return { words, stepMs: Math.min(SWAP_STEP_MS, Math.round(SWAP_TOTAL_MS / Math.max(count, 1))) };
+}
+
+/** A button's children after grouping: a label that swaps, or any other node left as it is. */
+export type LabelRun<T> = { kind: "label"; text: string } | { kind: "node"; node: T };
+
+/**
+ * Groups a button's children into the labels that swap and the nodes that stay (icons, spinners,
+ * elements). Neighbouring strings and numbers form one label, so `{count} items` swaps as a whole;
+ * a run that is only whitespace has nothing to swap and stays plain text.
+ */
+export function groupLabelRuns<T>(children: readonly (T | string | number | boolean | null | undefined)[]): LabelRun<T | string>[] {
+  const runs: LabelRun<T | string>[] = [];
+  for (const child of children) {
+    if (child === null || child === undefined || typeof child === "boolean") continue;
+    if (typeof child === "string" || typeof child === "number") {
+      const last = runs[runs.length - 1];
+      if (last?.kind === "label") last.text += String(child);
+      else runs.push({ kind: "label", text: String(child) });
+    } else {
+      runs.push({ kind: "node", node: child });
+    }
+  }
+  return runs.map((run) => (run.kind === "label" && run.text.trim() === "" ? { kind: "node", node: run.text } : run));
 }
