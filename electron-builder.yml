@@ -57,7 +57,7 @@ win:
     - from: native
       to: native
       filter: ["*.ps1"]
-# The installer window is custom (build/installer.nsh + build/installer/hero.bmp, rendered by
+# The installer window is custom (build/installer.nsh + build/installer/<scale>/*.bmp, rendered by
 # scripts/render-installer-art.sh): one compact window with Install and an optional Options page
 # (location, shortcuts). It always installs for the current user under %LOCALAPPDATA%\Programs, so
 # neither installing nor updating needs administrator rights.

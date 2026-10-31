@@ -11,11 +11,9 @@ import {
   MoonIcon,
   PaletteIcon,
   RefreshCwIcon,
-  ScrollTextIcon,
   ShieldCheckIcon,
   SlidersHorizontalIcon,
   SunIcon,
-  UserRoundIcon,
   UsersIcon,
   VideoIcon,
   WandSparklesIcon,
@@ -75,7 +73,6 @@ const CANVAS_PRESETS = [
 ];
 const FPS_OPTIONS = [24, 25, 30, 48, 50, 60];
 const SECTIONS = [
-  ["account", UserRoundIcon],
   ["general", SlidersHorizontalIcon],
   ["video", VideoIcon],
   ["recording", CircleDotIcon],
@@ -84,7 +81,6 @@ const SECTIONS = [
   ["permissions", ShieldCheckIcon],
   ["appearance", PaletteIcon],
   ["storage", HardDriveIcon],
-  ["diagnostics", ScrollTextIcon],
   ["advanced", WrenchIcon],
   ["about", InfoIcon],
 ] as const;
@@ -125,7 +121,9 @@ export function SettingsPage() {
   const [handledSection, setHandledSection] = useState<string | null>(null);
   if (requestedSection !== handledSection) {
     setHandledSection(requestedSection);
-    const match = SECTIONS.find(([id]) => id === requestedSection);
+    // The account lives in General, and diagnostics in About.
+    const wanted = requestedSection === "account" ? "general" : requestedSection === "diagnostics" ? "about" : requestedSection;
+    const match = SECTIONS.find(([id]) => id === wanted);
     if (match) setSection(match[0]);
   }
   useEffect(() => {
@@ -223,17 +221,15 @@ export function SettingsPage() {
             ))}
           </ul>
           <div className="border-t pt-3">
-            <NavAccount api={accountApi} active={section === "account"} onOpen={() => setSection("account")} />
+            <NavAccount api={accountApi} active={false} onOpen={() => setSection("general")} />
           </div>
         </nav>
 
         <div className="min-h-0 flex-1 overflow-y-auto p-6">
           <div key={section} className="mx-auto grid max-w-[720px] gap-6 animate-ui-rise">
-            {section === "account" && <AccountCard api={accountApi} />}
-            {section === "account" && <DangerZone locked={locked} signedIn={accountApi.state.status === "ready" && accountApi.state.account !== null} />}
             {section === "storage" && <StorageCard locked={locked} />}
-            {section === "diagnostics" && <DiagnosticsCard />}
             {section === "about" && <AboutCard />}
+            {section === "about" && <DiagnosticsCard />}
             {section === "general" && <ProfileCard locked={locked || snapshot.virtualCamera.active} dirty={dirty} />}
 
             {section === "general" && (
@@ -491,6 +487,9 @@ export function SettingsPage() {
                 </div>
               </SettingsCard>
             )}
+
+            {section === "general" && <AccountCard api={accountApi} />}
+            {section === "general" && <DangerZone signedIn={accountApi.state.status === "ready" && accountApi.state.account !== null} />}
 
             {section === "appearance" && <AppearanceCard />}
 

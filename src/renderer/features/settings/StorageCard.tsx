@@ -17,6 +17,7 @@ import {
 import { formatBytes } from "@/lib/format-bytes";
 import { errorCode, studio } from "@/lib/studio";
 import { useAction } from "@/lib/use-action";
+import { EraseLocalData } from "./AccountCard";
 import { SettingRow, SettingsCard } from "./parts";
 
 type Load = { status: "loading" } | { status: "failed" } | { status: "ready"; usage: StorageUsage };
@@ -165,6 +166,7 @@ export function StorageCard({ locked }: { locked: boolean }) {
             {ts("openFolder")}
           </Button>
         </SettingRow>
+        <EraseLocalData locked={locked} />
       </div>
       <AlertDialog open={confirm !== null} onOpenChange={(open) => !open && setConfirm(null)}>
         {confirm && (

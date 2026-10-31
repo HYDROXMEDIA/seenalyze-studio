@@ -171,57 +171,86 @@ export function NavAccount({ api, active, onOpen }: { api: AccountApi; active: b
   );
 }
 
-type Confirm = "erase" | "delete" | null;
-
-/** End of Account: erase this computer's data, or delete the account on the website. Both ask first. */
-export function DangerZone({ locked, signedIn }: { locked: boolean; signedIn: boolean }) {
+/** Erasing this computer's data (restarts the app); lives in Settings › Storage next to the cleanup actions. */
+export function EraseLocalData({ locked }: { locked: boolean }) {
   const t = useTranslations("settings.dangerZone");
   const tc = useTranslations("common");
   const run = useAction();
-  const [confirm, setConfirm] = useState<Confirm>(null);
+  const [confirming, setConfirming] = useState(false);
   const [working, setWorking] = useState(false);
 
-  const act = async () => {
-    const action = confirm;
-    setConfirm(null);
-    if (!action) return;
+  const erase = async () => {
+    setConfirming(false);
     setWorking(true);
     try {
       // Erasing restarts the app; a failure shows its message and leaves everything as it was.
-      await run(() => (action === "erase" ? studio.eraseLocalData() : studio.openSeenalyzeDashboard()));
+      await run(() => studio.eraseLocalData());
     } finally {
       setWorking(false);
     }
   };
 
   return (
-    <section className="grid gap-4 rounded-xl border border-red-600/40 bg-card p-6">
-      <h3 className="text-xl font-bold text-neutral-900 dark:text-white">{t("title")}</h3>
+    <>
       <SettingRow title={t("eraseTitle")} detail={locked ? t("eraseLocked") : t("eraseDetail")}>
-        <Button variant="outline" size="sm" className="border-red-600/50 text-red-700 hover:text-red-700 dark:text-red-400" disabled={locked || working} onClick={() => setConfirm("erase")}>
+        <Button variant="outline" size="sm" className="border-red-600/50 text-red-700 hover:text-red-700 dark:text-red-400" disabled={locked || working} onClick={() => setConfirming(true)}>
           {t("erase")}
         </Button>
       </SettingRow>
-      {signedIn && (
-        <SettingRow title={t("deleteTitle")} detail={t("deleteDetail")}>
-          <Button variant="outline" size="sm" className="border-red-600/50 text-red-700 hover:text-red-700 dark:text-red-400" disabled={working} onClick={() => setConfirm("delete")}>
-            {t("delete")}
-          </Button>
-        </SettingRow>
-      )}
-      <AlertDialog open={confirm !== null} onOpenChange={(open) => !open && setConfirm(null)}>
-        {confirm && (
-          <AlertDialogContent>
-            <DialogHeader>
-              <AlertDialogTitle>{t(confirm === "erase" ? "eraseConfirmTitle" : "deleteConfirmTitle")}</AlertDialogTitle>
-              <AlertDialogDescription>{t(confirm === "erase" ? "eraseConfirmDescription" : "deleteConfirmDescription")}</AlertDialogDescription>
-            </DialogHeader>
-            <DialogFooter>
-              <AlertDialogCancel>{tc("cancel")}</AlertDialogCancel>
-              <AlertDialogAction onClick={() => void act()}>{t(confirm === "erase" ? "eraseAction" : "deleteAction")}</AlertDialogAction>
-            </DialogFooter>
-          </AlertDialogContent>
-        )}
+      <AlertDialog open={confirming} onOpenChange={setConfirming}>
+        <AlertDialogContent>
+          <DialogHeader>
+            <AlertDialogTitle>{t("eraseConfirmTitle")}</AlertDialogTitle>
+            <AlertDialogDescription>{t("eraseConfirmDescription")}</AlertDialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <AlertDialogCancel>{tc("cancel")}</AlertDialogCancel>
+            <AlertDialogAction onClick={() => void erase()}>{t("eraseAction")}</AlertDialogAction>
+          </DialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
+  );
+}
+
+/** End of General: deleting the account happens on the website and asks first. Nothing shows while signed out. */
+export function DangerZone({ signedIn }: { signedIn: boolean }) {
+  const t = useTranslations("settings.dangerZone");
+  const tc = useTranslations("common");
+  const run = useAction();
+  const [confirming, setConfirming] = useState(false);
+  const [working, setWorking] = useState(false);
+
+  const open = async () => {
+    setConfirming(false);
+    setWorking(true);
+    try {
+      await run(() => studio.openSeenalyzeDashboard());
+    } finally {
+      setWorking(false);
+    }
+  };
+
+  if (!signedIn) return null;
+  return (
+    <section className="grid gap-4 rounded-xl border border-red-600/40 bg-card p-6">
+      <h3 className="text-xl font-bold text-neutral-900 dark:text-white">{t("title")}</h3>
+      <SettingRow title={t("deleteTitle")} detail={t("deleteDetail")}>
+        <Button variant="outline" size="sm" className="border-red-600/50 text-red-700 hover:text-red-700 dark:text-red-400" disabled={working} onClick={() => setConfirming(true)}>
+          {t("delete")}
+        </Button>
+      </SettingRow>
+      <AlertDialog open={confirming} onOpenChange={setConfirming}>
+        <AlertDialogContent>
+          <DialogHeader>
+            <AlertDialogTitle>{t("deleteConfirmTitle")}</AlertDialogTitle>
+            <AlertDialogDescription>{t("deleteConfirmDescription")}</AlertDialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <AlertDialogCancel>{tc("cancel")}</AlertDialogCancel>
+            <AlertDialogAction onClick={() => void open()}>{t("deleteAction")}</AlertDialogAction>
+          </DialogFooter>
+        </AlertDialogContent>
       </AlertDialog>
     </section>
   );
