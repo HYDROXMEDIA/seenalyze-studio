@@ -37,6 +37,7 @@ bun run dist:mac | dist:win
 ```
 
 ## Rules specific to this project
+- **Old builds:** Every packaging script (`dist*`, `package*`, `release:*`) first runs `node scripts/clean-release.mjs`, which deletes all previous builds in `release/`, so only the newest build ever exists. Keep that prefix on any new or edited packaging script, and run the cleaner yourself before any manual `electron-builder` call.
 - **One running instance.** Before building or launching, stop previous dev instances, `obs64 seenalyze-studio-*` engine hosts, and local test receivers.
 - Engine calls are synchronous and can block for seconds (permission prompts, font/device enumeration, teardown), so they run only in the engine worker; main talks to it asynchronously with timeouts. Main may use only the preview presenter (via `preview-mac.ts`) and types from `engine/`; it must never call `loadOsn()` or any libobs object. Only `src/main/engine/*` touches libobs objects.
 - Teardown (verified): never `release()` scenes/sources before engine shutdown; remove a scene's items before releasing the scene; order is `InitShutdownSequence` → `OBS_API_destroyOBS_API` → `IPC.disconnect` → stop the host process. Renamed sources keep their old name in the engine client, so always map names through `SceneGraph.nameOf`.
@@ -51,3 +52,7 @@ bun run dist:mac | dist:win
 
 ## Verification
 Run `bun run typecheck`, `bun run lint`, `bun test src` after changes. Engine/output changes: also `bun run check:multistream` and `bun run check:responsiveness`. Screen-recording changes: `bun run check:screen-recording`; live capture, camera, system audio, and caption model setup need a manual pass (device access or large downloads). Don't drive the user's screen to verify; use the headless checks. Windows behaviour is not yet verified on hardware; say so when reporting.
+
+## Reuse before building (mandatory)
+
+Treat a duplicate as a defect. Before writing any UI control, dialog, empty/loading/error state, formatter, hook, style constant or helper, search the project for a shared one by purpose, not just by name, and read it before deciding it does not fit. Extend it with a backward-compatible option instead of forking it, and move code to the shared location on its second use. In the same change, delete everything it leaves unused (files, exports, styles, translation keys), then search once more for duplicates of what you touched. Full rule: `~/Desktop/dev/AGENTS.md` §11a.
