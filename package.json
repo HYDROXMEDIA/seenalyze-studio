@@ -30,6 +30,7 @@
   "dependencies": {
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
+    "electron-updater": "6.8.9",
     "lucide-react": "^1.55.0",
     "mp4-muxer": "^5.2.2",
     "radix-ui": "^1.7.0",
