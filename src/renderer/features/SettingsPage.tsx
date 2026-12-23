@@ -60,6 +60,7 @@ import { recommendEncoder } from "../../shared/setup";
 import { AdvancedSettingsCard } from "./settings/AdvancedSettingsCard";
 import { SettingsCard, ToggleRow } from "./settings/parts";
 import { AccountCard, DangerZone, NavAccount } from "./settings/AccountCard";
+import { UpdatesCard } from "./updates/UpdatesCard";
 import { AboutCard, DiagnosticsCard } from "./settings/AppInfoCards";
 import { StorageCard } from "./settings/StorageCard";
 import { useSetupWizard } from "./setup/SetupWizard";
@@ -489,6 +490,7 @@ export function SettingsPage() {
             )}
 
             {section === "general" && <AccountCard api={accountApi} />}
+            {section === "general" && <UpdatesCard />}
             {section === "general" && <DangerZone signedIn={accountApi.state.status === "ready" && accountApi.state.account !== null} />}
 
             {section === "appearance" && <AppearanceCard />}

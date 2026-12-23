@@ -1568,5 +1568,17 @@
     "unlock": "I-unlock",
     "hide": "Itago ang source",
     "show": "Ipakita ang source"
+  },
+  "updates": {
+    "title": "Mga update",
+    "version": "Bersyon {version}",
+    "checking": "Naghahanap ng update…",
+    "upToDate": "Nasa iyo ang pinakabagong bersyon.",
+    "downloading": "Dina-download ang update… {percent}%",
+    "ready": "Handa nang i-install ang bersyon {version}.",
+    "failed": "Hindi masuri ang update. Tingnan ang koneksyon at subukang muli.",
+    "unsupported": "Walang update sa bersyong ito.",
+    "check": "Maghanap ng update",
+    "restart": "I-restart para mag-update"
   }
 }

@@ -1568,5 +1568,17 @@
     "unlock": "Unlock",
     "hide": "Hide source",
     "show": "Show source"
+  },
+  "updates": {
+    "title": "Updates",
+    "version": "Version {version}",
+    "checking": "Checking for updates…",
+    "upToDate": "You have the latest version.",
+    "downloading": "Downloading update… {percent}%",
+    "ready": "Version {version} is ready to install.",
+    "failed": "The update couldn't be checked. Check your connection and try again.",
+    "unsupported": "Updates aren't available in this version.",
+    "check": "Check for updates",
+    "restart": "Restart to update"
   }
 }

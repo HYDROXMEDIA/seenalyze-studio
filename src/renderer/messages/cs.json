@@ -1568,5 +1568,17 @@
     "unlock": "Odemknout",
     "hide": "Skrýt zdroj",
     "show": "Zobrazit zdroj"
+  },
+  "updates": {
+    "title": "Aktualizace",
+    "version": "Verze {version}",
+    "checking": "Hledání aktualizací…",
+    "upToDate": "Máte nejnovější verzi.",
+    "downloading": "Stahování aktualizace… {percent} %",
+    "ready": "Verze {version} je připravena k instalaci.",
+    "failed": "Aktualizace se nepodařilo zkontrolovat. Zkontrolujte připojení a zkuste to znovu.",
+    "unsupported": "V této verzi nejsou aktualizace dostupné.",
+    "check": "Zkontrolovat aktualizace",
+    "restart": "Restartovat a aktualizovat"
   }
 }

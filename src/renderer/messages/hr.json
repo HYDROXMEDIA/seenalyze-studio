@@ -1568,5 +1568,17 @@
     "unlock": "Otključaj",
     "hide": "Sakrij izvor",
     "show": "Prikaži izvor"
+  },
+  "updates": {
+    "title": "Ažuriranja",
+    "version": "Verzija {version}",
+    "checking": "Provjera ažuriranja…",
+    "upToDate": "Imate najnoviju verziju.",
+    "downloading": "Preuzimanje ažuriranja… {percent} %",
+    "ready": "Verzija {version} spremna je za instalaciju.",
+    "failed": "Ažuriranje se nije moglo provjeriti. Provjerite vezu i pokušajte ponovno.",
+    "unsupported": "U ovoj verziji ažuriranja nisu dostupna.",
+    "check": "Provjeri ažuriranja",
+    "restart": "Ponovno pokreni i ažuriraj"
   }
 }

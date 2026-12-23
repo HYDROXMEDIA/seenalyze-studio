@@ -1,5 +1,6 @@
 import { contextBridge, ipcRenderer, webFrame, type IpcRendererEvent } from "electron";
 import { IPC, STUDIO_METHODS, type StudioApi } from "../shared/ipc";
+import { UPDATES_IPC, type UpdatesApi } from "../shared/updates";
 import { macOSMajorVersion, STUDIO_TITLE_BAR, titleBarCss } from "../shared/window-chrome";
 
 function subscribe<T>(channel: string, listener: (payload: T) => void): () => void {
@@ -24,6 +25,12 @@ const api = {
 } as StudioApi;
 
 contextBridge.exposeInMainWorld("studio", api);
+contextBridge.exposeInMainWorld("updates", {
+  getState: () => ipcRenderer.invoke(UPDATES_IPC.get),
+  check: () => ipcRenderer.invoke(UPDATES_IPC.check),
+  install: () => ipcRenderer.invoke(UPDATES_IPC.install),
+  onState: (listener) => subscribe(UPDATES_IPC.state, listener),
+} satisfies UpdatesApi);
 contextBridge.exposeInMainWorld("platform", process.platform);
 
 // The header's height and the room it keeps for the macOS window buttons, from

@@ -1568,5 +1568,17 @@
     "unlock": "Desbloquear",
     "hide": "Ocultar fuente",
     "show": "Mostrar fuente"
+  },
+  "updates": {
+    "title": "Actualizaciones",
+    "version": "Versión {version}",
+    "checking": "Buscando actualizaciones…",
+    "upToDate": "Tienes la última versión.",
+    "downloading": "Descargando actualización… {percent} %",
+    "ready": "La versión {version} está lista para instalar.",
+    "failed": "No se pudo revisar la actualización. Revisa la conexión e inténtalo de nuevo.",
+    "unsupported": "Las actualizaciones no están disponibles en esta versión.",
+    "check": "Buscar actualizaciones",
+    "restart": "Reiniciar para actualizar"
   }
 }

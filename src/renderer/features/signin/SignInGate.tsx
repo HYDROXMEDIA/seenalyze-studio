@@ -1,13 +1,14 @@
 // The required SEENALYZE sign-in. The studio (and everything inside it: Settings, Overlays, the first-run
 // setup) opens only for a confirmed account. Until the first lookup answers only a spinner shows, so
 // neither the sign-in screen nor the studio flashes up and disappears again.
-import { CircleAlertIcon, Loader2Icon, MessagesSquareIcon, RadioTowerIcon, SparklesIcon, type LucideIcon } from "lucide-react";
+import { CircleAlertIcon, DownloadIcon, Loader2Icon, MessagesSquareIcon, RadioTowerIcon, SparklesIcon, XIcon, type LucideIcon } from "lucide-react";
 import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { useTranslations } from "use-intl";
 import appIcon from "@/assets/icons/seenalyze-app-icon.svg";
 import { SwapLabel } from "@/components/SwapLabel";
 import { Button } from "@/components/ui/button";
 import { LanguageSelect } from "@/features/SettingsPage";
+import { UpdatesCard } from "@/features/updates/UpdatesCard";
 import { accountGateView } from "@/lib/account-gate";
 import { errorCode } from "@/lib/studio";
 import { useMediaQuery } from "@/lib/use-media-query";
@@ -57,12 +58,23 @@ const FEATURES: readonly (readonly [LucideIcon, "multistream" | "chat" | "overla
 function SignInScreen() {
   const t = useTranslations("signIn");
   const tc = useTranslations("common");
+  const tu = useTranslations("updates");
   const te = useTranslations("errors.codes");
   const th = useTranslations("header");
   const { signingIn } = useSeenalyzeAccountState();
   const reduceMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   /** Error code of the last attempt, translated when shown so a language change applies to it. */
   const [failure, setFailure] = useState<string | null>(null);
+
+  const [showUpdates, setShowUpdates] = useState(false);
+  useEffect(() => {
+    if (!showUpdates) return;
+    const close = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setShowUpdates(false);
+    };
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, [showUpdates]);
 
   const start = async () => {
     setFailure(null);
@@ -94,9 +106,21 @@ function SignInScreen() {
             <img src={appIcon} alt="" className="size-8 shrink-0 rounded-lg" draggable={false} />
             <span>{th("appName")}</span>
           </div>
-          <LanguageSelect className="app-no-drag w-auto min-w-36" />
+          <div className="app-no-drag flex items-center gap-2">
+            <LanguageSelect className="w-auto min-w-36" />
+            <Button type="button" variant="ghost" size="icon" aria-label={showUpdates ? tc("close") : tu("title")} aria-pressed={showUpdates} onClick={() => setShowUpdates(!showUpdates)}>
+              {showUpdates ? <XIcon /> : <DownloadIcon />}
+            </Button>
+          </div>
         </header>
-        <main className="signin-main">
+        {showUpdates && (
+          <main className="signin-main">
+            <div className="w-full max-w-xl">
+              <UpdatesCard autoCheck />
+            </div>
+          </main>
+        )}
+        <main className="signin-main" hidden={showUpdates}>
           <h1 className="signin-headline">
             <span className="signin-line">
               <span style={{ "--line-index": 0 } as CSSProperties}>{t("headline.first")}</span>

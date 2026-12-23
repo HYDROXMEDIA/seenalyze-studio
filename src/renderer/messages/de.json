@@ -1568,5 +1568,17 @@
     "unlock": "Entsperren",
     "hide": "Quelle ausblenden",
     "show": "Quelle einblenden"
+  },
+  "updates": {
+    "title": "Updates",
+    "version": "Version {version}",
+    "checking": "Suche nach Updates…",
+    "upToDate": "Sie haben die neueste Version.",
+    "downloading": "Update wird geladen… {percent} %",
+    "ready": "Version {version} ist bereit zur Installation.",
+    "failed": "Updates konnten nicht geprüft werden. Prüfen Sie die Verbindung und versuchen Sie es erneut.",
+    "unsupported": "In dieser Version sind keine Updates verfügbar.",
+    "check": "Nach Updates suchen",
+    "restart": "Zum Aktualisieren neu starten"
   }
 }

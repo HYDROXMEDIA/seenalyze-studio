@@ -1,3 +1,6 @@
+import electronUpdater from "electron-updater";
+import { UPDATES_IPC } from "../shared/updates";
+import { AppUpdates } from "./updates";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { app, BrowserWindow, ipcMain, nativeTheme, screen, session, shell } from "electron";
@@ -173,6 +176,25 @@ if (!hasInstanceLock) {
   });
 }
 
+function registerUpdates(): void {
+  // Development and unpackaged runs never update themselves.
+  const updates = new AppUpdates(app.isPackaged ? electronUpdater.autoUpdater : null, app.getVersion(), (state) => {
+    if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(UPDATES_IPC.state, state);
+  });
+  const handle = (channel: string, run: () => unknown) =>
+    ipcMain.handle(channel, (event) => {
+      if (!mainWindow || event.sender !== mainWindow.webContents || !isAppUrl(event.senderFrame?.url ?? "")) {
+        throw new Error(`${STUDIO_ERROR_PREFIX}forbidden`);
+      }
+      return run();
+    });
+  handle(UPDATES_IPC.get, () => updates.snapshot());
+  handle(UPDATES_IPC.check, () => updates.check());
+  // Installing quits the app, which asks first while a stream or recording is running.
+  handle(UPDATES_IPC.install, () => updates.install());
+  updates.start();
+}
+
 app.whenReady().then(async () => {
   if (!hasInstanceLock) return;
   // A reset requested from Settings is carried out before anything reads saved data.
@@ -187,6 +209,7 @@ app.whenReady().then(async () => {
   lockDownPermissions();
   registerIpc();
   mainWindow = createWindow();
+  registerUpdates();
   if (process.platform === "darwin") {
     previewEditor = new PreviewEditorWindow(mainWindow, {
       preload: PRELOAD,

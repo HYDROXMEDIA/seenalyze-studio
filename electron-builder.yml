@@ -14,6 +14,10 @@ extraResources:
   - from: LICENSE
     to: LICENSE
 asar: true
+# Where installed builds look for updates (electron-updater).
+publish:
+  provider: generic
+  url: https://downloads.seenalyzeai.com/studio/
 protocols:
   - name: SEENALYZE STUDIO
     schemes: [seenalyze-studio]

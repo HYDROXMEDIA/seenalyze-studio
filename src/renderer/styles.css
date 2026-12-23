@@ -616,7 +616,14 @@
   }
 }
 
+.signin-main[hidden] {
+  display: none;
+}
+
+/* The gradient paints only inside this box, so the box reaches past the tight line height or descenders are cut off. */
 .signin-accent {
+  padding-block: 0.1em 0.2em;
+  margin-block: -0.1em -0.2em;
   background: var(--signin-accent-text);
   -webkit-background-clip: text;
   background-clip: text;

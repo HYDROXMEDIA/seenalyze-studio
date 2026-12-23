@@ -1,8 +1,10 @@
+import type { UpdatesApi } from "../../shared/updates";
 import { STUDIO_ERROR_PREFIX, type StudioApi } from "../../shared/ipc";
 
 declare global {
   interface Window {
     studio: StudioApi;
+    updates: UpdatesApi;
     platform: string;
   }
 }

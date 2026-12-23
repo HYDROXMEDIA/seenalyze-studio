@@ -1568,5 +1568,17 @@
     "unlock": "Zárolás feloldása",
     "hide": "Forrás elrejtése",
     "show": "Forrás megjelenítése"
+  },
+  "updates": {
+    "title": "Frissítések",
+    "version": "{version} verzió",
+    "checking": "Frissítések keresése…",
+    "upToDate": "A legújabb verziót használod.",
+    "downloading": "Frissítés letöltése… {percent}%",
+    "ready": "A(z) {version} verzió telepítésre kész.",
+    "failed": "Nem sikerült a frissítés ellenőrzése. Ellenőrizd a kapcsolatot, és próbáld újra.",
+    "unsupported": "Ebben a verzióban nem érhetők el frissítések.",
+    "check": "Frissítések keresése",
+    "restart": "Újraindítás a frissítéshez"
   }
 }

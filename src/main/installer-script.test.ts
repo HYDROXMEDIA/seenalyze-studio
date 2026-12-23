@@ -102,7 +102,9 @@ describe("Windows installer script", () => {
       expect(fileOf[bitmap].endsWith(`-${w}x${h}.bmp`), `${bitmap} (${fileOf[bitmap]}) is drawn at ${w}x${h}`).toBe(true);
     }
     // Window-region rounding has aliased (jagged) edges.
-    expect(script).not.toMatch(/SetWindowRgn|CreateRoundRectRgn/u);
+    // The only region is the straight clip that hides the progress bar's 1 px inner margin.
+    expect(script).not.toMatch(/CreateRoundRectRgn/u);
+    expect(script.match(/user32::SetWindowRgn/gu)).toHaveLength(1);
   });
 
   test("check boxes stay real check boxes and animate only on the Options page", () => {
@@ -111,7 +113,7 @@ describe("Windows installer script", () => {
     // nsDialogs timers take a function address (a bare name compiles but never runs).
     const timers = [...script.matchAll(/GetFunctionAddress (\$\w+) (\w+)\s+nsDialogs::(Create|Kill)Timer (\$\w+)/gu)];
     expect(timers.length).toBeGreaterThanOrEqual(3);
-    for (const [, from, name, , to] of timers) expect(from === to && name === "stCheckTick").toBe(true);
+    for (const [, from, name, , to] of timers) expect(from === to && (name === "stCheckTick" || name === "stDoneWait")).toBe(true);
     expect(script).not.toMatch(/nsDialogs::(Create|Kill)Timer [a-zA-Z]/u);
     expect(functionBody("stOptionsSave")).toMatch(/nsDialogs::KillTimer \$R9/u);
     expect(functionBody("stInstShow")).not.toMatch(/Timer/u);
