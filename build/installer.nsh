@@ -197,6 +197,7 @@
   StrCpy $stInstallingText "$(STUDIO_INSTALLING)"
   StrCpy $stDoneText "$(STUDIO_DONE)"
   StrCpy $stOpenText "$(STUDIO_OPEN)"
+  StrCpy $stOpeningText "$(STUDIO_OPENING)"
   StrCpy $stDoneSubText "$(STUDIO_DONESUB)"
 !macroend
 
@@ -267,6 +268,9 @@
     Var stInstallingText
     Var stDoneText
     Var stOpenText
+    Var stOpeningText
+    Var stDoneTitle
+    Var stOpenTicks
     Var stDoneSubText
 
     LangString STUDIO_TITLE ${LANG_ENGLISH} "Install SEENALYZE STUDIO"
@@ -353,6 +357,13 @@
     LangString STUDIO_OPEN ${LANG_SPANISHINTERNATIONAL} "Abrir Studio"
     LangString STUDIO_OPEN ${LANG_PORTUGUESEBR} "Abrir o Studio"
     LangString STUDIO_OPEN ${LANG_CROATIAN} "Otvori Studio"
+    LangString STUDIO_OPENING ${LANG_ENGLISH} "Opening Studio…"
+    LangString STUDIO_OPENING ${LANG_HUNGARIAN} "Studio megnyitása…"
+    LangString STUDIO_OPENING ${LANG_GERMAN} "Studio wird geöffnet…"
+    LangString STUDIO_OPENING ${LANG_CZECH} "Otevírání aplikace Studio…"
+    LangString STUDIO_OPENING ${LANG_SPANISHINTERNATIONAL} "Abriendo Studio…"
+    LangString STUDIO_OPENING ${LANG_PORTUGUESEBR} "Abrindo o Studio…"
+    LangString STUDIO_OPENING ${LANG_CROATIAN} "Otvaranje aplikacije Studio…"
     LangString STUDIO_DONESUB ${LANG_ENGLISH} "Studio is ready to use."
     LangString STUDIO_DONESUB ${LANG_HUNGARIAN} "A Studio használatra kész."
     LangString STUDIO_DONESUB ${LANG_GERMAN} "Studio ist einsatzbereit."
@@ -734,7 +745,17 @@
       IntOp $R2 $R2 & 0xFFFDFDFF
       System::Call 'user32::SetWindowLong(p $R1, i -20, i $R2)'
       # SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED applies the new frame.
-      System::Call 'user32::SetWindowPos(p $R1, p 0, i $6, i $2, i $7, i $4, i 0x0034)'
+      # An unthemed progress bar paints its fill 1 px inside its own edges, which left a dark seam
+      # beside the end pictures: size the control 1 px larger all round and clip that margin away.
+      IntOp $R3 $6 - 1
+      IntOp $R4 $2 - 1
+      IntOp $R5 $7 + 2
+      IntOp $R6 $4 + 2
+      System::Call 'user32::SetWindowPos(p $R1, p 0, i $R3, i $R4, i $R5, i $R6, i 0x0034)'
+      IntOp $R5 $7 + 1
+      IntOp $R6 $4 + 1
+      System::Call 'gdi32::CreateRectRgn(i 1, i 1, i $R5, i $R6)p .R3'
+      System::Call 'user32::SetWindowRgn(p $R1, p $R3, i 1)'
       # PBM_SETBARCOLOR / PBM_SETBKCOLOR take a COLORREF (0x00BBGGRR): accent C9A6FF, track 232327.
       SendMessage $R1 0x409 0 0xFFA6C9
       SendMessage $R1 0x2001 0 0x272323
@@ -761,15 +782,42 @@
       ${EndIf}
       SetCtlColors $stDlg "" "${ST_PAGE}"
       !insertmacro stLabel 30 8 440 32 $stDoneText $stFontTitle ${ST_TEXT}
+      StrCpy $stDoneTitle $R1
       !insertmacro stLabel 50 46 400 36 $stDoneSubText $stFontBody ${ST_MUTED}
       !insertmacro stButton 155 92 190 38 $stOpenText $stBmpOpen ${ST_ACCENT} ${ST_INK} $stFontButton $stLineButton stDoneOpen
       nsDialogs::Show
     FunctionEnd
 
+    # Windows checks a new app the first time it starts, which can take many seconds. Explorer
+    # starts it without holding this window, which stays responsive until the app's window shows.
     Function stDoneOpen
       Pop $R9
-      ${StdUtils.ExecShellAsUser} $R0 "$launchLink" "open" ""
-      Call stClickNext
+      EnableWindow $stDlg 0
+      SendMessage $stDoneTitle ${WM_SETTEXT} 0 "STR:$stOpeningText"
+      ClearErrors
+      Exec '"$WINDIR\explorer.exe" "$launchLink"'
+      ${If} ${Errors}
+        HideWindow
+        ${StdUtils.ExecShellAsUser} $R0 "$launchLink" "open" ""
+        Call stClickNext
+      ${Else}
+        StrCpy $stOpenTicks 0
+        GetFunctionAddress $R9 stDoneWait
+        nsDialogs::CreateTimer $R9 300
+      ${EndIf}
+    FunctionEnd
+
+    # Closes once the app's window is up, or after 45 seconds so the installer never stays behind.
+    Function stDoneWait
+      IntOp $stOpenTicks $stOpenTicks + 1
+      FindWindow $R0 "Chrome_WidgetWin_1" "SEENALYZE STUDIO"
+      System::Call 'user32::IsWindowVisible(p $R0)i .R1'
+      ${If} $R1 != 0
+      ${OrIf} $stOpenTicks >= 150
+        GetFunctionAddress $R9 stDoneWait
+        nsDialogs::KillTimer $R9
+        Call stClickNext
+      ${EndIf}
     FunctionEnd
   !endif
 !macroend
