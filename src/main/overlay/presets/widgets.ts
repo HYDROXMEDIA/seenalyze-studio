@@ -26,7 +26,7 @@ export const WIDGET_PRESETS: OverlayPreset[] = [
     height: 120,
     fields: [
       text("title", "Goal title", "Follower goal"),
-      select("metric", "Track", "sessionFollows", GOAL_METRICS, "Content"),
+      select("metric", "What counts", "sessionFollows", GOAL_METRICS, "Content"),
       range("target", "Goal", 50, 1, 100000, { group: "Content" }),
       toggle("showNumbers", "Show numbers", true),
       toggle("celebrate", "Celebrate when reached", true, "Behavior"),
@@ -85,7 +85,7 @@ body{font-family:var(--s-font);font-size:var(--s-fontSize);color:var(--s-textCol
     height: 260,
     fields: [
       text("title", "Label", "Subs"),
-      select("metric", "Track", "sessionSubs", GOAL_METRICS, "Content"),
+      select("metric", "What counts", "sessionSubs", GOAL_METRICS, "Content"),
       range("target", "Goal", 25, 1, 100000, { group: "Content" }),
       color("ringColor", "Ring", "#a78bfa"),
       color("trackColor", "Track", "rgba(255,255,255,0.15)"),
@@ -317,15 +317,21 @@ body{font-family:var(--s-font);font-size:var(--s-fontSize);color:var(--s-textCol
 <script>${ANIMATION_SCRIPT}
 (() => {
   const S = SEENALYZE;
-  let base = 0, at = Date.now();
+  // null while not live: the timer stays at zero instead of counting from when the overlay loaded.
+  let base = null, at = 0, offline = 0;
   const pad = (n) => String(n).padStart(2, "0");
   const tick = () => {
-    const total = Math.max(0, Math.floor(base + (Date.now() - at) / 1000));
+    const total = base === null ? 0 : Math.max(0, Math.floor(base + (Date.now() - at) / 1000));
     const h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), s = total % 60;
     document.getElementById("time").textContent = h > 0 || S.settings.showHours ? h + ":" + pad(m) + ":" + pad(s) : m + ":" + pad(s);
     document.getElementById("label").textContent = S.settings.label;
   };
-  S.onStats((stats) => { if (typeof stats.uptimeSeconds === "number") { base = stats.uptimeSeconds; at = Date.now(); } });
+  S.onStats((stats) => {
+    if (typeof stats.uptimeSeconds === "number") { base = stats.uptimeSeconds; at = Date.now(); offline = 0; }
+    // One offline reading can be a failed request; two in a row mean the stream ended.
+    else if (!stats.live && ++offline >= 2) base = null;
+    tick();
+  });
   S.onSettings(tick);
   setInterval(tick, 1000);
   tick();

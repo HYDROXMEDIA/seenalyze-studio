@@ -77,7 +77,7 @@ export function setupProfile(platform: Platform, video: VideoSettings, videoBitr
   });
 }
 
-export interface LayoutSource {
+interface LayoutSource {
   kind: "display" | "camera";
   /** Placement on the canvas; absent keeps the engine's fit-to-canvas default. */
   transform?: SourceTransform;

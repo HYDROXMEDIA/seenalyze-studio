@@ -6,7 +6,7 @@ import { studioConfig } from "../config";
 import { fetchPlatform, platformJson, OAuthError, postForm, storeToken, validAccessToken, type StoredToken, type TokenResponse } from "./tokens";
 
 // Read-only extras power overlay alerts: follower events/counts and channel point redemptions.
-export const SCOPES = "channel:read:stream_key channel:manage:broadcast moderator:read:followers channel:read:redemptions";
+const SCOPES = "channel:read:stream_key channel:manage:broadcast moderator:read:followers channel:read:redemptions";
 const HELIX = "https://api.twitch.tv/helix";
 export const TWITCH_INGEST = "rtmp://live.twitch.tv/app";
 
@@ -56,25 +56,32 @@ async function pollForToken(device: DeviceResponse, signal: AbortSignal): Promis
   while (Date.now() < deadline) {
     await new Promise((resolve) => setTimeout(resolve, interval));
     if (signal.aborted) throw new Error("sign-in-cancelled");
+    let token: TokenResponse;
     try {
-      const token = await postForm<TokenResponse>("https://id.twitch.tv/oauth2/token", {
+      token = await postForm<TokenResponse>("https://id.twitch.tv/oauth2/token", {
         client_id: clientId(),
         scopes: SCOPES,
         device_code: device.device_code,
         grant_type: "urn:ietf:params:oauth:grant-type:device_code",
       });
-      const user = await helixUser(token.access_token);
-      const accountId = `twitch:${user.id}`;
-      storeToken(accountId, token);
-      return { id: accountId, displayName: user.display_name, channelId: user.id };
     } catch (error) {
       if (error instanceof OAuthError && error.code === "authorization_pending") continue;
       if (error instanceof OAuthError && error.code === "slow_down") {
         interval += 5000;
         continue;
       }
+      // A dropped connection or a short outage says nothing about the approval: the code stays valid until it expires.
+      if (!(error instanceof OAuthError) || error.status >= 500) {
+        console.warn("[twitch] sign-in check failed; trying again", error instanceof Error ? error.message : error);
+        continue;
+      }
       throw error;
     }
+    const user = await helixUser(token.access_token);
+    if (signal.aborted) throw new Error("sign-in-cancelled");
+    const accountId = `twitch:${user.id}`;
+    storeToken(accountId, token);
+    return { id: accountId, displayName: user.display_name, channelId: user.id };
   }
   throw new Error("sign-in-expired");
 }
@@ -187,7 +194,7 @@ export async function createEventSubSubscription(
   });
 }
 
-export interface TwitchLiveStats {
+interface TwitchLiveStats {
   live: boolean;
   viewers: number;
   startedAt?: string;

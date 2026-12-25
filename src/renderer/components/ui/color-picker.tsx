@@ -107,7 +107,7 @@ export function ColorPicker({
           <span className="relative size-6 shrink-0 overflow-hidden rounded-md border" style={CHECKERBOARD}>
             <span className="absolute inset-0" style={{ background: opacity ? formatColor(color) : hex }} />
           </span>
-          <span className="flex-1 text-left text-sm tabular-nums">{hex}</span>
+          <span className="flex-1 text-start text-sm tabular-nums">{hex}</span>
           {opacity && color.a < 1 && <span className="text-xs text-muted-foreground tabular-nums">{opacityText}</span>}
           <ChevronDownIcon className="size-4 text-muted-foreground" aria-hidden />
         </Button>
@@ -176,7 +176,7 @@ export function ColorPicker({
               <span className="text-muted-foreground">{t("opacity")}</span>
               <span className="tabular-nums">{opacityText}</span>
             </div>
-            <SliderPrimitive.Root min={0} max={1} step={0.01} value={[color.a]} disabled={disabled} onValueChange={([alpha]) => onChange(formatColor({ ...color, a: alpha }))} className="relative flex h-11 touch-none items-center">
+            <SliderPrimitive.Root dir="ltr" min={0} max={1} step={0.01} value={[color.a]} disabled={disabled} onValueChange={([alpha]) => onChange(formatColor({ ...color, a: alpha }))} className="relative flex h-11 touch-none items-center">
               <SliderPrimitive.Track className="relative h-3 grow overflow-hidden rounded-full border" style={CHECKERBOARD}>
                 <span className="absolute inset-0" style={{ background: `linear-gradient(to right, transparent, ${hex})` }} />
               </SliderPrimitive.Track>

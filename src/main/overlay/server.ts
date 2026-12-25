@@ -14,13 +14,13 @@ export const DEFAULT_OVERLAY_PORT = 47821;
 const PORT_ATTEMPTS = 10;
 const KEEPALIVE_MS = 15_000;
 
-export interface OverlayChatFeed {
+interface OverlayChatFeed {
   state(): ChatState;
   subscribe(listener: (event: ChatEvent) => void): () => void;
 }
 
 /** Library overlays and their live data; optional so the chat page works on its own. */
-export interface OverlayLibraryFeed {
+interface OverlayLibraryFeed {
   get(id: string): OverlayDefinition | undefined;
   preset?(id: string): OverlayPreset | undefined;
   subscribe(listener: (message: OverlayFeedMessage) => void): () => void;

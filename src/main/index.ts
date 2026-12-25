@@ -1,19 +1,23 @@
 import electronUpdater from "electron-updater";
 import { UPDATES_IPC } from "../shared/updates";
-import { AppUpdates } from "./updates";
+import { readJson, writeJson } from "./store";
+import { AppUpdates, installAfterShutdown } from "./updates";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { app, BrowserWindow, ipcMain, nativeTheme, screen, session, shell } from "electron";
-import { IPC, STUDIO_ERROR_PREFIX, STUDIO_METHODS, type StudioMethod } from "../shared/ipc";
+import { IPC, STUDIO_ERROR_PREFIX, STUDIO_METHODS, type MenuCommand, type StudioMethod } from "../shared/ipc";
 import { STUDIO_TITLE_BAR, trafficLightPosition } from "../shared/window-chrome";
+import { DEV_URL } from "./dev-url";
 import { setVendorRoot } from "./engine/osn";
 import { appendLog, flushAppLog, installAppLog } from "./log";
+import { installAppMenu } from "./menu";
 import { PREVIEW_EDITOR_HASH, PREVIEW_EDITOR_METHODS, PreviewEditorWindow } from "./preview-editor-window";
 import { PROJECTOR_HASH } from "./projectors";
 import { registerMediaScheme } from "./screen-recording";
 import { STUDIO_SCHEME } from "./seenalyze/account";
 import { applyPendingErase, type EraseResult } from "./storage";
 import { errorKey, Studio, vendorRoot } from "./studio";
+import { reloadAfterCrash } from "./window-recovery";
 import { releaseTrafficLightRoomInFullScreen } from "./window-chrome";
 import { initialBounds, keepWindowOnScreen, minimumSizeFor } from "./window-fit";
 
@@ -24,14 +28,58 @@ let previewEditor: PreviewEditorWindow | null = null;
 let studio: Studio | null = null;
 let quitting = false;
 let shutdownStarted = false;
+let updates: AppUpdates | null = null;
+/** The quit being confirmed was asked for by "restart to update", so it installs the update. */
+let installOnQuit = false;
+/** A downloaded update is being installed; the updater ends the app, so closing windows must not. */
+let installing = false;
 
-const DEV_URL = process.env.ELECTRON_RENDERER_URL;
+/** Whether updates download by themselves. */
+const UPDATES_FILE = "updates.json";
 const PRELOAD = path.join(__dirname, "../preload/index.js");
 const PROJECTOR_PRELOAD = path.join(__dirname, "../preload/projector.js");
 
 function loadRenderer(window: BrowserWindow, hash?: string): void {
-  if (DEV_URL) window.loadURL(hash ? `${DEV_URL}#${hash}` : DEV_URL);
-  else window.loadFile(path.join(__dirname, "../renderer/index.html"), hash ? { hash } : undefined);
+  const loading = DEV_URL
+    ? window.loadURL(hash ? `${DEV_URL}#${hash}` : DEV_URL)
+    : window.loadFile(path.join(__dirname, "../renderer/index.html"), hash ? { hash } : undefined);
+  loading.catch((error: unknown) => console.error("[window] the page could not be loaded", error));
+}
+
+/** Loads the page now and again whenever its process crashes. */
+function keepRendererLoaded(window: BrowserWindow, hash?: string): void {
+  reloadAfterCrash(window, () => loadRenderer(window, hash));
+  loadRenderer(window, hash);
+}
+
+/** Tears the engine down once; the window can stay open while it runs. */
+async function shutdownStudio(): Promise<void> {
+  if (!studio || shutdownStarted) return;
+  shutdownStarted = true;
+  const current = studio;
+  studio = null;
+  await current.shutdown().catch((error: unknown) => console.error("[app] shutdown failed", error));
+  flushAppLog();
+}
+
+function installUpdate(): void {
+  const ready = updates;
+  if (installing || !ready?.beginInstall()) return;
+  installing = true;
+  quitting = true;
+  // The studio window stays up, saying what is happening, until the updater closes it.
+  for (const window of BrowserWindow.getAllWindows()) if (window !== mainWindow) window.hide();
+  void installAfterShutdown(shutdownStudio, () => ready.install(), () => {
+    flushAppLog();
+    app.relaunch();
+    app.exit(0);
+  });
+}
+
+/** Asks in the window before a stream or recording is cut off. */
+function confirmQuit(install: boolean): void {
+  installOnQuit = install;
+  studio?.requestQuitConfirmation();
 }
 
 function createWindow(): BrowserWindow {
@@ -78,7 +126,7 @@ function createWindow(): BrowserWindow {
     // Surface renderer logs in the terminal during development.
     window.webContents.on("console-message", (event) => console.log(`[renderer] ${event.message}`));
   }
-  loadRenderer(window);
+  keepRendererLoaded(window);
   return window;
 }
 
@@ -176,23 +224,52 @@ if (!hasInstanceLock) {
   });
 }
 
+/** Menu items run the same actions as the buttons; anything that shows a dialog is asked of the window. */
+function registerMenu(): void {
+  const show = (command: MenuCommand) => {
+    if (!mainWindow || mainWindow.isDestroyed()) return;
+    mainWindow.show();
+    mainWindow.webContents.send(IPC.menu, command);
+  };
+  const run = (label: string, action: () => Promise<unknown> | undefined) => () => {
+    action()?.catch((error: unknown) => {
+      console.error(`[menu] ${label} failed`, error);
+      mainWindow?.webContents.send(IPC.notice, { kind: "error", key: `errors.codes.${errorKey(error)}` });
+    });
+  };
+  installAppMenu({
+    whatsNew: () => show("whatsNew"),
+    checkForUpdates: () => show("updates"),
+    reportProblem: run("report a problem", () => studio?.api.reportProblem()),
+    openLink: (link) => run("open link", () => studio?.api.openAppLink(link))(),
+    openLogs: run("open logs", () => studio?.api.openLogsFolder()),
+    openNotices: run("open notices", () => studio?.api.openThirdPartyNotices()),
+  });
+}
+
 function registerUpdates(): void {
   // Development and unpackaged runs never update themselves.
-  const updates = new AppUpdates(app.isPackaged ? electronUpdater.autoUpdater : null, app.getVersion(), (state) => {
+  const appUpdates = new AppUpdates(app.isPackaged ? electronUpdater.autoUpdater : null, app.getVersion(), (state) => {
     if (mainWindow && !mainWindow.isDestroyed()) mainWindow.webContents.send(UPDATES_IPC.state, state);
+  }, undefined, {
+    read: () => readJson<{ automatic?: boolean }>(UPDATES_FILE, {}).automatic !== false,
+    write: (automatic) => writeJson(UPDATES_FILE, { automatic }),
   });
-  const handle = (channel: string, run: () => unknown) =>
-    ipcMain.handle(channel, (event) => {
+  const handle = (channel: string, run: (value: unknown) => unknown) =>
+    ipcMain.handle(channel, (event, value: unknown) => {
       if (!mainWindow || event.sender !== mainWindow.webContents || !isAppUrl(event.senderFrame?.url ?? "")) {
         throw new Error(`${STUDIO_ERROR_PREFIX}forbidden`);
       }
-      return run();
+      return run(value);
     });
-  handle(UPDATES_IPC.get, () => updates.snapshot());
-  handle(UPDATES_IPC.check, () => updates.check());
-  // Installing quits the app, which asks first while a stream or recording is running.
-  handle(UPDATES_IPC.install, () => updates.install());
-  updates.start();
+  updates = appUpdates;
+  handle(UPDATES_IPC.get, () => appUpdates.snapshot());
+  handle(UPDATES_IPC.check, () => appUpdates.check());
+  handle(UPDATES_IPC.download, () => appUpdates.download());
+  handle(UPDATES_IPC.automatic, (value) => appUpdates.setAutomatic(value === true));
+  // Asked before installing: the installer closes windows (macOS) or the app itself (Windows) without waiting for an answer.
+  handle(UPDATES_IPC.install, () => (studio?.busy ? confirmQuit(true) : installUpdate()));
+  appUpdates.start();
 }
 
 app.whenReady().then(async () => {
@@ -210,6 +287,7 @@ app.whenReady().then(async () => {
   registerIpc();
   mainWindow = createWindow();
   registerUpdates();
+  registerMenu();
   if (process.platform === "darwin") {
     previewEditor = new PreviewEditorWindow(mainWindow, {
       preload: PRELOAD,
@@ -217,7 +295,7 @@ app.whenReady().then(async () => {
         window.webContents.on("console-message", (event) => {
           if (event.level === "error") appendLog("error", `[preview-editor] ${event.message}`);
         });
-        loadRenderer(window, PREVIEW_EDITOR_HASH);
+        keepRendererLoaded(window, PREVIEW_EDITOR_HASH);
       },
     });
   }
@@ -225,7 +303,8 @@ app.whenReady().then(async () => {
     mainWindow,
     () => {
       quitting = true;
-      app.quit();
+      if (installOnQuit && updates?.snapshot().status === "ready") installUpdate();
+      else app.quit();
     },
     previewEditor,
     {
@@ -234,7 +313,7 @@ app.whenReady().then(async () => {
         window.webContents.on("console-message", (event) => {
           if (event.level === "error") appendLog("error", `[projector] ${event.message}`);
         });
-        loadRenderer(window, PROJECTOR_HASH);
+        keepRendererLoaded(window, PROJECTOR_HASH);
       },
       isAppUrl,
     },
@@ -247,10 +326,12 @@ app.whenReady().then(async () => {
     appendLog("info", `window close requested (quitting=${quitting}, busy=${studio?.busy ?? false})`);
     if (quitting || !studio?.busy) return;
     event.preventDefault();
-    studio.requestQuitConfirmation();
+    confirmQuit(false);
   });
   // Recording editors may still be open; the studio window going away ends the app.
-  mainWindow.on("closed", () => app.quit());
+  mainWindow.on("closed", () => {
+    if (!installing) app.quit();
+  });
 }).catch((error: unknown) => {
   // Fail loudly: a half-started app would show an empty window.
   console.error("[app] startup failed", error);
@@ -261,25 +342,16 @@ app.whenReady().then(async () => {
 app.on("before-quit", (event) => {
   if (!quitting && studio?.busy) {
     event.preventDefault();
-    studio.requestQuitConfirmation();
+    confirmQuit(false);
     return;
   }
   quitting = true;
   if (!studio || shutdownStarted) return;
   // Engine teardown is asynchronous; finish it (bounded) before exiting.
   event.preventDefault();
-  shutdownStarted = true;
-  const current = studio;
-  studio = null;
-  current
-    .shutdown()
-    .catch((error: unknown) => console.error("[app] shutdown failed", error))
-    .finally(() => {
-      flushAppLog();
-      app.exit(0);
-    });
+  void shutdownStudio().finally(() => app.exit(0));
 });
 
 app.on("window-all-closed", () => {
-  app.quit();
+  if (!installing) app.quit();
 });

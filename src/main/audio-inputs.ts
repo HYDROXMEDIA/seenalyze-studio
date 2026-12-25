@@ -13,7 +13,7 @@ interface AudioInput {
 }
 
 /** `ok: false` when the device check couldn't run (helper missing or failed, or its output unreadable). */
-export type InputCheck<T> = { ok: true; value: T } | { ok: false };
+type InputCheck<T> = { ok: true; value: T } | { ok: false };
 
 const HELPER_TIMEOUT_MS = 3000;
 /** Preferred replacements for a Bluetooth default, best first. */

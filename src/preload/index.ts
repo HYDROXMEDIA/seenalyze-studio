@@ -20,6 +20,7 @@ const api = {
   onAudioLevels: (listener) => subscribe(IPC.audioLevels, listener),
   onNotice: (listener) => subscribe(IPC.notice, listener),
   onQuitRequest: (listener) => subscribe(IPC.quitRequest, listener),
+  onMenuCommand: (listener) => subscribe(IPC.menu, listener),
   onChat: (listener) => subscribe(IPC.chat, listener),
   onSourceMenu: (listener) => subscribe(IPC.sourceMenu, listener),
 } as StudioApi;
@@ -29,6 +30,8 @@ contextBridge.exposeInMainWorld("updates", {
   getState: () => ipcRenderer.invoke(UPDATES_IPC.get),
   check: () => ipcRenderer.invoke(UPDATES_IPC.check),
   install: () => ipcRenderer.invoke(UPDATES_IPC.install),
+  download: () => ipcRenderer.invoke(UPDATES_IPC.download),
+  setAutomatic: (automatic) => ipcRenderer.invoke(UPDATES_IPC.automatic, automatic),
   onState: (listener) => subscribe(UPDATES_IPC.state, listener),
 } satisfies UpdatesApi);
 contextBridge.exposeInMainWorld("platform", process.platform);

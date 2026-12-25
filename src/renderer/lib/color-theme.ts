@@ -7,7 +7,7 @@ export type ThemeVariant = "light" | "dark";
 /** The UI roles a user can recolor. Everything else is derived from them. */
 export const THEME_ROLES = ["background", "card", "foreground", "primary", "accent", "border", "live"] as const;
 export type ThemeRole = (typeof THEME_ROLES)[number];
-export type ThemeRoles = Record<ThemeRole, string>;
+type ThemeRoles = Record<ThemeRole, string>;
 
 export interface ColorPreset {
   id: string;
@@ -38,7 +38,7 @@ export const COLOR_PRESETS: readonly ColorPreset[] = [
   { id: "lagoon", group: "vibrant", primary: same("#00B4FF") },
 ];
 
-export const NEUTRAL_PRESET_ID = "neutral";
+const NEUTRAL_PRESET_ID = "neutral";
 export const CUSTOM_THEME_ID = "custom";
 
 export interface ColorThemeChoice {

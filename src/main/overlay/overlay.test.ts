@@ -136,3 +136,9 @@ describe("live settings", () => {
     }
   });
 });
+
+test("an overlay saved with older animation CSS still plays its exit with Entrance: None", () => {
+  const html = '<style>body[data-enter="none"] .sz-in{animation:none}</style><div class="sz-in sz-out"></div>';
+  const document = buildOverlayDocument({ html, fields: [], values: {} }, false, null);
+  expect(document).toContain('body[data-enter="none"] .sz-in.sz-out{animation:sz-out');
+});

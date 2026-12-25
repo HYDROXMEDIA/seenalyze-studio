@@ -9,7 +9,7 @@ import { MacPreviewView } from "./preview-mac";
 
 const IS_MAC = process.platform === "darwin";
 /** The engine needs about two frames (at the canvas frame rate) to draw a complete picture into a new preview surface. */
-export const NEW_SURFACE_SETTLE_MS = 100;
+const NEW_SURFACE_SETTLE_MS = 100;
 
 export class NativeDisplay {
   private readonly view: MacPreviewView | null;

@@ -35,7 +35,7 @@ const ENCODER_CANDIDATES: { id: string; hardware: boolean; requires: string[] }[
   { id: "x264", hardware: false, requires: ["obs_x264"] },
 ];
 
-export interface PerformanceStatistics {
+interface PerformanceStatistics {
   CPU?: number;
   frameRate?: number;
   numberDroppedFrames?: number;

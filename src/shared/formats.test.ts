@@ -3,30 +3,14 @@ import {
   colorFormatsFor,
   formatFrameRate,
   frameRateOf,
-  parseFrameRate,
   sanitizeAudioFormat,
   sanitizeRecordingTracks,
   sanitizeSourceTracks,
   sanitizeVideoFormat,
   toggleTrack,
-  tracksOf,
 } from "./formats";
 
 describe("frame rates", () => {
-  test("parses whole, NTSC decimal and fraction input", () => {
-    expect(parseFrameRate("30")).toEqual({ num: 30, den: 1 });
-    expect(parseFrameRate("29.97")).toEqual({ num: 30000, den: 1001 });
-    expect(parseFrameRate("59,94")).toEqual({ num: 60000, den: 1001 });
-    expect(parseFrameRate("23.976")).toEqual({ num: 24000, den: 1001 });
-    expect(parseFrameRate("119.88")).toEqual({ num: 120000, den: 1001 });
-    expect(parseFrameRate(" 30000 / 1001 ")).toEqual({ num: 30000, den: 1001 });
-    expect(parseFrameRate("12.5")).toEqual({ num: 25, den: 2 });
-  });
-
-  test("rejects malformed or out-of-range rates", () => {
-    for (const input of ["", "abc", "-30", "0", "0/1", "30/0", "1000", "1/2", "3e1", "30fps"]) expect(parseFrameRate(input)).toBeNull();
-  });
-
   test("formats rates as people write them", () => {
     expect(formatFrameRate({ num: 30000, den: 1001 })).toBe("29.97");
     expect(formatFrameRate({ num: 24000, den: 1001 })).toBe("23.976");
@@ -80,8 +64,7 @@ describe("audio format and tracks", () => {
     expect(sanitizeSourceTracks(-1)).toBeUndefined();
   });
 
-  test("track lists and toggles", () => {
-    expect(tracksOf(0b100101)).toEqual([1, 3, 6]);
+  test("track toggles", () => {
     expect(toggleTrack(1, 2, true)).toBe(3);
     expect(toggleTrack(3, 1, false)).toBe(2);
     expect(toggleTrack(3, 7, true)).toBe(3);

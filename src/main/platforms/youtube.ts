@@ -5,6 +5,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { shell } from "electron";
+import { BROADCAST_TITLE_MAX } from "../../shared/platforms";
 import type { BroadcastInfo, YouTubeBroadcastOption } from "../../shared/types";
 import { studioConfig } from "../config";
 import { fetchPlatform, platformJson, postForm, storeToken, validAccessToken, type StoredToken, type TokenResponse } from "./tokens";
@@ -12,6 +13,10 @@ import { fetchPlatform, platformJson, postForm, storeToken, validAccessToken, ty
 const SCOPE = "https://www.googleapis.com/auth/youtube";
 const API = "https://www.googleapis.com/youtube/v3";
 const SIGN_IN_TIMEOUT_MS = 5 * 60_000;
+/** The chat and the overlay statistics ask for the live broadcast; one answer serves both. */
+const ACTIVE_BROADCAST_CACHE_MS = 25_000;
+/** Until then the daily quota is spent: background polling asks YouTube nothing. */
+let quotaBlockedUntil = 0;
 
 /** Cancels the sign-in still waiting for its browser callback, so a new attempt never leaves the old listener open. */
 let cancelPendingSignIn: (() => void) | null = null;
@@ -24,7 +29,7 @@ export interface YouTubeAccount {
   streamId?: string;
 }
 
-export interface YouTubeIngest {
+interface YouTubeIngest {
   server: string;
   streamKey: string;
   streamId: string;
@@ -156,7 +161,9 @@ async function youtubeRequest<T>(accessToken: string, pathAndQuery: string, init
   if (response.status === 401) throw new Error("account-signed-out");
   if (response.status === 403 || response.status === 404) {
     const body = await platformJson<{ error?: { errors?: { reason?: string }[] } }>(response);
-    throw new Error(youtubeErrorCode(body.error?.errors?.[0]?.reason));
+    const reason = body.error?.errors?.[0]?.reason;
+    if (reason === "quotaExceeded") quotaBlockedUntil = nextQuotaReset(Date.now());
+    throw new Error(youtubeErrorCode(reason));
   }
   if (!response.ok) throw new Error("platform-request-failed");
   if (response.status === 204) return undefined as T;
@@ -178,6 +185,22 @@ function youtubeErrorCode(reason: string | undefined): string {
     default:
       return "platform-request-failed";
   }
+}
+
+/** YouTube resets the daily quota at midnight Pacific time. */
+function nextQuotaReset(now: number): number {
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", hourCycle: "h23", hour: "numeric", minute: "numeric", second: "numeric" }).formatToParts(now);
+  const value = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find((part) => part.type === type)?.value ?? 0);
+  return now + (86_400 - (value("hour") * 3600 + value("minute") * 60 + value("second"))) * 1000;
+}
+
+/** How long background polling should stay quiet because the daily quota is used up (0 when it is not). */
+export function youtubeQuotaRetryMs(): number {
+  return Math.max(0, quotaBlockedUntil - Date.now());
+}
+
+function requireQuota(): void {
+  if (youtubeQuotaRetryMs() > 0) throw new Error("youtube-quota-exceeded");
 }
 
 async function api<T>(accountId: string, pathAndQuery: string, init: RequestInit = {}): Promise<T> {
@@ -214,7 +237,7 @@ export async function youtubeIngest(account: YouTubeAccount): Promise<YouTubeIng
   return { server: info.rtmpsIngestionAddress ?? info.ingestionAddress, streamKey: info.streamName, streamId: stream.id };
 }
 
-export interface PreparedBroadcast {
+interface PreparedBroadcast {
   id: string;
   /** Chat of the broadcast; exists before it goes live, so chat can connect right away. */
   liveChatId?: string;
@@ -274,12 +297,17 @@ export async function useExistingYouTubeBroadcast(account: YouTubeAccount, broad
   return { id: broadcastId, liveChatId: broadcast.snippet?.liveChatId };
 }
 
+/** YouTube refuses titles that are too long or contain angle brackets. */
+function youtubeTitle(title: string): string {
+  return title.replace(/[<>]/gu, "").trim().slice(0, BROADCAST_TITLE_MAX.youtube).trim();
+}
+
 /** Creates a broadcast bound to the ingest stream; it goes live when video arrives. */
 export async function createYouTubeBroadcast(account: YouTubeAccount, streamId: string, info: BroadcastInfo): Promise<PreparedBroadcast> {
   const broadcast = await api<BroadcastResource>(account.id, "/liveBroadcasts?part=snippet,status,contentDetails", {
     method: "POST",
     body: JSON.stringify({
-      snippet: { title: info.title.trim() || "Live", scheduledStartTime: new Date().toISOString() },
+      snippet: { title: youtubeTitle(info.title) || "Live", scheduledStartTime: new Date().toISOString() },
       status: { privacyStatus: info.privacy ?? "public", selfDeclaredMadeForKids: false },
       contentDetails: { enableAutoStart: true, enableAutoStop: true, latencyPreference: "normal" },
     }),
@@ -293,8 +321,8 @@ export async function createYouTubeBroadcast(account: YouTubeAccount, streamId: 
   } catch (error) {
     try {
       await deleteYouTubeBroadcast(account, broadcast.id);
-    } catch {
-      console.error("[youtube] could not remove an unbound broadcast");
+    } catch (cleanupError) {
+      console.error("[youtube] could not remove an unbound broadcast", cleanupError instanceof Error ? cleanupError.message : "unknown error");
     }
     throw error;
   }
@@ -320,13 +348,36 @@ export async function revokeYouTube(accessToken: string): Promise<void> {
 
 // ----- live chat -------------------------------------------------------------
 
-/** Chat id of the channel's broadcast that is live right now, if any. */
-export async function activeLiveChatId(account: YouTubeAccount): Promise<string | null> {
-  const result = await api<{ items?: { snippet?: { liveChatId?: string } }[] }>(
+interface ActiveBroadcast {
+  id: string;
+  liveChatId?: string;
+}
+
+const activeBroadcasts = new Map<string, { at: number; result: Promise<ActiveBroadcast | null> }>();
+
+/** The channel's broadcast that is live right now, if any. */
+function activeBroadcast(account: YouTubeAccount): Promise<ActiveBroadcast | null> {
+  const cached = activeBroadcasts.get(account.id);
+  if (cached && Date.now() - cached.at < ACTIVE_BROADCAST_CACHE_MS) return cached.result;
+  const result = api<{ items?: { id: string; snippet?: { liveChatId?: string } }[] }>(
     account.id,
-    "/liveBroadcasts?part=snippet&broadcastStatus=active&broadcastType=all&maxResults=5",
-  );
-  return result.items?.find((item) => item.snippet?.liveChatId)?.snippet?.liveChatId ?? null;
+    "/liveBroadcasts?part=id,snippet&broadcastStatus=active&broadcastType=all&maxResults=5",
+  ).then(({ items }) => {
+    const item = items?.find((entry) => entry.snippet?.liveChatId) ?? items?.[0];
+    return item ? { id: item.id, liveChatId: item.snippet?.liveChatId } : null;
+  });
+  const entry = { at: Date.now(), result };
+  activeBroadcasts.set(account.id, entry);
+  // A failed lookup is not remembered; the caller receives and reports the error through `result`.
+  result.catch(() => {
+    if (activeBroadcasts.get(account.id) === entry) activeBroadcasts.delete(account.id);
+  });
+  return result;
+}
+
+export async function activeLiveChatId(account: YouTubeAccount): Promise<string | null> {
+  requireQuota();
+  return (await activeBroadcast(account))?.liveChatId ?? null;
 }
 
 export interface YouTubeChatItem {
@@ -355,7 +406,7 @@ export interface YouTubeChatItem {
   };
 }
 
-export interface YouTubeChatPage {
+interface YouTubeChatPage {
   items: YouTubeChatItem[];
   nextPageToken?: string;
   pollingIntervalMillis?: number;
@@ -363,6 +414,7 @@ export interface YouTubeChatPage {
 }
 
 export async function listChatMessages(account: YouTubeAccount, liveChatId: string, pageToken?: string): Promise<YouTubeChatPage> {
+  requireQuota();
   const query = new URLSearchParams({ liveChatId, part: "snippet,authorDetails", maxResults: "200" });
   if (pageToken) query.set("pageToken", pageToken);
   const page = await api<Partial<YouTubeChatPage>>(account.id, `/liveChat/messages?${query.toString()}`);
@@ -379,8 +431,8 @@ export interface YouTubeLiveStats {
 
 /** Concurrent viewers of the channel's active broadcast (1–2 quota units per call). */
 export async function youtubeLiveStats(account: YouTubeAccount): Promise<YouTubeLiveStats> {
-  const broadcasts = await api<{ items?: { id: string }[] }>(account.id, "/liveBroadcasts?part=id&broadcastStatus=active&broadcastType=all&maxResults=1");
-  const id = broadcasts.items?.[0]?.id;
+  requireQuota();
+  const id = (await activeBroadcast(account))?.id;
   if (!id) return { live: false, viewers: 0 };
   const videos = await api<{ items?: { liveStreamingDetails?: { concurrentViewers?: string; actualStartTime?: string } }[] }>(
     account.id,
@@ -392,6 +444,7 @@ export async function youtubeLiveStats(account: YouTubeAccount): Promise<YouTube
 
 /** Public subscriber count of the signed-in channel (hidden counts return undefined). */
 export async function youtubeSubscriberCount(account: YouTubeAccount): Promise<number | undefined> {
+  requireQuota();
   const result = await api<{ items?: { statistics?: { subscriberCount?: string; hiddenSubscriberCount?: boolean } }[] }>(
     account.id,
     "/channels?part=statistics&mine=true",

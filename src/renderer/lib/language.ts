@@ -51,6 +51,10 @@ function subscribe(listener: () => void): () => void {
   return () => listeners.delete(listener);
 }
 
+export function currentLanguage(): UiLocale {
+  return current;
+}
+
 export function useLanguage(): UiLocale {
-  return useSyncExternalStore(subscribe, () => current, () => current);
+  return useSyncExternalStore(subscribe, currentLanguage, currentLanguage);
 }

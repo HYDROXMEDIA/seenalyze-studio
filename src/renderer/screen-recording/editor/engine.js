@@ -31,7 +31,7 @@ const HEX_COLOR = /^#[0-9a-f]{6}$/i;
 const IMAGE_ID = /^[0-9a-f-]{36}\.(png|jpe?g|webp)$/;
 const ZOOM_ID = /^[a-z0-9-]{1,40}$/;
 
-export const DEFAULT_LOOK = Object.freeze({
+const DEFAULT_LOOK = Object.freeze({
   background: 'dusk',
   backgroundImage: null,
   padding: 0.07,
@@ -65,8 +65,8 @@ export const DEFAULT_LOOK = Object.freeze({
 
 export const MIN_CLIP = 0.1;
 export const MIN_ZOOM_LENGTH = 0.4;
-export const MIN_ZOOM_SCALE = 1.1;
-export const MAX_ZOOM_SCALE = 4;
+const MIN_ZOOM_SCALE = 1.1;
+const MAX_ZOOM_SCALE = 4;
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const isNumber = (value) => typeof value === 'number' && Number.isFinite(value);
@@ -273,7 +273,7 @@ export function cursorImageAt(interactions, time) {
 
 // ---- Time mapping -------------------------------------------------------
 
-export function clipLength(clip) {
+function clipLength(clip) {
   return (clip.end - clip.start) / clip.speed;
 }
 
@@ -669,7 +669,7 @@ export function contentBox(output, videoWidth, videoHeight, look) {
   };
 }
 
-export const FULL_SHAPE = Object.freeze({ fx: 1, fy: 1 });
+const FULL_SHAPE = Object.freeze({ fx: 1, fy: 1 });
 
 // The part of the recording a box shows when not zoomed, as fractions of its
 // width and height: the largest area with the box's shape.

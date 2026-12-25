@@ -40,12 +40,16 @@
     },
     "continue": "Magpatuloy gamit ang SEENALYZE",
     "openBrowserAgain": "Buksan ulit ang browser",
-    "waiting": "Hinihintay ang iyong browser…",
+    "waiting": "Tapusin ang pag-sign in sa browser, pagkatapos ay bumalik dito.",
     "checkFailed": "Hindi ma-check ang iyong SEENALYZE account. Tingnan ang iyong koneksyon at subukan ulit.",
     "footer": {
-      "studio": "Buuin ang iyong scene at mag-live mula sa iisang app.",
-      "privacy": "Diretso mula sa iyong computer papunta sa bawat platform ang iyong video."
-    }
+      "studio": "Buuin ang iyong scene at mag-live mula sa iisang app."
+    },
+    "ended": "Na-sign out ka mula sa ibang device. Mag-sign in ulit.",
+    "anotherAccount": "Mag-sign out at gumamit ng ibang account",
+    "help": "Tulong at suporta",
+    "terms": "Mga Tuntunin",
+    "privacy": "Privacy"
   },
   "engine": {
     "failedTitle": "Hindi makapagsimula ang studio",
@@ -232,7 +236,8 @@
       "scale": "Pag-scale / aspect ratio",
       "scroll": "Pag-scroll",
       "renderDelay": "Pagkaantala ng render"
-    }
+    },
+    "settingsFailed": "Hindi ma-load ang mga setting na ito."
   },
   "transformEditor": {
     "title": "Layout ng {name}",
@@ -450,7 +455,8 @@
     "broadcast": "Broadcast",
     "newBroadcast": "Bagong broadcast",
     "scheduledBroadcast": "{title} · {start, date, short} {start, time, short}",
-    "loadFailed": "Hindi ma-load ang mga detalye ng iyong stream. Tingnan ang iyong koneksyon at subukan ulit."
+    "loadFailed": "Hindi ma-load ang mga detalye ng iyong stream. Tingnan ang iyong koneksyon at subukan ulit.",
+    "noCategories": "Walang tugmang kategorya."
   },
   "controls": {
     "title": "Mga kontrol",
@@ -641,7 +647,19 @@
       "designer": "AI overlay designer",
       "designerIncluded": "Kasama sa plan mo",
       "designerNotIncluded": "Hindi kasama sa plan mo",
-      "managePlan": "Pamahalaan ang plan"
+      "managePlan": "Pamahalaan ang plan",
+      "signOutTitle": "Mag-sign out?",
+      "signOutDescription": "Madidiskonekta ang YouTube at Twitch at aalisin sa computer na ito ang mga naka-save na stream key.",
+      "signOutLocked": "Tapusin ang stream at recording para makapag-sign out.",
+      "offline": "Hindi maabot ang Seenalyze. Naka-sign in ka pa rin.",
+      "plan": "Plan",
+      "plans": {
+        "hobby": "Hobby",
+        "pro": "Pro",
+        "agency": "Agency"
+      },
+      "manageAccount": "Pamahalaan ang account",
+      "manageDevices": "Pamahalaan ang mga device"
     },
     "dangerZone": {
       "title": "Danger zone",
@@ -705,8 +723,13 @@
       "links": {
         "privacy": "Patakaran sa privacy",
         "terms": "Mga tuntunin ng serbisyo",
-        "source": "Source code at mga lisensya"
-      }
+        "source": "Source code at mga lisensya",
+        "help": "Tulong at suporta",
+        "apps": "Iba pang Seenalyze app"
+      },
+      "notices": "Mga abiso ng third party",
+      "reportProblem": "Mag-ulat ng problema",
+      "reportProblemDetail": "Kinokopya ang detalye ng bersyon at binubuksan ang folder ng log. Walang awtomatikong ipinapadala."
     }
   },
   "quit": {
@@ -726,13 +749,17 @@
     "screenRecordingPartial": "Biglang huminto ang screen recording. Naitago ang na-record hanggang sa puntong iyon.",
     "screenRecording": {
       "savedToMovies": "Hindi available ang folder mo ng mga recording, kaya sa Movies ise-save ang recording na ito.",
+      "preferencesUnreadable": "Hindi mabasa ang mga setting mo sa pag-record. Ginagamit ang mga default at hindi mase-save ang mga pagbabago hanggang mag-restart ka.",
       "noCamera": "Hindi available ang camera, kaya walang camera video ang recording na ito.",
       "noMicrophone": "Hindi available ang napiling mikropono, kaya walang tunog ng mikropono ang recording na ito."
     },
     "youtubeCleanupFailed": "Hindi maalis ang isang hindi nagamit na YouTube broadcast. Maaari mo itong burahin sa YouTube Studio.",
     "dataReset": "Hindi mabasa ang ilang naka-save na setting kaya na-reset ang mga ito. Naitago ang lumang file bilang {file}.",
     "localDataErased": "Naerase na ang lokal na data.",
-    "localDataEraseFailed": "May ilang lokal na data na hindi naerase. Susubukan ulit ito sa susunod na pagsisimula."
+    "localDataEraseFailed": "May ilang lokal na data na hindi naerase. Susubukan ulit ito sa susunod na pagsisimula.",
+    "sessionSaveFailed": "Hindi ma-save ng Studio ang sign-in mo. I-unlock ang keychain at subukan muli.",
+    "channelsRemoved": "May ibang account na nag-sign in, kaya inalis ang dating koneksyon sa YouTube at Twitch at mga stream key.",
+    "problemDetailsCopied": "Nakopya na ang detalye ng bersyon. Ilakip ang log file sa mensahe mo."
   },
   "errors": {
     "output": {
@@ -847,7 +874,11 @@
       "screen-recording-unavailable": "Hindi maihanda ang screen recording. I-restart ang app para subukan ulit.",
       "overlay-server-unavailable": "Hindi maipakita ngayon ang mga chat at overlay source. I-restart ang app para subukan ulit.",
       "recording-stop-failed": "Hindi awtomatikong maihinto ang recording. Ihinto ito mula sa mga control.",
-      "recording-start-failed": "Hindi masimulan ang recording. Subukan ulit."
+      "recording-start-failed": "Hindi masimulan ang recording. Subukan ulit.",
+      "sign-out-live": "Tapusin ang stream at recording bago mag-sign out.",
+      "sign-in-other-account-live": "Ibang account iyan. Tapusin ang stream at recording bago lumipat.",
+      "app-update-required": "I-update ang Studio para magpatuloy.",
+      "file-open-failed": "Hindi mabuksan ang file."
     }
   },
   "permissions": {
@@ -978,7 +1009,6 @@
       "noSettings": "Walang setting ang overlay na ito.",
       "choose": "Pumili…",
       "pickColor": "Pumili ng kulay",
-      "colorValue": "Halaga ng kulay",
       "opacity": "Opacity",
       "deleteTitle": "Tanggalin ang \"{name}\"?",
       "deleteDescription": "Magiging blangko ang mga source na gumagamit nito sa iyong mga scene.",
@@ -990,7 +1020,7 @@
     "ai": {
       "title": "Magdisenyo gamit ang AI",
       "kind": "Uri ng overlay",
-      "placeholder": "Ilarawan ang overlay na gusto mo, hal. isang neon alert na may glitch effect…",
+      "placeholder": "hal. neon alert na may glitch effect…",
       "changePlaceholder": "Ilarawan ang gustong baguhin…",
       "modes": {
         "new": "Bagong overlay",
@@ -1011,7 +1041,230 @@
       "checkAgain": "I-check ulit"
     },
     "loadFailed": "Hindi ma-load ang iyong mga overlay.",
-    "previewFailed": "Hindi ma-load ang preview na ito."
+    "previewFailed": "Hindi ma-load ang preview na ito.",
+    "presetTexts": {
+      "chat-glass": {
+        "name": "Glass chat",
+        "description": "Frosted na card na may avatar at platform logo."
+      },
+      "chat-neon": {
+        "name": "Neon line chat",
+        "description": "Minimal na linya na may kumikinang na accent bar sa bawat platform."
+      },
+      "chat-bubbles": {
+        "name": "Bubble chat",
+        "description": "Bilugang speech bubble na lumalabas, bagay sa vertical na stream."
+      },
+      "chat-compact": {
+        "name": "Compact chat",
+        "description": "Siksik na single-line chat para sa gameplay corner."
+      },
+      "alert-spotlight": {
+        "name": "Spotlight alert",
+        "description": "Malaking card sa gitna na may kumikinang na icon at bouncy na pasok."
+      },
+      "alert-banner": {
+        "name": "Slide banner alert",
+        "description": "Malapad na banner na dumudulas papasok na may sweeping shine."
+      },
+      "alert-burst": {
+        "name": "Confetti burst alert",
+        "description": "Celebration burst ng confetti sa paligid ng malinis na label."
+      },
+      "goal-bar": {
+        "name": "Goal bar",
+        "description": "Animated na progress bar patungo sa follower, sub, o bits goal."
+      },
+      "goal-ring": {
+        "name": "Goal ring",
+        "description": "Pabilog na progress ring na may bilang sa gitna."
+      },
+      "events-recent": {
+        "name": "Mga kamakailang event",
+        "description": "Stack ng pinakabagong follow, sub, Super Chat, at raid."
+      },
+      "events-supporters": {
+        "name": "Top supporter",
+        "description": "Leaderboard ng pinakamalalaking supporter ng stream na ito sa lahat ng platform."
+      },
+      "viewers-pill": {
+        "name": "Live viewer counter",
+        "description": "Live dot na may kabuuang viewer at breakdown kada platform."
+      },
+      "timer-uptime": {
+        "name": "Stream uptime",
+        "description": "Gaano ka na katagal live, tumatakbo kada segundo."
+      },
+      "scene-starting": {
+        "name": "Magsisimula na",
+        "description": "Full-screen na intro na may countdown, live chat, at gumagalaw na aurora."
+      },
+      "scene-brb": {
+        "name": "Be right back",
+        "description": "Break screen na nananatiling nakikita ang chat habang wala ka."
+      },
+      "scene-ending": {
+        "name": "Tapos na ang stream",
+        "description": "Thank-you outro na may socials at mga huling chat message."
+      },
+      "label-lower-third": {
+        "name": "Lower third",
+        "description": "Pangalan at title card na may accent bar na lumalabas."
+      },
+      "ticker-socials": {
+        "name": "Socials rotator",
+        "description": "Pinapalitan ang iyong mga handle nang may makinis na flip."
+      },
+      "ticker-announcement": {
+        "name": "Scrolling ticker",
+        "description": "Banda na parang balita na may mensaheng walang tigil na gumagalaw."
+      },
+      "countdown-simple": {
+        "name": "Countdown",
+        "description": "Hiwalay na countdown na may label at finish message."
+      }
+    },
+    "fieldLabels": {
+      "show-chat-from": "Ipakita ang chat mula sa",
+      "platform-logos": "Platform logo",
+      "avatars": "Avatar",
+      "badges": "Badge",
+      "super-chats-subs-and-memberships": "Super Chat, sub, at membership",
+      "messages-on-screen": "Mga mensahe sa screen",
+      "hide-messages-after-0-never": "Itago ang mensahe pagkatapos ng (0 = hindi kailanman)",
+      "newest-message": "Pinakabagong mensahe",
+      "spacing": "Spacing",
+      "font": "Font",
+      "text-size": "Laki ng text",
+      "name-weight": "Kapal ng pangalan",
+      "entrance": "Pagpasok",
+      "animation-speed": "Bilis ng animation",
+      "easing": "Easing",
+      "card": "Card",
+      "text": "Text",
+      "border": "Border",
+      "corner-radius": "Corner radius",
+      "background-blur": "Background blur",
+      "youtube-accent": "YouTube accent",
+      "twitch-accent": "Twitch accent",
+      "glow": "Glow",
+      "text-shadow": "Text shadow",
+      "bubble": "Bubble",
+      "name-color-empty-viewer-s": "Kulay ng pangalan (walang laman = sa viewer)",
+      "bubble-roundness": "Bilog ng bubble",
+      "panel": "Panel",
+      "panel-padding": "Padding ng panel",
+      "panel-corners": "Mga sulok ng panel",
+      "follows": "Mga follow",
+      "subscriptions-and-resubs": "Mga subscription at resub",
+      "gifted-subs-and-memberships": "Mga regalong sub at membership",
+      "bits": "Bits",
+      "raids": "Mga raid",
+      "super-chats-and-stickers": "Super Chat at Stickers",
+      "new-members-and-milestones": "Mga bagong miyembro at milestone",
+      "channel-point-rewards": "Mga channel point reward",
+      "follow-text": "Text ng follow",
+      "sub-text": "Text ng sub",
+      "resub-text": "Text ng resub",
+      "gift-text": "Text ng gift",
+      "bits-text": "Text ng bits",
+      "raid-text": "Text ng raid",
+      "super-chat-text": "Text ng Super Chat",
+      "member-text": "Text ng member",
+      "milestone-text": "Text ng milestone",
+      "reward-text": "Text ng reward",
+      "show-viewer-s-message": "Ipakita ang mensahe ng viewer",
+      "show-each-alert-for": "Ipakita ang bawat alert nang",
+      "accent": "Accent",
+      "banner-start": "Simula ng banner",
+      "banner-end": "Pagtatapos ng banner",
+      "name-highlight": "Highlight ng pangalan",
+      "slant": "Slant",
+      "label": "Label",
+      "confetti-pieces": "Dami ng confetti",
+      "goal-title": "Pamagat ng goal",
+      "track": "Track",
+      "goal": "Goal",
+      "show-numbers": "Ipakita ang mga numero",
+      "celebrate-when-reached": "Mag-celebrate kapag naabot",
+      "fill-start": "Simula ng fill",
+      "fill-end": "Dulo ng fill",
+      "bar-height": "Taas ng bar",
+      "ring": "Ring",
+      "center": "Center",
+      "ring-thickness": "Kapal ng ring",
+      "items-shown": "Bilang ng ipinapakitang item",
+      "include-follows": "Isama ang mga follow",
+      "row": "Row",
+      "title": "Title",
+      "places": "Mga puwesto",
+      "first-place": "Unang puwesto",
+      "per-platform-numbers": "Mga numero kada platform",
+      "pill": "Pill",
+      "live-dot": "Live dot",
+      "always-show-hours": "Laging ipakita ang mga oras",
+      "subtitle": "Subtitle",
+      "countdown-minutes-0-off": "Countdown (minuto, 0 = naka-off)",
+      "when-the-countdown-ends": "Kapag natapos ang countdown",
+      "show-live-chat": "Ipakita ang live chat",
+      "show-socials-line": "Ipakita ang socials line",
+      "socials-line": "Socials line",
+      "background": "Background",
+      "color-1": "Kulay 1",
+      "color-2": "Kulay 2",
+      "title-size": "Laki ng title",
+      "name": "Pangalan",
+      "hide-and-show-again": "Itago at ipakita ulit",
+      "repeat-every": "Ulitin kada",
+      "accent-bar": "Accent bar",
+      "title-text": "Text ng title",
+      "name-size": "Laki ng pangalan",
+      "handles-one-per-line-platform-handle": "Mga handle (isa kada linya: Platform | handle)",
+      "seconds-per-handle": "Segundo kada handle",
+      "platform-label": "Label ng platform",
+      "badge": "Badge",
+      "message": "Mensahe",
+      "scroll-speed": "Bilis ng scroll",
+      "band": "Band",
+      "minutes": "Minuto",
+      "finish-text": "Text sa pagtatapos",
+      "clock-size": "Laki ng orasan",
+      "what-counts": "Ano ang binibilang"
+    },
+    "optionLabels": {
+      "youtube-twitch": "YouTube + Twitch",
+      "youtube-only": "YouTube lang",
+      "twitch-only": "Twitch lang",
+      "at-the-bottom": "Sa ibaba",
+      "at-the-top": "Sa itaas",
+      "inter-system": "Inter / System",
+      "rounded": "Bilog",
+      "serif": "Serif",
+      "monospace": "Monospace",
+      "condensed": "Condensed",
+      "display": "Display",
+      "slide-up": "Slide pataas",
+      "slide-from-left": "Slide mula kaliwa",
+      "slide-from-right": "Slide mula kanan",
+      "pop": "Pop",
+      "fade": "Fade",
+      "flip": "Flip",
+      "blur-in": "Blur in",
+      "none": "Wala",
+      "spring": "Spring",
+      "smooth": "Smooth",
+      "snappy": "Snappy",
+      "linear": "Linear",
+      "new-followers-this-stream": "Mga bagong follower sa stream na ito",
+      "new-subs-and-members-this-stream": "Mga bagong sub at member sa stream na ito",
+      "bits-this-stream": "Bits sa stream na ito",
+      "total-followers": "Kabuuang follower",
+      "total-subscribers": "Kabuuang subscriber",
+      "current-viewers": "Kasalukuyang viewer",
+      "moving-aurora": "Gumagalaw na aurora",
+      "gradient": "Gradient",
+      "transparent-use-your-own": "Transparent (gamitin ang sarili mo)"
+    }
   },
   "screenRecording": {
     "capture": {
@@ -1547,6 +1800,7 @@
       "done": "Na-import ang \"{name}\"",
       "missing": "Mga source na nangangailangan ng app o plugin na wala rito: {count}.",
       "skippedFilters": "Mga filter na walang katumbas dito, hindi isinama: {count}.",
+      "blockedPages": "Mga browser source na nagbubukas ng lokal na file, iniwang blangko: {count}.",
       "setupFound": "May nakitang mga scene mula sa OBS Studio o Streamlabs.",
       "setupAction": "I-import"
     },
@@ -1576,9 +1830,50 @@
     "upToDate": "Nasa iyo ang pinakabagong bersyon.",
     "downloading": "Dina-download ang update… {percent}%",
     "ready": "Handa nang i-install ang bersyon {version}.",
+    "installing": "Ini-install ang bersyon {version}. Kusang magre-restart ang app.",
     "failed": "Hindi masuri ang update. Tingnan ang koneksyon at subukang muli.",
     "unsupported": "Walang update sa bersyong ito.",
     "check": "Maghanap ng update",
-    "restart": "I-restart para mag-update"
+    "restart": "I-restart para mag-update",
+    "available": "Available na ang bersyon {version}.",
+    "download": "I-download",
+    "automatic": "Awtomatikong mag-update",
+    "automaticHint": "Dina-download sa background ang mga bagong bersyon."
+  },
+  "releaseNotes": {
+    "title": "Ano ang bago",
+    "done": "Tapos na"
+  },
+  "links": {
+    "youtubeTerms": "Mga Tuntunin ng Serbisyo ng YouTube",
+    "googlePrivacy": "Patakaran sa Privacy ng Google",
+    "googlePermissions": "Mga pahintulot ng Google account"
+  },
+  "session": {
+    "updateTitle": "Kailangang mag-update",
+    "updateDescription": "Hindi na suportado ang bersyong ito. Mag-update para patuloy na magamit ang Studio. Mananatili ang mga eksena, setting at recording mo.",
+    "download": "I-download ang pinakabagong bersyon",
+    "endedWhileLive": "Na-sign out ka mula sa ibang device. Mag-sign in ulit. Tuloy ang stream at recording hanggang ihinto mo.",
+    "updateWhileLive": "Hindi na suportado ang bersyong ito. Mag-update pagkatapos ng stream at recording."
+  },
+  "menu": {
+    "about": "Tungkol sa SEENALYZE STUDIO",
+    "whatsNew": "Ano ang bago",
+    "checkForUpdates": "Tingnan ang mga update…",
+    "edit": "I-edit",
+    "view": "View",
+    "fullScreen": "Full screen",
+    "window": "Window",
+    "help": "Tulong",
+    "helpAndSupport": "Tulong at suporta",
+    "reportProblem": "Mag-ulat ng problema",
+    "manageAccount": "Pamahalaan ang account",
+    "manageDevices": "Pamahalaan ang mga device",
+    "moreApps": "Iba pang Seenalyze app",
+    "notices": "Mga abiso ng third party",
+    "privacy": "Patakaran sa privacy",
+    "terms": "Mga tuntunin ng serbisyo",
+    "source": "Source code at mga lisensya",
+    "openLogs": "Buksan ang folder ng log"
   }
 }

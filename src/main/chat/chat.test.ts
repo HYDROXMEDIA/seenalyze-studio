@@ -14,6 +14,11 @@ describe("Twitch IRC parsing", () => {
     expect(message?.prefix.split("!")[0]).toBe("viewer");
   });
 
+  test("decodes each tag escape once", () => {
+    const message = parseIrcLine("@system-msg=a\\\\sb\\sc :tmi.twitch.tv USERNOTICE #channel");
+    expect(message?.tags["system-msg"]).toBe("a\\sb c");
+  });
+
   test("unescapes tag values", () => {
     const message = parseIrcLine("@system-msg=Viewer\\ssubscribed\\:\\sthanks :tmi.twitch.tv USERNOTICE #channel");
     expect(message?.tags["system-msg"]).toBe("Viewer subscribed; thanks");

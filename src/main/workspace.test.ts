@@ -174,6 +174,21 @@ describe("profiles", () => {
     expect(state.profileData[firstId]).toBeUndefined();
   });
 
+  test("a switch whose video cannot be applied keeps the current profile and its settings", async () => {
+    const { workspace, state, host } = setup(dir);
+    const before = structuredClone({ profiles: state.profiles, profileData: state.profileData, video: state.video, preferences: state.preferences, destinations: state.destinations });
+    host.applyVideo = async () => {
+      throw new Error("engine-timeout");
+    };
+
+    await expect(workspace.createProfile("Recording")).rejects.toThrow("engine-timeout");
+    expect(state.profiles).toEqual(before.profiles);
+    expect(state.profileData).toEqual(before.profileData);
+    expect(state.video).toEqual(before.video);
+    expect(state.preferences).toEqual(before.preferences);
+    expect(state.destinations).toEqual(before.destinations);
+  });
+
   test("duplicate, rename and remove", async () => {
     const { workspace, state } = setup(dir);
     const firstId = state.profiles.activeId;

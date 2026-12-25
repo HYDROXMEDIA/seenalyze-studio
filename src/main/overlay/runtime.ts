@@ -39,7 +39,7 @@ export function overlayRuntime(options: { eventsPath: string | null; settings: R
     onChat: (cb) => { listeners.chat.push(cb); },
     onChatRemove: (cb) => { listeners.chatRemove.push(cb); },
     onEvent: (cb) => { listeners.event.push(cb); },
-    onStats: (cb) => { listeners.stats.push(cb); if (lastStats) cb(lastStats); },
+    onStats: (cb) => { listeners.stats.push(cb); if (lastStats) { try { cb(lastStats); } catch (error) { console.error(error); } } },
     platformLogo: (platform) => config.logos[platform] || "",
     formatNumber: (value) => {
       const n = Number(value) || 0;

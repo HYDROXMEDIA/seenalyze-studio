@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslations } from "use-intl";
+import { BROADCAST_TITLE_MAX } from "../../shared/platforms";
 import type { BroadcastInfo, CategoryOption, DestinationConfig, YouTubeBroadcastOption } from "../../shared/types";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/form";
@@ -15,10 +16,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/overlays";
+import { listKeys } from "@/lib/roving-keys";
 import { studio } from "@/lib/studio";
 import { BROADCAST_PRIVACY, broadcastPrivacy } from "@/lib/limits";
 import { useAction } from "@/lib/use-action";
 import { cn } from "@/lib/utils";
+import { Spinner } from "@/components/Spinner";
 
 const NEW_BROADCAST = "new";
 
@@ -37,7 +40,8 @@ function InfoForm({ destination, onClose }: { destination: DestinationConfig; on
   const run = useAction();
   const [info, setInfo] = useState<BroadcastInfo | null>(null);
   const [query, setQuery] = useState("");
-  const [categories, setCategories] = useState<CategoryOption[]>([]);
+  /** Search results, with the text they belong to; null until the first answer. */
+  const [found, setFound] = useState<{ query: string; categories: CategoryOption[] } | null>(null);
   const [pending, setPending] = useState(false);
   const [broadcasts, setBroadcasts] = useState<YouTubeBroadcastOption[] | null>(destination.platform === "youtube" ? null : []);
   // Saving a form that never loaded would overwrite the live title and drop the picked broadcast.
@@ -72,10 +76,18 @@ function InfoForm({ destination, onClose }: { destination: DestinationConfig; on
   useEffect(() => {
     if (destination.platform !== "twitch" || !destination.accountId || query.trim().length < 2) return;
     const accountId = destination.accountId;
+    // An answer that arrives after more was typed must not replace the newer results.
+    let cancelled = false;
     const timer = window.setTimeout(() => {
-      void run(() => studio.searchCategories(accountId, query)).then((result) => setCategories(result ?? []));
+      void run(() => studio.searchCategories(accountId, query)).then((result) => {
+        // A failed search has shown its error; it is not "no results".
+        if (!cancelled) setFound(result ? { query, categories: result } : null);
+      });
     }, 300);
-    return () => window.clearTimeout(timer);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
   }, [query, destination.platform, destination.accountId, run]);
 
   if (loadFailed) {
@@ -112,7 +124,7 @@ function InfoForm({ destination, onClose }: { destination: DestinationConfig; on
           <DialogTitle>{t("title")}</DialogTitle>
         </DialogHeader>
         <div className="flex h-24 items-center justify-center">
-          <span className="size-5 animate-spin rounded-full border-2 border-muted border-t-foreground" aria-label={tc("loading")} />
+          <Spinner label={tc("loading")} />
         </div>
       </DialogContent>
     );
@@ -152,7 +164,7 @@ function InfoForm({ destination, onClose }: { destination: DestinationConfig; on
 
         {!picked && (
           <Field label={t("streamTitle")} htmlFor="broadcast-title">
-            <Input id="broadcast-title" value={info.title} maxLength={140} onChange={(event) => setInfo({ ...info, title: event.target.value })} />
+            <Input id="broadcast-title" value={info.title} maxLength={BROADCAST_TITLE_MAX[destination.platform]} onChange={(event) => setInfo({ ...info, title: event.target.value })} />
           </Field>
         )}
 
@@ -164,22 +176,25 @@ function InfoForm({ destination, onClose }: { destination: DestinationConfig; on
               placeholder={info.categoryName ?? t("searchCategory")}
               onChange={(event) => setQuery(event.target.value)}
             />
-            {query.trim().length >= 2 && categories.length > 0 && (
-              <ul className="max-h-40 overflow-y-auto rounded-md border" role="listbox" aria-label={t("category")}>
-                {categories.map((category) => (
+            {query.trim().length >= 2 && found?.query === query && found.categories.length === 0 && (
+              <p role="status" className="text-sm text-muted-foreground">{t("noCategories")}</p>
+            )}
+            {query.trim().length >= 2 && found && found.categories.length > 0 && (
+              <ul className="max-h-40 overflow-y-auto rounded-md border" role="listbox" aria-label={t("category")} onKeyDown={listKeys}>
+                {found.categories.map((category) => (
                   <li key={category.id}>
                     <button
                       type="button"
                       role="option"
                       aria-selected={category.id === info.categoryId}
                       className={cn(
-                        "w-full px-3 py-1.5 text-left text-sm outline-none hover:bg-accent focus-visible:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring",
+                        "w-full px-3 py-1.5 text-start text-sm outline-none hover:bg-accent focus-visible:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring",
                         category.id === info.categoryId && "bg-accent",
                       )}
                       onClick={() => {
                         setInfo({ ...info, categoryId: category.id, categoryName: category.name });
                         setQuery("");
-                        setCategories([]);
+                        setFound(null);
                       }}
                     >
                       {category.name}

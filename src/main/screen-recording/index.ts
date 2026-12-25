@@ -22,9 +22,9 @@ import { setLanguage, t } from './i18n';
 
 export { registerMediaScheme } from './media-protocol';
 
-export type ScreenRecordingState = { active: boolean; paused: boolean };
+type ScreenRecordingState = { active: boolean; paused: boolean };
 
-export type ScreenRecorderDependencies = {
+type ScreenRecorderDependencies = {
   // Shared with the studio's own recordings.
   recordingFolder: () => string;
   setRecordingFolder: (folder: string) => void;
@@ -47,6 +47,8 @@ function log(line: string): void {
 
 export class ScreenRecorder {
   private preferences: Preferences = { ...DEFAULT_PREFERENCES };
+  /** The saved file exists but could not be read: it is left as it is instead of being overwritten with defaults. */
+  private preferencesUnreadable = false;
   private theme: 'dark' | 'light' = 'dark';
   private startedAt: number | null = null;
   private pausedAt: number | null = null;
@@ -209,8 +211,8 @@ export class ScreenRecorder {
   }
 
   /** Native dialogs follow the interface language; the recording pages read it themselves. */
-  setLanguage(language: string): void {
-    setLanguage(language);
+  setLanguage(language: string): Promise<void> {
+    return setLanguage(language);
   }
 
   /** Lets the user pick a video and opens it in the editor. */
@@ -271,7 +273,13 @@ export class ScreenRecorder {
   }
 
   private async loadPreferences(): Promise<void> {
-    const saved = (await readRecoverableJson(this.preferencesPath()).catch(() => ({ value: null }))).value as Partial<Preferences> | null;
+    const read = await readRecoverableJson(this.preferencesPath()).catch((error: unknown) => {
+      log(`Preferences could not be read; the defaults are used: ${error instanceof Error ? error.message : String(error)}`);
+      this.preferencesUnreadable = true;
+      this.deps.onNotice('preferencesUnreadable');
+      return { value: null };
+    });
+    const saved = read.value as Partial<Preferences> | null;
     const device = (value: unknown, fallback: string) => (typeof value === 'string' && value.length <= 512 ? value : fallback);
     this.preferences = {
       microphone: device(saved?.microphone, DEFAULT_PREFERENCES.microphone),
@@ -281,6 +289,10 @@ export class ScreenRecorder {
   }
 
   private async savePreferences(): Promise<void> {
+    if (this.preferencesUnreadable) {
+      log('Preferences were not saved: the existing file could not be read and is kept as it is');
+      return;
+    }
     try {
       await fs.mkdir(app.getPath('userData'), { recursive: true });
       await writeAtomic(this.preferencesPath(), JSON.stringify(this.preferences), true);

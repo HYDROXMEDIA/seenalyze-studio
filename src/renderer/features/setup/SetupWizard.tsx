@@ -16,6 +16,7 @@ import {
   type StarterLayout,
 } from "../../../shared/setup";
 import type { DeviceCodePrompt, Platform, StudioSnapshot, VideoSettings } from "../../../shared/types";
+import { YouTubeLegalLinks } from "@/components/YouTubeLegalLinks";
 import { PlatformIcon } from "@/components/PlatformIcon";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/form";
@@ -32,6 +33,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/overlays";
+import { rovingKeys } from "@/lib/roving-keys";
 import { studio } from "@/lib/studio";
 import { useAction } from "@/lib/use-action";
 import { cn } from "@/lib/utils";
@@ -70,6 +72,8 @@ export function SetupWizard() {
   const hide = useSetupWizard((state) => state.hide);
   const run = useAction();
   const open = pending || manual;
+  // Applying the choices goes on after the last step; closing meanwhile would call setup finished early.
+  const [applying, setApplying] = useState(false);
   const close = () => {
     hide();
     // A failed save keeps setup pending (the wizard stays open); the action logs it and says why.
@@ -77,8 +81,8 @@ export function SetupWizard() {
   };
   const snapshot = useStudio((state) => state.snapshot);
   return (
-    <Dialog open={open && snapshot !== null} onOpenChange={(next) => !next && close()}>
-      {open && snapshot && <Wizard snapshot={snapshot} firstRun={pending} onClose={close} />}
+    <Dialog open={open && snapshot !== null} onOpenChange={(next) => !next && !applying && close()}>
+      {open && snapshot && <Wizard snapshot={snapshot} firstRun={pending} applying={applying} setApplying={setApplying} onClose={close} />}
     </Dialog>
   );
 }
@@ -93,7 +97,19 @@ function screenPixels(): { screenWidth: number; screenHeight: number } {
   return { screenWidth: Math.round(window.screen.width * ratio), screenHeight: Math.round(window.screen.height * ratio) };
 }
 
-function Wizard({ snapshot, firstRun, onClose }: { snapshot: StudioSnapshot; firstRun: boolean; onClose: () => void }) {
+function Wizard({
+  snapshot,
+  firstRun,
+  applying,
+  setApplying,
+  onClose,
+}: {
+  snapshot: StudioSnapshot;
+  firstRun: boolean;
+  applying: boolean;
+  setApplying: (applying: boolean) => void;
+  onClose: () => void;
+}) {
   const t = useTranslations("setup");
   const tc = useTranslations("common");
   const tRoot = useTranslations();
@@ -108,7 +124,6 @@ function Wizard({ snapshot, firstRun, onClose }: { snapshot: StudioSnapshot; fir
   );
   const [twitchPrompt, setTwitchPrompt] = useState<DeviceCodePrompt | null>(null);
   const [connecting, setConnecting] = useState<Platform | null>(null);
-  const [applying, setApplying] = useState(false);
   // Scene collections from OBS Studio / Streamlabs that can be imported instead of a starter layout.
   const [importable, setImportable] = useState(false);
   const [importing, setImporting] = useState(false);
@@ -251,7 +266,7 @@ function Wizard({ snapshot, firstRun, onClose }: { snapshot: StudioSnapshot; fir
   };
 
   return (
-    <DialogContent className="sm:max-w-xl" onEscapeKeyDown={(event) => applying && event.preventDefault()} onInteractOutside={(event) => event.preventDefault()}>
+    <DialogContent className="sm:max-w-xl" onInteractOutside={(event) => event.preventDefault()}>
       <DialogHeader>
         <p className="text-xs text-muted-foreground">{t("progress", { step: index + 1, total: steps.length })}</p>
         <DialogTitle>{t(`steps.${step}.title`)}</DialogTitle>
@@ -301,6 +316,7 @@ function Wizard({ snapshot, firstRun, onClose }: { snapshot: StudioSnapshot; fir
               </SelectContent>
             </Select>
           </Field>
+          {snapshot.encoders.length === 0 && <p role="alert" className="text-sm text-destructive">{tRoot("settings.noEncoders")}</p>}
           {encoder && (
             <p className={cn("text-sm", encoder.hardware ? "text-emerald-700 dark:text-brand-green" : "text-muted-foreground")}>
               {encoder.hardware ? t("hardwareFound") : t("softwareOnly")}
@@ -309,11 +325,11 @@ function Wizard({ snapshot, firstRun, onClose }: { snapshot: StudioSnapshot; fir
           <div className="grid grid-cols-2 gap-4">
             <div className="grid gap-1 rounded-lg border px-3 py-2">
               <span className="text-xs text-muted-foreground">{tRoot("settings.canvas")}</span>
-              <span className="text-sm font-medium tabular-nums">{tRoot("settings.resolutionValue", { width: video.baseWidth, height: video.baseHeight })}</span>
+              <span className="text-sm font-medium tabular-nums"><bdi dir="ltr">{tRoot("settings.resolutionValue", { width: video.baseWidth, height: video.baseHeight })}</bdi></span>
             </div>
             <div className="grid gap-1 rounded-lg border px-3 py-2">
               <span className="text-xs text-muted-foreground">{tRoot("settings.output")}</span>
-              <span className="text-sm font-medium tabular-nums">{tRoot("settings.resolutionValue", { width: video.outputWidth, height: video.outputHeight })}</span>
+              <span className="text-sm font-medium tabular-nums"><bdi dir="ltr">{tRoot("settings.resolutionValue", { width: video.outputWidth, height: video.outputHeight })}</bdi></span>
             </div>
           </div>
           <Field label={tRoot("settings.fps")} htmlFor="setup-fps">
@@ -362,6 +378,7 @@ function Wizard({ snapshot, firstRun, onClose }: { snapshot: StudioSnapshot; fir
           })}
         </ul>
       )}
+      {step === "accounts" && <YouTubeLegalLinks />}
 
       {step === "layout" && (
         <ChoiceGroup label={t("steps.layout.title")} columns={2}>
@@ -408,7 +425,7 @@ function Wizard({ snapshot, firstRun, onClose }: { snapshot: StudioSnapshot; fir
 
 function ChoiceGroup({ label, columns = 3, children }: { label: string; columns?: 2 | 3; children: ReactNode }) {
   return (
-    <div role="radiogroup" aria-label={label} className={cn("grid gap-2", columns === 3 ? "grid-cols-3" : "grid-cols-2")}>
+    <div role="radiogroup" onKeyDown={rovingKeys} aria-label={label} className={cn("grid gap-2", columns === 3 ? "grid-cols-3" : "grid-cols-2")}>
       {children}
     </div>
   );
@@ -420,6 +437,7 @@ function Choice({ selected, disabled = false, onSelect, icon, label }: { selecte
       type="button"
       role="radio"
       aria-checked={selected}
+      tabIndex={selected ? 0 : -1}
       disabled={disabled}
       onClick={onSelect}
       className={cn(

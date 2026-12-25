@@ -1,7 +1,7 @@
 import { BrowserWindow, ipcMain, type IpcMainEvent, type IpcMainInvokeEvent, type Rectangle } from 'electron';
 import { loadPage, preloadPath } from './pages';
 
-export type FacecamDependencies = {
+type FacecamDependencies = {
   log: (line: string) => void;
   // Called when the camera cannot be shown (no access, busy, or unplugged).
   onError: () => void;

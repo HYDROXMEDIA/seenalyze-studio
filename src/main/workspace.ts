@@ -169,6 +169,7 @@ export class Workspace {
         sources: converted.stats.sources,
         unavailableSources: converted.stats.unavailableSources,
         skippedFilters: converted.stats.skippedFilters,
+        blockedPages: converted.stats.blockedPages,
         switched,
       };
     });
@@ -185,7 +186,17 @@ export class Workspace {
       const id = this.newId();
       state.profileData = { ...state.profileData, [id]: this.defaultProfile() };
       state.profiles = { ...state.profiles, items: [...state.profiles.items, { id, name: clean }] };
-      await this.switchProfileTo(id);
+      try {
+        await this.switchProfileTo(id);
+      } catch (error) {
+        // A profile that could not be switched to is not kept half-made.
+        const rest = { ...state.profileData };
+        delete rest[id];
+        state.profileData = rest;
+        state.profiles = { ...state.profiles, items: state.profiles.items.filter((entry) => entry.id !== id) };
+        this.save();
+        throw error;
+      }
     });
   }
 
@@ -383,13 +394,46 @@ export class Workspace {
     const state = this.host.state;
     const target = state.profileData[id] ?? this.defaultProfile();
     const outgoing = state.profiles.activeId;
-    const rest = { ...state.profileData, [outgoing]: this.captureProfile() };
+    const before = this.captureProfile();
+    const previous = { profileData: state.profileData, profiles: state.profiles };
+    const rest = { ...state.profileData, [outgoing]: before };
     delete rest[id];
     state.profileData = rest;
     state.profiles = { ...state.profiles, activeId: id };
-    await this.applyProfile(target);
+    try {
+      await this.applyProfile(target);
+    } catch (error) {
+      // Keeping the new profile active with the old video settings would overwrite its saved ones on the next save.
+      state.profileData = previous.profileData;
+      state.profiles = previous.profiles;
+      await this.restoreSettings(before);
+      this.save();
+      throw error;
+    }
     this.save();
     await this.host.settingsChanged();
+  }
+
+  /** Puts back the settings a failed profile switch had already replaced. */
+  private async restoreSettings(before: ProfileData): Promise<void> {
+    const state = this.host.state;
+    state.encoder = before.encoder ?? null;
+    state.recordingFolder = before.recordingFolder ?? null;
+    state.preferences = { ...state.preferences, ...before.preferences };
+    state.advanced = { ...this.host.defaults.advanced, ...before.advanced };
+    state.recordingTracks = sanitizeRecordingTracks(before.recordingTracks);
+    for (const destination of state.destinations) {
+      const profile = before.destinationProfiles?.[destination.id];
+      if (profile) destination.profile = profile;
+    }
+    const video = before.video;
+    if (!video || JSON.stringify(video) === JSON.stringify(state.video)) return;
+    try {
+      await this.host.applyVideo(video);
+    } catch (error) {
+      console.error("[workspace] the previous video settings could not be applied again", error);
+    }
+    state.video = video;
   }
 
   private async applyProfile(data: ProfileData): Promise<void> {

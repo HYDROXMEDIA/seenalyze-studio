@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import type { EngineSession } from "./engine";
 import type { OSN } from "./osn";
 import { AudioMixer } from "./audio";
+import { boundingBox } from "../../shared/transform-geometry";
 import { SceneGraph, type SceneCollection } from "./scenes";
 
 function fixture(collection?: SceneCollection) {
@@ -12,7 +13,8 @@ function fixture(collection?: SceneCollection) {
       types: () => ["coreaudio_input_capture", "color_source_v3"],
       create: (id: string, name: string, settings: Record<string, unknown>): Source => {
         createdInputs += 1;
-        return { id, name, settings, width: 640, height: 360, outputFlags: id === "coreaudio_input_capture" ? 2 : 1, muted: false, release() {} };
+        // Like the engine client: the original name is still reported after a rename.
+        return { id, get name() { return name; }, set name(_next: string) {}, settings, width: 640, height: 360, outputFlags: id === "coreaudio_input_capture" ? 2 : 1, muted: false, release() {} };
       },
     },
     SceneFactory: {
@@ -28,6 +30,7 @@ function fixture(collection?: SceneCollection) {
           };
           return {
             id, source, visible: true, selected: false,
+            remove(): void { items.splice(items.findIndex((entry) => entry.id === id), 1); },
             moveUp(): void { step(1); }, moveDown(): void { step(-1); },
             position: { x: 0, y: 0 }, scale: { x: 1, y: 1 }, rotation: 0, alignment: 5,
             crop: { left: 0, right: 0, top: 0, bottom: 0 },
@@ -41,7 +44,7 @@ function fixture(collection?: SceneCollection) {
         let nextId = 1;
         const items: ReturnType<typeof makeItem>[] = [];
         return {
-          name, getItems: () => items, findItem: (id: number) => items.find((item) => item.id === id),
+          get name() { return name; }, set name(_next: string) {}, release() {}, getItems: () => items, findItem: (id: number) => items.find((item) => item.id === id),
           add: (source: Source) => { const item = makeItem(source); items.push(item); return item; },
         };
       },
@@ -134,4 +137,78 @@ describe("shared global microphones", () => {
       expect(saved.sources).toHaveLength(1);
     });
   }
+});
+
+const placed = (source: string, x = 0) => ({
+  source, visible: true, locked: false, position: { x, y: 0 }, scale: { x: 1, y: 1 }, rotation: 0, alignment: 5, boundsType: 0,
+  boundsAlignment: 0, bounds: { x: 0, y: 0 }, crop: { left: 0, top: 0, right: 0, bottom: 0 },
+});
+const color = (name: string) => ({ name, kind: "color" as const, inputId: "color_source_v3", settings: {}, muted: false });
+const missing = (name: string) => ({ name, kind: "camera" as const, inputId: "not_installed", settings: {}, muted: false });
+
+describe("sources that are unavailable for now", () => {
+  const collection = (): SceneCollection => ({
+    activeScene: "Scene", sceneOrder: ["Scene", "Other"],
+    scenes: { Scene: [placed("Back"), placed("Camera", 100), placed("Front")], Other: [placed("Gone")] },
+    sources: [color("Back"), missing("Camera"), color("Front"), missing("Gone")],
+    globalAudio: [],
+  });
+
+  test("keep their place in the stack and follow a canvas size change", () => {
+    const { graph } = fixture(collection());
+    expect(graph.save().scenes.Scene.map((item) => item.source)).toEqual(["Back", "Camera", "Front"]);
+    graph.rescale({ baseWidth: 640, baseHeight: 360 }, { baseWidth: 1280, baseHeight: 720 });
+    expect(graph.save().scenes.Scene[1].position).toEqual({ x: 200, y: 0 });
+  });
+
+  test("are forgotten with the last scene that used them", () => {
+    const { graph } = fixture(collection());
+    expect(graph.unavailableSourceCount).toBe(2);
+    graph.removeScene("Other");
+    expect(graph.unavailableSourceCount).toBe(1);
+    expect(graph.save().sources.map((source) => source.name)).toEqual(["Back", "Front", "Camera"]);
+  });
+});
+
+describe("centering", () => {
+  const centered = (change: (item: ReturnType<typeof placed>) => void) => {
+    const item = placed("Picture");
+    change(item);
+    const { graph } = fixture({ activeScene: "Scene", sceneOrder: ["Scene"], scenes: { Scene: [item] }, sources: [color("Picture")], globalAudio: [] });
+    const listed = () => graph.listScenes()[0].items[0];
+    graph.applyTransform("Scene", listed().id, "center");
+    const box = boundingBox(listed().transform!);
+    expect((box.left + box.right) / 2).toBeCloseTo(320);
+    expect((box.top + box.bottom) / 2).toBeCloseTo(180);
+  };
+
+  test("puts the visible picture in the middle when cropped, mirrored or rotated", () => {
+    centered((item) => { item.scale = { x: 0.5, y: 0.5 }; });
+    centered((item) => { item.crop = { left: 200, top: 0, right: 0, bottom: 40 }; });
+    centered((item) => { item.scale = { x: -0.5, y: 0.5 }; });
+    centered((item) => { item.rotation = 90; });
+  });
+});
+
+describe("renaming", () => {
+  test("a name is free again once its source is renamed back or removed", () => {
+    const { graph } = fixture();
+    graph.addSource("Scene", "color", "First");
+    graph.renameSource("First", "Second");
+    graph.renameSource("Second", "First");
+    expect(graph.listScenes()[0].items[0].sourceName).toBe("First");
+    graph.createScene("Two");
+    graph.renameScene("Two", "Three");
+    expect(() => graph.renameScene("Three", "First")).toThrow("name-taken");
+    graph.renameScene("Three", "Two");
+    expect(graph.listScenes().map((scene) => scene.name)).toEqual(["Scene", "Two"]);
+  });
+});
+
+test("duplicating a source keeps its volume", () => {
+  const { graph, mixer } = fixture();
+  graph.addSource("Scene", "color", "Clip");
+  const copy = graph.duplicateSceneItem("Scene", graph.listScenes()[0].items[0].id, () => 0.4);
+  expect(graph.takePendingVolume(copy.sourceName)).toBe(0.4);
+  expect(mixer.volumeOf(copy.sourceName)).toBeUndefined();
 });

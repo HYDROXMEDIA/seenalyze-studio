@@ -5,12 +5,12 @@
 import { randomUUID } from "node:crypto";
 import { existsSync, statSync } from "node:fs";
 import path from "node:path";
-import { app, dialog, powerSaveBlocker, screen, shell, type BrowserWindow } from "electron";
+import { app, clipboard, dialog, powerMonitor, powerSaveBlocker, screen, shell, type BrowserWindow } from "electron";
 import type { Notice, StudioApi, StudioMethod } from "../shared/ipc";
 import { softwareFallback } from "../shared/encoder-fallback";
 import { IPC } from "../shared/ipc";
 import { OVERLAY_KINDS, type DesignRequest, type DesignResult, type OverlayKind } from "../shared/overlays";
-import { clampProfile, PLATFORM_SPECS } from "../shared/platforms";
+import { BROADCAST_TITLE_MAX, clampProfile, PLATFORM_SPECS } from "../shared/platforms";
 import { sceneIssues } from "../shared/stream-check";
 import type {
   AccountDTO,
@@ -19,7 +19,6 @@ import type {
   DestinationConfig,
   DestinationDraft,
   DestinationStatus,
-  ItemPlacement,
   Rect,
   SourceKind,
   StudioPreferences,
@@ -39,6 +38,7 @@ import { sanitizeAudioChange, type AudioDeviceChoice } from "../shared/audio";
 import { helperPath } from "./screen-recording/pages";
 import type { LiveDestination } from "./engine/outputs";
 import type { SceneCollection } from "./engine/scenes";
+import { CanvasHistory } from "./canvas-history";
 import type { EngineEvent, EngineState } from "./engine/worker";
 import { ChatHub, type ChatAccount } from "./chat/hub";
 import { openPermissionSettings, permissionSnapshot, requestPermission } from "./permissions";
@@ -52,7 +52,9 @@ import { NativeDisplay } from "./native-display";
 import { Projectors, screenChoices, type ProjectorHost } from "./projectors";
 import { sanitizeProjectorTarget } from "../shared/projector";
 import { ScreenRecorder } from "./screen-recording";
-import { SeenalyzeAccountService, seenalyzeOrigin } from "./seenalyze/account";
+import { appLinkUrl } from "./app-links";
+import { setMenuLanguage } from "./menu";
+import { SeenalyzeAccountService } from "./seenalyze/account";
 import { appLogFiles, appLogFolder, clearAppLogs } from "./log";
 import { categoryFolders, diskSpace, isStorageCategory, pathsSize, recordingsSize, removePaths, requestErase, type EraseResult } from "./storage";
 import * as twitch from "./platforms/twitch";
@@ -60,7 +62,7 @@ import { forgetToken, readToken } from "./platforms/tokens";
 import * as youtube from "./platforms/youtube";
 import { deleteSecret, getSecret, hasSecret, secretNames, setSecret } from "./secrets";
 import { SnapshotGate } from "./snapshot-gate";
-import { debounced, readJson, takeMovedAsideFiles, writeJson } from "./store";
+import { debounced, readJson, takeMovedAsideFiles, throttled, writeJson } from "./store";
 import { CollectionFiles, migrateWorkspace, type WorkspaceFields } from "./collections";
 import { Workspace } from "./workspace";
 import { findImportCandidates, importRoots, readImportCandidate, readImportFile, type ConvertedCollection } from "./obs-import";
@@ -85,6 +87,8 @@ interface PersistedState extends WorkspaceFields {
   destinations: DestinationConfig[];
   broadcastInfo: Record<string, BroadcastInfo>;
   accounts: AccountRecord[];
+  /** The Seenalyze account that connected the channels and saved the stream keys. */
+  accountOwner: string | null;
   collection: SceneCollection | null;
   overlayPort: number;
   transition: TransitionChoice;
@@ -131,9 +135,15 @@ const DESIGN_SIZES: Record<OverlayKind, { width: number; height: number }> = {
 /** Far off-screen coordinate for a parked (covered) preview surface. */
 const PREVIEW_PARK_OFFSET = -20000;
 /** The studio-mode preview's display (the program keeps PREVIEW_DISPLAY_NAME). */
+/** How often a signed-in session is checked, so a sign-out elsewhere reaches this computer. */
+const SESSION_RECHECK_MS = 5 * 60_000;
+/** Focusing the window re-checks too, but not on every click back and forth. */
+const SESSION_FOCUS_RECHECK_MS = 30_000;
 const STUDIO_DISPLAY_NAME = "seenalyze-studio-preview";
 /** The live picture inside a dialog that changes a source or its layout. */
 const DIALOG_DISPLAY_NAME = "seenalyze-dialog-preview";
+/** How long quitting waits for YouTube to end a live broadcast. */
+const QUIT_BROADCAST_TIMEOUT_MS = 4_000;
 /** Studio mode switched: longer than the page's 80 ms wait before it reports the new layout. */
 const STUDIO_LAYOUT_FALLBACK_MS = 300;
 
@@ -201,10 +211,7 @@ export class Studio {
   /** Selected scene item, shared by the main window and the preview editor. */
   private selectedItemId: number | null = null;
   /** Undo/redo steps for canvas edits (move, resize, rotate, crop, presets). */
-  private readonly canvasPast: CanvasEdit[] = [];
-  private readonly canvasFuture: CanvasEdit[] = [];
-  /** Placement at the start of each live drag, keyed by scene and item. */
-  private readonly dragStarts = new Map<string, ItemPlacement>();
+  private readonly canvasHistory = new CanvasHistory();
   /** Canvas edits and undo steps run one at a time, in order. */
   private canvasQueue: Promise<unknown> = Promise.resolve();
   private twitchSignIn: AbortController | null = null;
@@ -220,16 +227,27 @@ export class Studio {
       return login;
     },
     youtubeChatId: (accountId) => this.youtubeChatId(accountId),
+    youtubeStreaming: () => this.youtubeStreaming(),
     emit: (event) => this.send(IPC.chat, event),
   });
   private readonly library = new OverlayLibrary(path.join(app.getPath("userData"), "overlays"));
-  private readonly overlayData = new StreamDataHub(this.chat, () => this.state.accounts as ChatAccount[], () => this.pushSnapshot());
+  private readonly overlayData = new StreamDataHub(
+    this.chat,
+    () => this.state.accounts as ChatAccount[],
+    () => this.pushSnapshot(),
+    () => this.youtubeStreaming(),
+  );
   private readonly overlay = new OverlayServer(this.chat, {
     get: (id) => this.library.get(id),
     preset: (id) => findPreset(id),
     subscribe: (listener) => this.overlayData.subscribe(listener),
   });
-  readonly account = new SeenalyzeAccountService();
+  readonly account = new SeenalyzeAccountService({
+    changed: () => this.pushSnapshot(),
+    saveFailed: () => this.notify({ kind: "error", key: "notices.sessionSaveFailed" }),
+  });
+  private sessionTimer: NodeJS.Timeout | null = null;
+  private sessionCheckedAt = 0;
   readonly screenRecorder = new ScreenRecorder({
     recordingFolder: () => this.recordingFolder(),
     setRecordingFolder: (folder) => {
@@ -273,7 +291,7 @@ export class Studio {
       },
     );
   }, 400);
-  private readonly pushSnapshot = debounced(() => {
+  private readonly pushSnapshot = throttled(() => {
     this.projectors?.refresh();
     this.syncKeepAwake();
     const snapshot = this.snapshot();
@@ -345,6 +363,12 @@ export class Studio {
     window.on("minimize", () => this.applyDisplays(true));
     window.on("restore", () => this.applyDisplays());
     window.on("focus", () => this.hotkeys.recheckInputAccess());
+    window.on("focus", () => {
+      if (Date.now() - this.sessionCheckedAt >= SESSION_FOCUS_RECHECK_MS) this.recheckSession();
+    });
+    powerMonitor.on("resume", () => this.recheckSession());
+    this.sessionTimer = setInterval(() => this.recheckSession(), SESSION_RECHECK_MS);
+    this.sessionTimer.unref?.();
     // The editor window shows its own snapshot once it has loaded.
     editor?.window.webContents.on("did-finish-load", () => {
       this.snapshotGate.reset();
@@ -416,11 +440,25 @@ export class Studio {
 
   async shutdown(): Promise<void> {
     this.shuttingDown = true;
+    if (this.sessionTimer) clearInterval(this.sessionTimer);
     this.hotkeys.dispose();
     this.twitchSignIn?.abort();
     for (const preparation of this.preparations.values()) preparation.cancelled = true;
     this.overlay.stop();
     this.overlayData.stopAll();
+    // Quitting while live: end the broadcasts too, so a finished scheduled one does not stay selected and one that
+    // never went live does not stay on the channel. Bounded so quitting stays quick.
+    let timer: NodeJS.Timeout | undefined;
+    await Promise.race([
+      Promise.all([...this.youtubeBroadcasts.keys()].map((id) => this.finishYouTubeBroadcast(id))),
+      new Promise<void>((resolve) => {
+        timer = setTimeout(() => {
+          console.warn("[studio] YouTube broadcasts did not finish before quitting");
+          resolve();
+        }, QUIT_BROADCAST_TIMEOUT_MS);
+      }),
+    ]).catch((error: unknown) => console.error("[studio] could not finish YouTube broadcasts before quitting", error));
+    clearTimeout(timer);
     this.chat.stopAll();
     try {
       await this.saveNow();
@@ -460,17 +498,22 @@ export class Studio {
     renameScene: async (name, nextName) => {
       requireName(name);
       requireName(nextName);
+      const clean = nextName.trim();
+      if (!clean || clean === name) return;
       // The preview keeps showing the same scene object; only its name changes.
       const previewing = this.previewScene === name;
-      if (previewing) this.previewScene = String(nextName).trim();
+      if (previewing) this.previewScene = clean;
       try {
-        await this.mutate(() => this.engine.call("renameScene", name, nextName));
+        await this.mutate(async () => {
+          await this.engine.call("renameScene", name, clean);
+          this.canvasHistory.renameScene(name, clean);
+        });
       } catch (error) {
         if (previewing) this.previewScene = name;
         throw error;
       }
-      this.renameHotkeys(["scene"], name, nextName);
-      if (this.state.virtualCamera.scene === name) await this.api.setVirtualCameraScene(nextName.trim());
+      this.renameHotkeys(["scene"], name, clean);
+      if (this.state.virtualCamera.scene === name) await this.api.setVirtualCameraScene(clean);
     },
     // In studio mode a scene loads into the preview; Transition sends it to the program.
     setActiveScene: async (name) => (this.state.studioMode ? this.setPreviewScene(requireName(name)) : this.mutate(() => this.engine.call("setActiveScene", requireName(name)))),
@@ -583,16 +626,15 @@ export class Studio {
       requireName(scene);
       requireItemId(itemId);
       const clean = sanitizeTransformPatch(patch);
-      const key = `${scene}\u0000${itemId}`;
       // Live drag updates only touch the engine; the drag end refreshes, saves
       // and records the whole drag as one undo step.
       if (!commit) {
         return this.inCanvasQueue(async () => {
-          if (!this.dragStarts.has(key)) this.dragStarts.set(key, await this.engine.call("getItemPlacement", scene, itemId));
+          if (!this.canvasHistory.isDragging(scene, itemId)) this.canvasHistory.startDrag(scene, itemId, await this.engine.call("getItemPlacement", scene, itemId));
           await this.engine.call("patchItemTransform", scene, itemId, clean);
         });
       }
-      return this.canvasEdit(scene, itemId, () => this.engine.call("patchItemTransform", scene, itemId, clean), key).catch((error: unknown) => {
+      return this.canvasEdit(scene, itemId, () => this.engine.call("patchItemTransform", scene, itemId, clean)).catch((error: unknown) => {
         // Drags and arrow nudges have no dialog of their own: say why the source moved back.
         this.notify({ kind: "error", key: `errors.codes.${errorKey(error)}` });
         throw error;
@@ -611,7 +653,7 @@ export class Studio {
     },
     getItemTransform: async (scene, itemId) => this.engine.call("getItemTransform", requireName(scene), requireItemId(itemId)),
     // A transform shown live by previewItemTransform is undone back to where it started.
-    setItemTransform: async (scene, itemId, transform) => this.canvasEdit(requireName(scene), requireItemId(itemId), () => this.engine.call("setItemTransform", scene, itemId, transform), `${scene}\u0000${itemId}`),
+    setItemTransform: async (scene, itemId, transform) => this.canvasEdit(requireName(scene), requireItemId(itemId), () => this.engine.call("setItemTransform", scene, itemId, transform)),
     getSourceProperties: async (source) => this.engine.call("getProperties", requireName(source)),
     updateSourceSettings: async (source, settings) => {
       const result = await this.engine.call("updateSettings", requireName(source), requireSourceSettings(settings));
@@ -628,8 +670,10 @@ export class Studio {
     renameSource: async (source, nextName) => {
       requireName(source);
       requireName(nextName);
-      await this.mutate(() => this.engine.call("renameSource", source, nextName));
-      this.renameHotkeys(["mute", "pushToTalk", "pushToMute"], source, nextName);
+      const clean = nextName.trim();
+      if (!clean || clean === source) return;
+      await this.mutate(() => this.engine.call("renameSource", source, clean));
+      this.renameHotkeys(["mute", "pushToTalk", "pushToMute"], source, clean);
     },
 
     moveScene: async (name, direction) => this.mutate(() => this.engine.call("moveScene", String(name), direction === "up" ? "up" : "down")),
@@ -794,16 +838,14 @@ export class Studio {
       requireName(scene);
       requireItemId(itemId);
       if (transform !== null) requireObject(transform);
-      const key = `${scene}\u0000${itemId}`;
       return this.inCanvasQueue(async () => {
         if (transform) {
           // Like a drag: the engine shows it, and Save records one undo step from the start.
-          if (!this.dragStarts.has(key)) this.dragStarts.set(key, await this.engine.call("getItemPlacement", scene, itemId));
+          if (!this.canvasHistory.isDragging(scene, itemId)) this.canvasHistory.startDrag(scene, itemId, await this.engine.call("getItemPlacement", scene, itemId));
           await this.engine.call("setItemTransform", scene, itemId, transform);
           return;
         }
-        const start = this.dragStarts.get(key);
-        this.dragStarts.delete(key);
+        const start = this.canvasHistory.takeDrag(scene, itemId);
         if (start) await this.engine.call("setItemPlacement", scene, itemId, start);
       });
     },
@@ -922,8 +964,9 @@ export class Studio {
       const { prompt, done } = await twitch.beginTwitchSignIn(controller.signal);
       done
         .then((account) => {
+          if (!this.account.sessionStatus().signedIn) return this.discardChannel("twitch", account.id);
           this.upsertAccount({ platform: "twitch", ...account });
-          this.notify({ kind: "success", key: "notices.accountConnected", values: { name: account.displayName } });
+          this.notify({ kind: "success", key: "notices.accountConnected", values: { name: account.displayName, platform: "twitch" } });
         })
         .catch((error: unknown) => {
           if (controller.signal.aborted) return;
@@ -942,34 +985,21 @@ export class Studio {
     },
     connectYouTube: async () => {
       const account = await youtube.signInYouTube((ok) => callbackPage(ok));
+      // Signed out of Seenalyze while the browser was open: the channel must not stay on this computer.
+      if (!this.account.sessionStatus().signedIn) {
+        this.discardChannel("youtube", account.id);
+        throw new Error("seenalyze-signed-out");
+      }
       this.upsertAccount({ platform: "youtube", ...account });
-      this.notify({ kind: "success", key: "notices.accountConnected", values: { name: account.displayName } });
+      this.notify({ kind: "success", key: "notices.accountConnected", values: { name: account.displayName, platform: "youtube" } });
     },
     disconnectAccount: async (rawAccountId) => {
       const accountId = requireName(rawAccountId);
       const linked = this.state.destinations.filter((destination) => destination.accountId === accountId);
       if (linked.some((destination) => this.isLive(destination.id))) throw new Error("destination-live");
-      const account = this.state.accounts.find((entry) => entry.id === accountId);
-      let token: ReturnType<typeof readToken> = null;
-      try {
-        token = readToken(accountId);
-      } catch (error) {
-        // Locked secure storage: the token can't be revoked online, but disconnecting still forgets it here.
-        console.warn("[studio] token unreadable while disconnecting", error instanceof Error ? error.message : "unknown error");
-      }
-      if (account && token) {
-        const revoke = account.platform === "twitch" ? twitch.revokeTwitch : youtube.revokeYouTube;
-        revoke(token.accessToken).catch((error: unknown) => console.error("[studio] token revoke failed", error));
-      }
-      forgetToken(accountId);
-      this.state.accounts = this.state.accounts.filter((entry) => entry.id !== accountId);
-      for (const destination of linked) {
-        destination.accountId = undefined;
-        destination.mode = "manual";
-        destination.enabled = false;
-      }
+      this.removeChannel(accountId);
       this.chat.sync();
-    this.overlayData.sync();
+      this.overlayData.sync();
       this.persist();
       this.pushSnapshot();
     },
@@ -987,7 +1017,7 @@ export class Studio {
       const account = this.accountFor(destination);
       if (account?.platform === "twitch") await twitch.setTwitchBroadcastInfo(account, info);
       this.state.broadcastInfo[destinationId] = {
-        title: info.title.trim().slice(0, 140),
+        title: info.title.trim().slice(0, BROADCAST_TITLE_MAX[destination.platform]),
         categoryId: info.categoryId,
         categoryName: info.categoryName,
         privacy: info.privacy,
@@ -1013,6 +1043,12 @@ export class Studio {
 
     goLive: async (rawIds) => {
       const destinationIds = requireIdList(rawIds);
+      // Without a session no new stream starts (hotkeys reach here too); a running one is never cut off.
+      if (!this.busy) {
+        const session = this.account.sessionStatus();
+        if (!session.signedIn) throw new Error("seenalyze-signed-out");
+        if (session.updateRequired) throw new Error("app-update-required");
+      }
       // A new attempt by the user may fall back to the software encoder again.
       for (const id of destinationIds) this.encoderRetried.delete(id);
       return this.goLive(destinationIds);
@@ -1067,7 +1103,7 @@ export class Studio {
     revealRecording: async () => {
       const last = this.engineState?.recording.lastFile;
       if (last && existsSync(last)) shell.showItemInFolder(last);
-      else await shell.openPath(this.recordingFolder());
+      else await openFolder(this.recordingFolder());
     },
     toggleScreenRecording: async () => {
       // Asking before the picker opens shows the system prompt or the permission dialog.
@@ -1083,7 +1119,8 @@ export class Studio {
     },
     setInterfaceLanguage: async (locale) => {
       if (typeof locale !== "string" || locale.length > 20) throw new Error("invalid-request");
-      this.screenRecorder.setLanguage(locale);
+      await setMenuLanguage(locale);
+      await this.screenRecorder.setLanguage(locale);
     },
     quitApp: async () => this.quit(),
     requestPermission: async (kind) => {
@@ -1107,7 +1144,7 @@ export class Studio {
     listOverlayPresets: async () =>
       OVERLAY_PRESETS.map(({ id, name, kind, description, accent, width, height }) => ({ id, name, kind, description, accent, width, height })),
     getOverlay: async (id) => this.library.require(requireName(id)),
-    createOverlayFromPreset: async (presetId) => summarize(this.library.createFromPreset(String(presetId))),
+    createOverlayFromPreset: async (presetId, name) => summarize(this.library.createFromPreset(String(presetId), requireName(name))),
     updateOverlay: async (id, patch) => {
       const before = this.library.require(requireName(id));
       const overlay = this.library.update(before.id, patch ?? {});
@@ -1122,7 +1159,7 @@ export class Studio {
       this.overlay.pushSettings(overlay);
       return overlay;
     },
-    duplicateOverlay: async (id) => summarize(this.library.duplicate(requireName(id))),
+    duplicateOverlay: async (id, name) => summarize(this.library.duplicate(requireName(id), requireName(name))),
     deleteOverlay: async (id) => this.library.remove(requireName(id)),
     addOverlayToScene: async (id, scene) => {
       const overlay = this.library.require(requireName(id));
@@ -1140,7 +1177,9 @@ export class Studio {
     getSeenalyzeAccount: async () => {
       if (!this.account.signedIn) return null;
       try {
-        return await this.account.refreshProfile();
+        const profile = await this.account.refreshProfile();
+        this.claimChannels();
+        return profile;
       } catch (error) {
         if (errorKey(error) === "seenalyze-signed-out") return null;
         // Offline: fall back to the last known profile. Without one the account cannot be shown, which is not
@@ -1152,14 +1191,37 @@ export class Studio {
     },
     signInSeenalyze: async () => {
       const profile = await this.account.signIn();
+      const owner = this.state.accountOwner;
+      // Another account would take over the channels of a running stream: not until it ends.
+      if (this.live && owner && this.account.userId && owner !== this.account.userId) {
+        await this.account.signOut();
+        throw new Error("sign-in-other-account-live");
+      }
+      this.claimChannels();
       this.window.show();
       this.window.focus();
       return profile;
     },
-    signOutSeenalyze: async () => this.account.signOut(),
+    signOutSeenalyze: async () => {
+      // The sign-in screen would take the stop buttons away.
+      if (this.live) throw new Error("sign-out-live");
+      this.clearChannels();
+      await this.account.signOut();
+    },
     cancelSeenalyzeSignIn: async () => this.account.cancelSignIn(),
-    openSeenalyzeDashboard: async () => {
-      await shell.openExternal(seenalyzeOrigin());
+    openThirdPartyNotices: async () => {
+      const root = app.isPackaged ? process.resourcesPath : app.getAppPath();
+      const failure = await shell.openPath(path.join(root, "THIRD_PARTY_NOTICES.txt"));
+      if (failure) {
+        console.error("[studio] third-party notices could not be opened", failure);
+        throw new Error("file-open-failed");
+      }
+    },
+    reportProblem: async () => {
+      clipboard.writeText(`SEENALYZE STUDIO ${app.getVersion()} · ${process.platform} ${process.getSystemVersion()} ${process.arch}`);
+      this.notify({ kind: "info", key: "notices.problemDetailsCopied" });
+      await openFolder(appLogFolder());
+      await shell.openExternal(appLinkUrl("help"));
     },
     setSeenalyzeLanguage: async (language) => {
       if (!this.account.signedIn) return;
@@ -1186,6 +1248,7 @@ export class Studio {
     eraseLocalData: async () => {
       if (this.storageLocked("editorData")) throw new Error("storage-busy");
       try {
+        this.clearChannels();
         await this.account.signOut();
       } catch (error) {
         // The saved sign-in is wiped by the reset either way; only the online sign-out was skipped.
@@ -1207,6 +1270,80 @@ export class Studio {
       this.projectors?.reapply();
     },
   };
+
+  // ----- account & channels ----------------------------------------------------
+
+  /** Streaming or recording, the screen included. */
+  private get live(): boolean {
+    return this.busy || this.screenRecorder.state.active;
+  }
+
+  /** Checks a signed-in session in the background; a rejected one signs the app out, anything else waits. */
+  private recheckSession(): void {
+    if (this.shuttingDown || !this.account.sessionStatus().signedIn) return;
+    this.sessionCheckedAt = Date.now();
+    this.account
+      .refreshProfile()
+      .then(() => this.claimChannels())
+      .catch((error: unknown) => console.warn("[studio] session check failed", errorKey(error)));
+  }
+
+  /** Channels and stream keys belong to the account that added them; another account starts without them. */
+  private claimChannels(): void {
+    const user = this.account.userId;
+    if (!user || user === this.state.accountOwner) return;
+    if (this.state.accountOwner) {
+      this.clearChannels();
+      this.notify({ kind: "info", key: "notices.channelsRemoved" });
+    }
+    this.state.accountOwner = user;
+    this.persist();
+  }
+
+  /** Disconnects every YouTube and Twitch account and deletes every saved stream key. */
+  private clearChannels(): void {
+    this.twitchSignIn?.abort();
+    for (const account of [...this.state.accounts]) this.removeChannel(account.id);
+    for (const destination of this.state.destinations) {
+      deleteSecret(secretNames.streamKey(destination.id));
+      destination.enabled = false;
+    }
+    for (const info of Object.values(this.state.broadcastInfo)) info.youtubeBroadcastId = undefined;
+    this.state.accountOwner = null;
+    this.chat.sync();
+    this.overlayData.sync();
+    this.persist();
+    this.pushSnapshot();
+  }
+
+  /** Forgets one connected account here and revokes it at the platform; its destinations fall back to a stream key. */
+  private removeChannel(accountId: string): void {
+    const account = this.state.accounts.find((entry) => entry.id === accountId);
+    if (account) this.discardChannel(account.platform, accountId);
+    else forgetToken(accountId);
+    this.state.accounts = this.state.accounts.filter((entry) => entry.id !== accountId);
+    for (const destination of this.state.destinations) {
+      if (destination.accountId !== accountId) continue;
+      destination.accountId = undefined;
+      destination.mode = "manual";
+      destination.enabled = false;
+    }
+  }
+
+  private discardChannel(platform: AccountRecord["platform"], accountId: string): void {
+    let token: ReturnType<typeof readToken> = null;
+    try {
+      token = readToken(accountId);
+    } catch (error) {
+      // Locked secure storage: the token can't be revoked online, but it is still forgotten here.
+      console.warn("[studio] token unreadable while disconnecting", error instanceof Error ? error.message : "unknown error");
+    }
+    if (token) {
+      const revoke = platform === "twitch" ? twitch.revokeTwitch : youtube.revokeYouTube;
+      revoke(token.accessToken).catch((error: unknown) => console.error("[studio] token revoke failed", error));
+    }
+    forgetToken(accountId);
+  }
 
   // ----- storage --------------------------------------------------------------
 
@@ -1318,7 +1455,7 @@ export class Studio {
       if (cancelled) {
         this.onOutputStatus({ id: destination.id, state: "idle", kbps: 0, droppedFrames: 0, totalFrames: 0, encoderGroup: null });
         // A YouTube broadcast made while this was being cancelled (for example by an engine crash) is removed too.
-        this.finishYouTubeBroadcast(destination.id);
+        void this.finishYouTubeBroadcast(destination.id);
         return;
       }
       if (result.status === "fulfilled") {
@@ -1397,10 +1534,14 @@ export class Studio {
       ![...this.statuses.values()].some((entry) => entry.id !== status.id && (entry.state === "live" || entry.state === "reconnecting"));
     if (streamStarted) this.overlayData.resetSession();
     this.statuses.set(status.id, status);
+    // A stream key destination creates no broadcast here: going live is what starts the fast chat lookup.
+    if (status.state === "live" && previous?.state !== "live" && this.state.destinations.some((entry) => entry.id === status.id && entry.platform === "youtube")) {
+      this.chat.retargetYouTube();
+    }
     const broadcast = this.youtubeBroadcasts.get(status.id);
     if (broadcast && status.state === "live") broadcast.wentLive = true;
     const ended = previous && ACTIVE_STATES.has(previous.state) && !ACTIVE_STATES.has(status.state);
-    if (ended) this.finishYouTubeBroadcast(status.id);
+    if (ended) void this.finishYouTubeBroadcast(status.id);
     if (ended && !this.isStreaming()) this.autoStopRecording();
     if (status.state === "error" && status.errorKey && previous?.state !== "error") {
       const destination = this.state.destinations.find((entry) => entry.id === status.id);
@@ -1422,7 +1563,7 @@ export class Studio {
     this.encoderRetried.add(destinationId);
     this.encoderRetries.add(destinationId);
     // The broadcast made for the failed attempt never went live; a new one is made on retry.
-    this.finishYouTubeBroadcast(destinationId);
+    void this.finishYouTubeBroadcast(destinationId);
     this.preparations.set(destinationId, { cancelled: false });
     if (this.encoderRetryTimer) clearTimeout(this.encoderRetryTimer);
     // Short wait so every destination of the failed encoder group restarts together.
@@ -1482,6 +1623,11 @@ export class Studio {
     await this.refreshState();
   }
 
+  /** A YouTube broadcast is prepared, or a YouTube destination is starting or live. */
+  private youtubeStreaming(): boolean {
+    return this.youtubeBroadcasts.size > 0 || this.state.destinations.some((destination) => destination.platform === "youtube" && this.isLive(destination.id));
+  }
+
   /** Chat of the broadcast being streamed, else of the scheduled broadcast picked for the next stream. */
   private youtubeChatId(accountId: string): string | undefined {
     for (const broadcast of this.youtubeBroadcasts.values()) {
@@ -1496,7 +1642,8 @@ export class Studio {
     return undefined;
   }
 
-  private finishYouTubeBroadcast(destinationId: string): void {
+  /** Ends (or removes) the broadcast of a destination that stopped; never rejects. */
+  private async finishYouTubeBroadcast(destinationId: string): Promise<void> {
     const broadcast = this.youtubeBroadcasts.get(destinationId);
     if (!broadcast) return;
     this.youtubeBroadcasts.delete(destinationId);
@@ -1514,7 +1661,7 @@ export class Studio {
       if (!broadcast.wentLive) return;
     }
     const finish = broadcast.wentLive ? youtube.completeYouTubeBroadcast : youtube.deleteYouTubeBroadcast;
-    finish(account, broadcast.broadcastId).catch((error: unknown) => {
+    await finish(account, broadcast.broadcastId).catch((error: unknown) => {
       console.error("[studio] YouTube broadcast cleanup failed", error);
       // A live broadcast also ends by itself once video stops arriving; one that never went live stays on the channel.
       if (!broadcast.wentLive) this.notify({ kind: "error", key: "notices.youtubeCleanupFailed" });
@@ -1536,7 +1683,7 @@ export class Studio {
           this.pushSnapshot();
           this.api.startRecording()
             .then(() => {
-              this.autoRecording = wasAuto;
+              if (wasAuto) this.markAutoRecording();
             })
             .catch((error: unknown) => {
               console.error("[studio] recording could not restart on the software encoder", error);
@@ -1581,18 +1728,21 @@ export class Studio {
    */
   private async stopEngineForReload(): Promise<void> {
     if (this.engine.running && this.engineState) this.state.collection = await this.engine.call("saveCollection");
+    this.forgetEngineRun();
+    this.pushSnapshot();
+    await this.engine.shutdown();
+  }
+
+  /** Drops what belonged to the engine that just ended: its state, displays, selection and undo steps (item ids change). */
+  private forgetEngineRun(): void {
     this.engineState = null;
     this.selectedItemId = null;
-    this.canvasPast.length = 0;
-    this.canvasFuture.length = 0;
-    this.dragStarts.clear();
+    this.canvasHistory.clear();
     this.programDisplay.reset();
     this.studioDisplay.reset();
     this.dialogDisplay.reset();
     this.projectors?.reset();
     this.editor?.setRect(null);
-    this.pushSnapshot();
-    await this.engine.shutdown();
   }
 
   private async startEngineAfterReload(): Promise<void> {
@@ -1604,12 +1754,7 @@ export class Studio {
 
   private onEngineCrash(): void {
     this.engineErrorKey = "engine-stopped";
-    this.engineState = null;
-    this.programDisplay.reset();
-    this.studioDisplay.reset();
-    this.dialogDisplay.reset();
-    this.projectors?.reset();
-    this.editor?.setRect(null);
+    this.forgetEngineRun();
     for (const preparation of this.preparations.values()) preparation.cancelled = true;
     for (const status of this.statuses.values()) {
       if (ACTIVE_STATES.has(status.state)) this.onOutputStatus({ ...status, state: "error", kbps: 0, errorKey: "errors.codes.engine-stopped" });
@@ -1769,6 +1914,9 @@ export class Studio {
       accountId: mode === "account" ? draft.accountId : undefined,
       profile: clampProfile(draft.platform, { ...draft.profile, fps: this.state.video.fps }),
     };
+    // A broadcast picked from another channel's schedule does not exist on this one.
+    const info = this.state.broadcastInfo[id];
+    if (existing && info?.youtubeBroadcastId && existing.accountId !== next.accountId) info.youtubeBroadcastId = undefined;
     if (existing) Object.assign(existing, next);
     else this.state.destinations.push(next);
     this.statuses.delete(id);
@@ -1830,6 +1978,8 @@ export class Studio {
       setupPending: !this.state.setupCompleted,
       screenRecording: this.screenRecorder.state,
       accounts,
+      session: this.account.sessionStatus(),
+      live: this.live,
       platformsConfigured: { twitch: twitch.twitchConfigured(), youtube: youtube.youtubeConfigured() },
       permissions: permissionSnapshot(),
       overlayData: this.overlayData.status(),
@@ -1841,7 +1991,7 @@ export class Studio {
         scene: this.state.virtualCamera.scene,
       },
       selectedItemId: this.selectedItemId,
-      canvasHistory: { canUndo: this.canvasPast.length > 0, canRedo: this.canvasFuture.length > 0 },
+      canvasHistory: { canUndo: this.canvasHistory.canUndo, canRedo: this.canvasHistory.canRedo },
       replayBuffer: engine?.replay ?? { active: false },
       hotkeys: { bindings: this.state.hotkeys, ...this.hotkeys.status() },
       workspace: {
@@ -1944,7 +2094,13 @@ export class Studio {
           return;
       }
     };
-    task().catch((error: unknown) => this.notify({ kind: "error", key: `errors.codes.${errorKey(error)}` }));
+    task().catch((error: unknown) => this.hotkeyFailed(parsed.kind, error));
+  }
+
+  /** Hotkeys have no dialog of their own: the failure is logged and shown as a notice. */
+  private hotkeyFailed(kind: string, error: unknown): void {
+    console.error(`[studio] hotkey ${kind} failed`, error);
+    this.notify({ kind: "error", key: `errors.codes.${errorKey(error)}` });
   }
 
   private holdHotkey(action: string, down: boolean): void {
@@ -1952,7 +2108,9 @@ export class Studio {
     if (!parsed || !("target" in parsed) || !this.engineState || this.shuttingDown) return;
     if (parsed.kind !== "pushToTalk" && parsed.kind !== "pushToMute") return;
     const muted = parsed.kind === "pushToTalk" ? !down : down;
-    this.api.setMuted(parsed.target, muted).catch((error: unknown) => this.notify({ kind: "error", key: `errors.codes.${errorKey(error)}` }));
+    // A source without a mixer row (in a scene not shown) has no quick path; the regular mute still reaches it.
+    const listed = this.engineState.audio.some((entry) => entry.name === parsed.target);
+    (listed ? this.setTalkMuted(parsed.target, muted) : this.api.setMuted(parsed.target, muted)).catch((error: unknown) => this.hotkeyFailed(parsed.kind, error));
   }
 
   /** Goes live on every enabled destination that is ready; the hotkey itself is the confirmation. */
@@ -2009,7 +2167,7 @@ export class Studio {
     if (!this.state.preferences.autoRecord || this.engineState?.recording.active || !this.isStreaming()) return;
     try {
       await this.api.startRecording();
-      this.autoRecording = true;
+      this.markAutoRecording();
     } catch (error) {
       console.error("[studio] automatic recording failed to start", error);
       this.notify({ kind: "error", key: `errors.codes.${errorKey(error)}` });
@@ -2017,6 +2175,12 @@ export class Studio {
   }
 
   private replayFolderNoticeShown = false;
+
+  /** The recording just started belongs to the stream; a stream that ended while it was starting ends it at once. */
+  private markAutoRecording(): void {
+    this.autoRecording = true;
+    if (!this.isStreaming()) this.autoStopRecording();
+  }
 
   private autoStopRecording(): void {
     if (!this.autoRecording || this.state.preferences.keepRecordingAfterStream || !this.engineState?.recording.active) return;
@@ -2048,44 +2212,25 @@ export class Studio {
   }
 
   /** Applies a canvas edit and records it as one undo step. */
-  private canvasEdit(scene: string, itemId: number, apply: () => Promise<void>, dragKey?: string): Promise<void> {
+  private canvasEdit(scene: string, itemId: number, apply: () => Promise<void>): Promise<void> {
     return this.inCanvasQueue(async () => {
-      const started = dragKey === undefined ? undefined : this.dragStarts.get(dragKey);
-      if (dragKey !== undefined) this.dragStarts.delete(dragKey);
-      const before = started ?? (await this.engine.call("getItemPlacement", scene, itemId));
+      const before = this.canvasHistory.takeDrag(scene, itemId) ?? (await this.engine.call("getItemPlacement", scene, itemId));
       await this.mutate(async () => {
         await apply();
-        const after = await this.engine.call("getItemPlacement", scene, itemId);
-        if (JSON.stringify(after) === JSON.stringify(before)) return;
-        this.canvasPast.push({ scene, itemId, before, after });
-        if (this.canvasPast.length > CANVAS_HISTORY_LIMIT) this.canvasPast.shift();
-        this.canvasFuture.length = 0;
+        this.canvasHistory.record({ scene, itemId, before, after: await this.engine.call("getItemPlacement", scene, itemId) });
       });
     });
   }
 
   /** Undoes or redoes the newest canvas edit whose item still exists. */
   private async stepCanvas(direction: "undo" | "redo"): Promise<void> {
-    const from = direction === "undo" ? this.canvasPast : this.canvasFuture;
-    const to = direction === "undo" ? this.canvasFuture : this.canvasPast;
-    for (let edit = from.pop(); edit; edit = from.pop()) {
-      try {
-        await this.engine.call("setItemPlacement", edit.scene, edit.itemId, direction === "undo" ? edit.before : edit.after);
-      } catch (error) {
-        // A locked item keeps its step so it can be undone once unlocked;
-        // steps for removed items or scenes are dropped.
-        if (errorKey(error) === "item-locked") {
-          from.push(edit);
-          throw error;
-        }
-        continue;
-      }
-      to.push(edit);
-      await this.refreshState();
-      this.persist();
+    const changed = await this.canvasHistory.step(direction, (scene, itemId, placement) => this.engine.call("setItemPlacement", scene, itemId, placement));
+    if (!changed) {
+      this.pushSnapshot();
       return;
     }
-    this.pushSnapshot();
+    await this.refreshState();
+    this.persist();
   }
 
   private isLive(destinationId: string): boolean {
@@ -2101,11 +2246,6 @@ export class Studio {
     }
   }
 
-  /**
-   * Push-to-talk / push-to-mute (hotkeys): flips a source's mute without
-   * closing a microphone's device, refreshing all state or saving, so it is
-   * cheap enough for every key press and release.
-   */
   /**
    * A volume slider sends many values per second, so only the fader changes: no full engine state refresh,
    * which would queue slow engine work ahead of other actions. The change is saved with the next save.
@@ -2124,6 +2264,11 @@ export class Studio {
     this.persist();
   }
 
+  /**
+   * Push-to-talk / push-to-mute (hotkeys): flips a source's mute without
+   * closing a microphone's device, refreshing all state or saving, so it is
+   * cheap enough for every key press and release.
+   */
   async setTalkMuted(source: string, muted: boolean): Promise<void> {
     const entry = this.engineState?.audio.find((item) => item.name === source);
     if (!entry) throw new Error("source-not-found");
@@ -2184,6 +2329,7 @@ export class Studio {
       destinations: saved.destinations ?? [],
       broadcastInfo: saved.broadcastInfo ?? {},
       accounts: saved.accounts ?? [],
+      accountOwner: typeof saved.accountOwner === "string" ? saved.accountOwner : null,
       collection: saved.collection ?? null,
       overlayPort: saved.overlayPort ?? DEFAULT_OVERLAY_PORT,
       transition: sanitizeTransition(saved.transition),
@@ -2201,15 +2347,18 @@ export class Studio {
 
   private async saveNow(): Promise<void> {
     // Only replace the saved collection with one the engine actually produced.
+    let unread: Error | null = null;
     if (this.engine.running && this.engineState) {
       try {
         this.state.collection = await this.engine.call("saveCollection");
       } catch (error) {
-        // Settings are still written; the scenes keep their last saved version.
-        console.error("[studio] could not read the scenes from the engine; keeping the last saved scenes", error);
+        unread = new Error("scene-save-failed", { cause: error });
       }
     }
+    // Settings are still written when the scenes could not be read; they keep their last saved version.
     writeJson(STATE_FILE, this.state);
+    // The caller logs this and tells the user that the latest scene changes are not saved.
+    if (unread) throw unread;
   }
 }
 
@@ -2275,22 +2424,6 @@ function sanitizeAdvanced(value: AdvancedStreamSettings): AdvancedStreamSettings
   };
 }
 
-/** Error codes are kebab-case strings thrown by the main process modules. */
-const CANVAS_HISTORY_LIMIT = 100;
-
-interface CanvasEdit {
-  scene: string;
-  itemId: number;
-  before: ItemPlacement;
-  after: ItemPlacement;
-}
-
-/** The page a Settings link opens: the SEENALYZE website, or the public source repository. */
-function appLinkUrl(link: AppLink): string {
-  if (link === "source") return "https://github.com/HYDROXMEDIA/seenalyze-studio";
-  return `${seenalyzeOrigin()}/${link}`;
-}
-
 /** Opens a folder in the file manager; a missing folder or a failed open is an error the page shows. */
 async function openFolder(folder: string | null): Promise<void> {
   if (!folder) throw new Error("folder-open-failed");
@@ -2301,6 +2434,7 @@ async function openFolder(folder: string | null): Promise<void> {
   }
 }
 
+/** Error codes are kebab-case strings thrown by the main process modules. */
 export function errorKey(error: unknown): string {
   const message = error instanceof Error ? error.message : "";
   return /^[a-z0-9]+(-[a-z0-9]+)*$/u.test(message) ? message : "generic";

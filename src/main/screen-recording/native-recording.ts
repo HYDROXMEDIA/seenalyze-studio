@@ -1,6 +1,6 @@
 import { spawn, type ChildProcess } from 'node:child_process';
 
-export type NativeCaptureOptions = {
+type NativeCaptureOptions = {
   helperPath: string;
   outputPath: string;
   fps: number;
@@ -21,21 +21,23 @@ export type NativeCaptureOptions = {
   systemAudioPid?: number | null;
 };
 
-export type CursorImage = { png: string; w: number; h: number; hx: number; hy: number };
+type CursorImage = { png: string; w: number; h: number; hx: number; hy: number };
 
-export type NativeInput =
+type NativeInput =
   | { kind: 'move'; t: number; x: number; y: number }
   | { kind: 'button'; down: boolean; t: number; x: number; y: number; button: number }
   | { kind: 'scroll'; t: number; x: number; y: number; dx: number; dy: number }
   | { kind: 'typing'; t: number }
   | { kind: 'shortcut'; t: number; keys: string };
 
-export type NativeCaptureHandlers = {
+type NativeCaptureHandlers = {
   onStarted: () => void;
   onInput: (input: NativeInput) => void;
   // Whether clicks and keys can be seen (needs input access); moves always can.
   onInputAccess: (clicks: boolean) => void;
   onCameraReady: (ok: boolean) => void;
+  /** The chosen microphone could not be opened; the recording has no voice. */
+  onMicrophoneFailed: () => void;
   onCursor: (time: number, id: number, image: CursorImage | null) => void;
   // Called once: with null when the file is complete, otherwise the reason it is not.
   onEnded: (error: string | null) => void;
@@ -87,6 +89,11 @@ export class NativeCapture {
     child.on('error', (error) => this.end(error.message));
     // 'close' comes after all output was read, so a last "finished" is never missed.
     child.on('close', () => this.end(this.finished ? null : this.lastError ?? 'The recorder stopped unexpectedly'));
+  }
+
+  /** True once the video is written; joining its sound tracks may still be running. */
+  get written(): boolean {
+    return this.finished;
   }
 
   send(command: 'pause' | 'resume' | 'stop'): void {
@@ -143,6 +150,8 @@ export class NativeCapture {
       this.handlers.onInput({ kind: 'shortcut', t, keys: message.keys });
     } else if (message.type === 'camera') {
       this.handlers.onCameraReady(message.ok === true);
+    } else if (message.type === 'microphone' && message.ok === false) {
+      this.handlers.onMicrophoneFailed();
     } else if (message.type === 'input') {
       this.handlers.onInputAccess(message.clicks === true);
     } else if (message.type === 'started') {

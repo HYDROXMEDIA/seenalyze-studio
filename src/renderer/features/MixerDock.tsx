@@ -8,6 +8,7 @@ import { Slider } from "@/components/ui/form";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/overlays";
 import { Tooltip } from "@/components/ui/tooltip";
 import { deflectionToDb, formatDb, MIN_DB, meterChannels, meterDeflection } from "@/lib/audio-meter";
+import { listKeys } from "@/lib/roving-keys";
 import { studio } from "@/lib/studio";
 import { clampVolume } from "@/lib/limits";
 import { useAction } from "@/lib/use-action";
@@ -15,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { useStudio } from "@/store/studio";
 import { AudioSettingsDialog } from "./AudioSettingsDialog";
 import { SourcePropertiesDialog } from "./SourcePropertiesDialog";
+import { Spinner } from "@/components/Spinner";
 
 /** Release speed of the meter after a peak, as in broadcast meters. */
 const DECAY_DB_PER_SECOND = 20;
@@ -29,7 +31,8 @@ function useMeterLevels(peak: number[] | undefined): number[] {
     const fall = ((now - last.current.at) / 1000) * DECAY_DB_PER_SECOND;
     const next = meterChannels(peak).map((db, channel) => Math.max(db, (last.current.db[channel] ?? MIN_DB) - fall, MIN_DB));
     last.current = { db: next, at: now };
-    setShown(next);
+    // A silent source sends the same values again and again; keeping the array skips the second render.
+    setShown((previous) => (previous.length === next.length && previous.every((value, index) => value === next[index]) ? previous : next));
   }, [peak]);
   return shown;
 }
@@ -87,13 +90,11 @@ const MixerChannel = memo(function MixerChannel({
   const t = useTranslations("mixer");
   const tt = useTranslations("tooltips");
   const run = useAction();
-  const peak = useStudio((state) => state.levels[name]);
-  const levels = useMeterLevels(peak);
 
   return (
     <div className="grid min-w-0 grid-cols-1 gap-1.5">
       <div className="flex items-center gap-1 text-sm">
-        <span className="min-w-0 flex-1 truncate">{name}</span>
+        <span dir="auto" className="min-w-0 flex-1 truncate text-start rtl:text-right" title={name}>{name}</span>
         {global && <DevicePicker source={name} microphone={microphone} />}
         <Tooltip label={tt("audioFilters")}>
           <Button variant="ghost" size="icon-sm" aria-label={t("audioSettings", { name })} onClick={() => onAudioSettings(name)}><AudioLinesIcon /></Button>
@@ -102,16 +103,7 @@ const MixerChannel = memo(function MixerChannel({
           <Button variant="ghost" size="icon-sm" aria-label={t("properties", { name })} onClick={() => onProperties(name)}><Settings2Icon /></Button>
         </Tooltip>
       </div>
-      <div className="grid gap-0.5" aria-hidden>
-        {levels.map((level, channel) => (
-          <div key={channel} className="h-1.5 overflow-hidden rounded-full bg-muted">
-            <div
-              className={cn("h-full rounded-full transition-[width] duration-75 motion-reduce:transition-none", level > -9 ? "bg-red-500" : level > -20 ? "bg-yellow-400" : "bg-brand-green")}
-              style={{ width: `${muted ? 0 : meterDeflection(level) * 100}%` }}
-            />
-          </div>
-        ))}
-      </div>
+      <LevelMeter name={name} muted={muted} />
       <div className="flex items-center gap-2">
         <Slider
           className="min-w-0"
@@ -126,7 +118,7 @@ const MixerChannel = memo(function MixerChannel({
             if (volume !== null) void run(() => studio.setVolume(name, volume));
           }}
         />
-        <span className={cn("w-14 shrink-0 truncate text-right text-xs tabular-nums", muted ? "text-red-600 dark:text-red-500" : "text-muted-foreground")}>
+        <span dir={muted ? undefined : "ltr"} className={cn("w-14 shrink-0 truncate text-end text-xs tabular-nums", muted ? "text-red-600 dark:text-red-500" : "text-muted-foreground")}>
           {muted ? t("muted") : formatDb(deflectionToDb(deflection))}
         </span>
         <Tooltip label={muted ? tt("unmute") : tt("mute")}>
@@ -141,6 +133,25 @@ const MixerChannel = memo(function MixerChannel({
           </Button>
         </Tooltip>
       </div>
+    </div>
+  );
+});
+
+/** The only part that follows the audio levels, so 15 updates a second never re-render the channel's controls. */
+const LevelMeter = memo(function LevelMeter({ name, muted }: { name: string; muted: boolean }) {
+  const levels = useMeterLevels(useStudio((state) => state.levels[name]));
+
+  return (
+    <div className="grid gap-0.5" aria-hidden>
+      {levels.map((level, channel) => (
+        // The bar keeps its full width and is scaled, which needs no layout work on each update.
+        <div key={channel} className="h-1.5 overflow-hidden rounded-full bg-muted">
+          <div
+            className={cn("size-full origin-left transition-transform duration-75 motion-reduce:transition-none rtl:origin-right", level > -9 ? "bg-red-500" : level > -20 ? "bg-yellow-400" : "bg-brand-green")}
+            style={{ transform: `scaleX(${muted ? 0 : meterDeflection(level)})` }}
+          />
+        </div>
+      ))}
     </div>
   );
 });
@@ -199,7 +210,7 @@ function DevicePicker({ source, microphone }: { source: string; microphone: bool
       <PopoverContent ref={content} align="end" className="w-72 p-1">
         {choice === undefined ? (
           <div className="flex h-16 items-center justify-center">
-            <span className="size-4 animate-spin rounded-full border-2 border-muted border-t-foreground" aria-label={t("loadingDevices")} />
+            <Spinner label={t("loadingDevices")} className="size-4" />
           </div>
         ) : choice === "failed" ? (
           <div className="grid justify-items-center gap-2 px-3 py-3 text-center">
@@ -220,7 +231,7 @@ function DevicePicker({ source, microphone }: { source: string; microphone: bool
         ) : !choice || choice.options.length === 0 ? (
           <p className="px-3 py-4 text-center text-sm text-muted-foreground">{t("noDevices")}</p>
         ) : (
-          <div role="listbox" aria-label={t("device", { name: source })} className="grid max-h-72 overflow-y-auto">
+          <div role="listbox" aria-label={t("device", { name: source })} onKeyDown={listKeys} className="grid max-h-72 overflow-y-auto">
             {choice.options.map((option) => {
               const selected = option.value === choice.current;
               return (
@@ -229,7 +240,7 @@ function DevicePicker({ source, microphone }: { source: string; microphone: bool
                   type="button"
                   role="option"
                   aria-selected={selected}
-                  className="flex min-h-9 items-center gap-2 rounded-md px-2 text-left text-sm outline-none hover:bg-accent focus-visible:bg-accent"
+                  className="flex min-h-9 items-center gap-2 rounded-md px-2 text-start text-sm outline-none hover:bg-accent focus-visible:bg-accent"
                   onClick={async () => {
                     setOpen(false);
                     if (!selected) await run(() => studio.setAudioDevice(source, option.value));

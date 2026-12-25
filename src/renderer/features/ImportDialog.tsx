@@ -50,6 +50,7 @@ function ImportForm({ onDone, onImported }: { onDone: () => void; onImported?: (
     const details = [
       result.unavailableSources > 0 ? t("missing", { count: result.unavailableSources }) : null,
       result.skippedFilters > 0 ? t("skippedFilters", { count: result.skippedFilters }) : null,
+      result.blockedPages > 0 ? t("blockedPages", { count: result.blockedPages }) : null,
     ].filter(Boolean).join(" ");
     toast.success(t("done", { name: result.name }), details ? { description: details } : undefined);
     onImported?.(result);
@@ -84,7 +85,7 @@ function ImportForm({ onDone, onImported }: { onDone: () => void; onImported?: (
           {candidates.map((candidate) => (
             <li key={candidate.id} className="flex items-center gap-3 rounded-lg border px-3 py-2">
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium">{candidate.name}</p>
+                <p dir="auto" className="truncate text-start text-sm font-medium rtl:text-right" title={candidate.name}>{candidate.name}</p>
                 <p className="truncate text-xs text-muted-foreground">
                   {t(`apps.${candidate.app}`)} · {t("counts", { scenes: candidate.scenes, sources: candidate.sources })}
                 </p>

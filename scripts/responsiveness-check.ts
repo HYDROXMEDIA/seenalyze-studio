@@ -74,6 +74,6 @@ app.whenReady().then(async () => {
   log(`shutdown took ${quitMs}ms, leftover engine processes: ${leftover ? leftover.split("\n").length : 0}`);
   if (quitMs > 8000 || leftover) failed = true;
   console.log(failed ? "[check] RESULT: FAIL" : "[check] RESULT: PASS");
-  rmSync(testData, { recursive: true, force: true });
+  rmSync(testData, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   app.exit(failed ? 1 : 0);
 });

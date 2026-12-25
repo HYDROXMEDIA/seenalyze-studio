@@ -19,6 +19,7 @@ import { errorCode, studio } from "@/lib/studio";
 import { useAction } from "@/lib/use-action";
 import { EraseLocalData } from "./AccountCard";
 import { SettingRow, SettingsCard } from "./parts";
+import { Spinner } from "@/components/Spinner";
 
 type Load = { status: "loading" } | { status: "failed" } | { status: "ready"; usage: StorageUsage };
 
@@ -27,11 +28,19 @@ function share(bytes: number, total: number): string {
   return `${Math.min(100, (bytes / total) * 100)}%`;
 }
 
-function DiskBar({ usage, appBytes }: { usage: StorageUsage; appBytes: number }) {
+function DiskBar({ usage, appBytes, onRetry }: { usage: StorageUsage; appBytes: number; onRetry: () => void }) {
   const t = useTranslations("settings.storageCard");
+  const tc = useTranslations("common");
   const locale = useLocale();
   const disk = usage.disk;
-  if (!disk) return <p role="alert" className="text-sm text-destructive">{t("diskUnavailable")}</p>;
+  if (!disk) {
+    return (
+      <div role="alert" className="flex items-center justify-between gap-3">
+        <p className="text-sm text-destructive">{t("diskUnavailable")}</p>
+        <Button size="sm" variant="outline" onClick={onRetry}>{tc("retry")}</Button>
+      </div>
+    );
+  }
   const recordings = usage.recordings.bytes ?? 0;
   const other = Math.max(0, disk.totalBytes - disk.freeBytes - appBytes - recordings);
   // The legend names the app and the recordings; other used space is only drawn.
@@ -122,7 +131,7 @@ export function StorageCard({ locked }: { locked: boolean }) {
   if (load.status === "loading") {
     return (
       <SettingsCard title={t("storage")}>
-        <Loader2Icon className="size-4 animate-spin text-muted-foreground" aria-label={tc("loading")} />
+        <Spinner label={tc("loading")} className="size-4" />
       </SettingsCard>
     );
   }
@@ -144,7 +153,7 @@ export function StorageCard({ locked }: { locked: boolean }) {
   const appBytes = usage.categories.reduce((sum, category) => sum + (category.bytes ?? 0), 0);
   return (
     <SettingsCard title={t("storage")}>
-      <DiskBar usage={usage} appBytes={appBytes} />
+      <DiskBar usage={usage} appBytes={appBytes} onRetry={retry} />
       <div className="grid gap-2">
         {STORAGE_CATEGORIES.map((id) => {
           const category = usage.categories.find((entry) => entry.id === id);

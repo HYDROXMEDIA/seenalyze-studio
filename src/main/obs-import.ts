@@ -18,6 +18,7 @@ import type { ImportApp, ImportCandidate } from "../shared/workspace";
 import { rescaleCollection, type CanvasSize } from "./collections";
 import type { SceneCollection } from "./engine/scenes";
 import { INPUT_IDS } from "./engine/source-types";
+import { isBrowserSourceUrl } from "./ipc-validate";
 
 type SavedSource = SceneCollection["sources"][number];
 type SavedItem = SceneCollection["scenes"][string][number];
@@ -26,10 +27,10 @@ export interface ConvertedCollection {
   name: string;
   collection: SceneCollection;
   transition: TransitionChoice | null;
-  stats: { scenes: number; sources: number; unavailableSources: number; skippedFilters: number };
+  stats: { scenes: number; sources: number; unavailableSources: number; skippedFilters: number; blockedPages: number };
 }
 
-export interface ConvertOptions {
+interface ConvertOptions {
   /** Platform the collection will run on ("darwin", "win32"). */
   platform: string;
   /** Canvas the collection was made for, and ours; positions are scaled between them. */
@@ -43,6 +44,8 @@ const FLAG_FORCE_MONO = 1 << 1;
 const AUDIO_FILTER_PREFIX = "seenalyze-audio-";
 /** Setting names that hold secrets in some plugins; never imported. */
 const CREDENTIAL_SETTING = /(^|[_\-.])(key|token|secret|password|passwd|auth|cookie|credentials?)s?($|[_\-.])/iu;
+/** Settings of the chroma and color key effects that only look like credentials. */
+const KEY_COLOR_SETTING = /^key_color(_type)?$/u;
 /** Transition settings that tell presets of one engine type apart. */
 const TRANSITION_IDENTITY = ["direction", "luma_image", "color"] as const;
 /** OBS saves global audio devices under these keys; the number after them is the output channel. */
@@ -76,13 +79,18 @@ function vec(value: unknown, fallback: { x: number; y: number }): { x: number; y
   return isRecord(value) ? { x: num(value.x, fallback.x), y: num(value.y, fallback.y) } : { ...fallback };
 }
 
+function cleanValue(entry: unknown): unknown {
+  if (Array.isArray(entry)) return entry.map(cleanValue);
+  return isRecord(entry) ? cleanSettings(entry) : entry;
+}
+
 /** A deep copy of plain settings without credential-like entries. */
 export function cleanSettings(value: unknown): Record<string, unknown> {
   if (!isRecord(value)) return {};
   const result: Record<string, unknown> = {};
   for (const [key, entry] of Object.entries(value)) {
-    if (CREDENTIAL_SETTING.test(key)) continue;
-    result[key] = isRecord(entry) ? cleanSettings(entry) : Array.isArray(entry) ? structuredClone(entry) : entry;
+    if (CREDENTIAL_SETTING.test(key) && !KEY_COLOR_SETTING.test(key)) continue;
+    result[key] = cleanValue(entry);
   }
   return result;
 }
@@ -156,11 +164,31 @@ interface RawSource {
   filters: RawFilter[];
 }
 
+interface ImportCounter {
+  filters: number;
+  skipped: number;
+  /** Browser sources whose page was removed because it is not a web address. */
+  blockedPages: number;
+}
+
+/** A shared collection file must not put local files on stream: browser sources keep web addresses only. */
+function webPagesOnly(settings: Record<string, unknown>, counter: ImportCounter): Record<string, unknown> {
+  const local = settings.is_local_file === true;
+  const allowed = settings.url === undefined || isBrowserSourceUrl(settings.url);
+  const result = { ...settings };
+  delete result.local_file;
+  if (local) result.is_local_file = false;
+  // A local page is replaced by a blank one even when a web address is still saved beside it.
+  if (local || !allowed) result.url = "";
+  if (local || !allowed) counter.blockedPages += 1;
+  return result;
+}
+
 /**
  * Builds a saved source. Video filters become effects, audio filters become
  * audio processing; filters without an equivalent are counted as skipped.
  */
-function toSavedSource(raw: RawSource, sourceNames: ReadonlySet<string>, counter: { filters: number; skipped: number }): SavedSource {
+function toSavedSource(raw: RawSource, sourceNames: ReadonlySet<string>, counter: ImportCounter): SavedSource {
   const kind = kindForInput(raw.inputId, raw.settings);
   const effects: EffectSnapshot[] = [];
   const audioFilters: AudioFilterState[] = [];
@@ -201,7 +229,7 @@ function toSavedSource(raw: RawSource, sourceNames: ReadonlySet<string>, counter
     name: raw.name,
     kind,
     inputId: raw.inputId,
-    settings: cleanSettings(raw.settings),
+    settings: kind === "browser" ? webPagesOnly(cleanSettings(raw.settings), counter) : cleanSettings(raw.settings),
     volume: volumeToDeflection(raw.volume),
     muted: raw.muted,
     ...(effects.length > 0 ? { effects } : {}),
@@ -217,7 +245,7 @@ function finish(
   sources: SavedSource[],
   globalAudio: { channel: number; source: string }[],
   transition: TransitionChoice | null,
-  skippedFilters: number,
+  counter: ImportCounter,
   options: ConvertOptions,
 ): ConvertedCollection {
   if (sceneOrder.length === 0) throw new Error("import-invalid");
@@ -237,7 +265,8 @@ function finish(
       scenes: sceneOrder.length,
       sources: sources.length,
       unavailableSources: sources.filter((source) => !availableOn(source.inputId, source.kind, options.platform)).length,
-      skippedFilters,
+      skippedFilters: counter.skipped,
+      blockedPages: counter.blockedPages,
     },
   };
 }
@@ -300,7 +329,7 @@ function obsItem(item: Record<string, unknown>, canvas: CanvasSize): SavedItem |
 }
 
 /** Our transition for OBS's current transition; transitions we do not have fall back to a fade. */
-export function obsTransition(json: Record<string, unknown>): TransitionChoice {
+function obsTransition(json: Record<string, unknown>): TransitionChoice {
   const duration = num(json.transition_duration, DEFAULT_TRANSITION.durationMs);
   const current = text(json.current_transition);
   const saved = records(json.transitions).find((entry) => text(entry.name) === current);
@@ -349,7 +378,7 @@ export function convertObsCollection(json: unknown, fallbackName: string, option
   }
 
   const names = new Set(inputs.map((entry) => entry.name));
-  const counter = { filters: 0, skipped: 0 };
+  const counter: ImportCounter = { filters: 0, skipped: 0, blockedPages: 0 };
   const sources: SavedSource[] = [];
   for (const { raw, name } of inputs) {
     const parsed = obsRawSource(raw, name);
@@ -364,7 +393,7 @@ export function convertObsCollection(json: unknown, fallbackName: string, option
 
   const name = text(json.name) ?? fallbackName;
   const active = text(json.current_program_scene) ?? text(json.current_scene) ?? null;
-  return finish(name, scenes, order, active, sources, globalAudio, obsTransition(json), counter.skipped, options);
+  return finish(name, scenes, order, active, sources, globalAudio, obsTransition(json), counter, options);
 }
 
 // ----- Streamlabs Desktop -------------------------------------------------------------
@@ -434,7 +463,7 @@ export function convertStreamlabsCollection(json: unknown, name: string, options
     });
   }
   const names = new Set(rawSources.map((entry) => entry.raw.name));
-  const counter = { filters: 0, skipped: 0 };
+  const counter: ImportCounter = { filters: 0, skipped: 0, blockedPages: 0 };
   const sources = rawSources.map((entry) => toSavedSource(entry.raw, names, counter));
   const globalAudio = rawSources.flatMap((entry) => (entry.channel ? [{ channel: entry.channel, source: entry.raw.name }] : []));
 
@@ -468,12 +497,12 @@ export function convertStreamlabsCollection(json: unknown, name: string, options
     scenes.set(sceneName, items.reverse());
   }
   const active = nameById.get(text(node(root.scenes).activeId) ?? "") ?? null;
-  return finish(name, scenes, sceneOrder, active, sources, globalAudio, null, counter.skipped, options);
+  return finish(name, scenes, sceneOrder, active, sources, globalAudio, null, counter, options);
 }
 
 // ----- discovery ------------------------------------------------------------------------
 
-export interface ImportRoots {
+interface ImportRoots {
   /** OBS Studio's configuration folder. */
   obs: string | null;
   /** Streamlabs Desktop's configuration folder. */
@@ -572,8 +601,9 @@ function streamlabsManifest(dir: string): Map<string, string> {
       const id = text(entry.id);
       if (id && entry.deleted !== true) names.set(id, text(entry.name) ?? id);
     }
-  } catch {
+  } catch (error) {
     // Without a manifest the file names are used.
+    console.warn("[import] Streamlabs manifest unreadable", error instanceof Error ? error.name : "unknown error");
   }
   return names;
 }
@@ -588,8 +618,9 @@ export function findImportCandidates(roots: ImportRoots, platform: string): Impo
     try {
       const converted = convertObsCollection(readJsonFile(path.join(obsDir as string, file)), file.replace(/\.json$/iu, ""), { platform });
       result.push(candidate("obs", file, converted));
-    } catch {
+    } catch (error) {
       // Not a scene collection (or unreadable): not offered.
+      console.warn(`[import] ${file} is not offered`, error instanceof Error ? error.name : "unknown error");
     }
   }
   const slobsDir = streamlabsDir(roots);
@@ -601,8 +632,9 @@ export function findImportCandidates(roots: ImportRoots, platform: string): Impo
       try {
         const converted = convertStreamlabsCollection(readJsonFile(path.join(slobsDir, file)), manifest.get(id) ?? id, { platform });
         result.push(candidate("streamlabs", file, converted));
-      } catch {
+      } catch (error) {
         // Not a scene collection (or unreadable): not offered.
+        console.warn(`[import] ${file} is not offered`, error instanceof Error ? error.name : "unknown error");
       }
     }
   }

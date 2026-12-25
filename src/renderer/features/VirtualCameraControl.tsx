@@ -64,7 +64,7 @@ export function VirtualCameraControl() {
       <div className="flex min-w-0 gap-1">
         <Button variant="outline" className="min-w-0 flex-1" disabled={busy} aria-pressed={camera.active} onClick={toggle}>
           {camera.active ? <SquareIcon className="fill-current" /> : <VideoIcon />}
-          <span className="min-w-0 truncate">{camera.active ? t("stop") : t("start")}</span>
+          <span className="min-w-0 truncate" title={camera.active ? t("stop") : t("start")}>{camera.active ? t("stop") : t("start")}</span>
           {camera.scene && <span className="min-w-0 truncate text-muted-foreground">{camera.scene}</span>}
         </Button>
         <ActionMenu
@@ -79,7 +79,7 @@ export function VirtualCameraControl() {
           ]}
         >
           <Tooltip label={t("source")}>
-            <Button variant="outline" size="icon" aria-label={t("source")}>
+            <Button variant="outline" size="icon" className="w-8" aria-label={t("source")}>
               <ChevronDownIcon />
             </Button>
           </Tooltip>

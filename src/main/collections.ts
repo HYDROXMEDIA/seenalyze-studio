@@ -9,14 +9,14 @@ import path from "node:path";
 import { sanitizeTransition, type TransitionChoice } from "../shared/transitions";
 import { sanitizeAudioFormat, sanitizeRecordingTracks, type AudioFormat } from "../shared/formats";
 import { sanitizeNamedList, type NamedList, type ProfileData } from "../shared/workspace";
-import type { SceneCollection } from "./engine/scenes";
+import type { SavedItem, SceneCollection } from "./engine/scenes";
 
 export interface CanvasSize {
   width: number;
   height: number;
 }
 
-export interface StoredCollection {
+interface StoredCollection {
   canvas: CanvasSize;
   /** Transition used with this collection. */
   transition?: TransitionChoice;
@@ -63,6 +63,17 @@ export function sanitizeStoredCollection(value: unknown): StoredCollection | nul
   return { canvas, transition: value.transition === undefined ? undefined : sanitizeTransition(value.transition), collection };
 }
 
+/** An item's saved layout scaled to another canvas size (`rx`, `ry` = new size / old size). */
+export function rescaleSavedItem(item: SavedItem, rx: number, ry: number): SavedItem {
+  const free = item.boundsType === BOUNDS_NONE;
+  return {
+    ...item,
+    position: { x: item.position.x * rx, y: item.position.y * ry },
+    scale: free ? { x: item.scale.x * rx, y: item.scale.y * ry } : item.scale,
+    bounds: free ? item.bounds : { x: item.bounds.x * rx, y: item.bounds.y * ry },
+  };
+}
+
 /**
  * Keeps every item's layout proportional to a new canvas size (same rule as
  * SceneGraph.rescale, applied to saved data).
@@ -73,12 +84,7 @@ export function rescaleCollection(collection: SceneCollection, from: CanvasSize,
   if (!Number.isFinite(rx) || !Number.isFinite(ry) || rx <= 0 || ry <= 0 || (rx === 1 && ry === 1)) return collection;
   const scenes: SceneCollection["scenes"] = {};
   for (const [name, items] of Object.entries(collection.scenes)) {
-    scenes[name] = items.map((item) => ({
-      ...item,
-      position: { x: item.position.x * rx, y: item.position.y * ry },
-      scale: item.boundsType === BOUNDS_NONE ? { x: item.scale.x * rx, y: item.scale.y * ry } : item.scale,
-      bounds: item.boundsType === BOUNDS_NONE ? item.bounds : { x: item.bounds.x * rx, y: item.bounds.y * ry },
-    }));
+    scenes[name] = items.map((item) => rescaleSavedItem(item, rx, ry));
   }
   return { ...collection, scenes };
 }

@@ -14,8 +14,10 @@ import {
   type MonitoringDevices,
   type MonitoringMode,
 } from "../../shared/audio";
+import { LoadFailed } from "@/components/LoadFailed";
 import { Button } from "@/components/ui/button";
-import { Input, Label, Slider, Switch } from "@/components/ui/form";
+import { Field, Label, Slider, Switch } from "@/components/ui/form";
+import { NumberInput } from "@/components/ui/number-input";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/overlays";
 import { Tooltip } from "@/components/ui/tooltip";
 import { studio } from "@/lib/studio";
@@ -24,6 +26,7 @@ import { useMoveFocus } from "@/lib/use-move-focus";
 import { cn } from "@/lib/utils";
 import { ALL_TRACKS } from "../../shared/formats";
 import { TrackToggles } from "./settings/advanced-parts";
+import { Spinner } from "@/components/Spinner";
 
 /** Audio cleanup, monitoring and filters of one audio source. Changes apply live. */
 export function AudioSettingsDialog({ source, microphone, onClose }: { source: string | null; microphone: boolean; onClose: () => void }) {
@@ -41,6 +44,7 @@ function AudioSettingsForm({ source, microphone, onClose }: { source: string; mi
   const run = useAction();
   const [details, setDetails] = useState<AudioSourceDetails | null>(null);
   const [loadFailed, setLoadFailed] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [advanced, setAdvanced] = useState(false);
   const [monitorDevices, setMonitorDevices] = useState<MonitoringDevices | null>(null);
   const [monitorDevicesFailed, setMonitorDevicesFailed] = useState(false);
@@ -62,7 +66,7 @@ function AudioSettingsForm({ source, microphone, onClose }: { source: string; mi
       cancelled = true;
       mounted.current = false;
     };
-  }, [source, run]);
+  }, [source, run, loadAttempt]);
 
   const monitoring = details?.monitoring ?? "off";
   useEffect(() => {
@@ -110,10 +114,16 @@ function AudioSettingsForm({ source, microphone, onClose }: { source: string; mi
       </DialogHeader>
       <div ref={body} className="-mx-6 max-h-[65vh] overflow-y-auto px-6">
         {loadFailed ? (
-          <p role="alert" className="py-6 text-center text-sm text-destructive">{t("loadFailed")}</p>
+          <LoadFailed
+            message={t("loadFailed")}
+            onRetry={() => {
+              setLoadFailed(false);
+              setLoadAttempt((count) => count + 1);
+            }}
+          />
         ) : !details ? (
           <div className="flex h-24 items-center justify-center">
-            <span className="size-5 animate-spin rounded-full border-2 border-muted border-t-foreground" aria-label={tc("loading")} />
+            <Spinner label={tc("loading")} />
           </div>
         ) : (
           <div className="grid gap-5 py-1">
@@ -203,21 +213,31 @@ function AudioSettingsForm({ source, microphone, onClose }: { source: string; mi
               <Button
                 variant="ghost"
                 size="sm"
-                className="-ml-3 justify-self-start"
+                className="-ms-3 justify-self-start"
                 aria-expanded={advanced}
                 aria-controls="audio-advanced"
                 onClick={() => setAdvanced((open) => !open)}
               >
-                <ChevronDownIcon className={cn("transition-transform motion-reduce:transition-none", !advanced && "-rotate-90")} />
+                <ChevronDownIcon className={cn("transition-transform motion-reduce:transition-none", !advanced && "-rotate-90 rtl:rotate-90")} />
                 {t("advanced")}
               </Button>
               {advanced && (
                 <div id="audio-advanced" className="grid gap-5">
                   <div className="grid gap-3 sm:grid-cols-2">
-                    <SyncOffsetField value={details.syncOffsetMs} onCommit={(syncOffsetMs) => {
-                      setDetails({ ...details, syncOffsetMs });
-                      apply({ type: "properties", syncOffsetMs });
-                    }} />
+                    <Field label={t("syncOffset")} htmlFor="audio-sync">
+                      <NumberInput
+                        id="audio-sync"
+                        integer
+                        step={10}
+                        min={SYNC_OFFSET_RANGE_MS.min}
+                        max={SYNC_OFFSET_RANGE_MS.max}
+                        value={details.syncOffsetMs}
+                        onCommit={(syncOffsetMs) => {
+                          setDetails({ ...details, syncOffsetMs });
+                          apply({ type: "properties", syncOffsetMs });
+                        }}
+                      />
+                    </Field>
                     <div className="flex items-center justify-between gap-4 self-end pb-2">
                       <Label htmlFor="audio-mono">{t("mono")}</Label>
                       <Switch id="audio-mono" checked={details.mono} onCheckedChange={(mono) => {
@@ -244,36 +264,6 @@ function AudioSettingsForm({ source, microphone, onClose }: { source: string; mi
         <Button onClick={onClose}>{tc("done")}</Button>
       </DialogFooter>
     </DialogContent>
-  );
-}
-
-function SyncOffsetField({ value, onCommit }: { value: number; onCommit: (value: number) => void }) {
-  const t = useTranslations("mixer");
-  // null shows the saved value; a string is an edit in progress.
-  const [draft, setDraft] = useState<string | null>(null);
-  const commit = () => {
-    if (draft === null) return;
-    setDraft(null);
-    const next = Math.round(Number(draft));
-    if (draft.trim() === "" || !Number.isFinite(next)) return;
-    const clamped = Math.min(SYNC_OFFSET_RANGE_MS.max, Math.max(SYNC_OFFSET_RANGE_MS.min, next));
-    if (clamped !== value) onCommit(clamped);
-  };
-  return (
-    <div className="grid gap-2">
-      <Label htmlFor="audio-sync">{t("syncOffset")}</Label>
-      <Input
-        id="audio-sync"
-        type="number"
-        step={10}
-        min={SYNC_OFFSET_RANGE_MS.min}
-        max={SYNC_OFFSET_RANGE_MS.max}
-        value={draft ?? String(value)}
-        onChange={(event) => setDraft(event.target.value)}
-        onBlur={commit}
-        onKeyDown={(event) => event.key === "Enter" && commit()}
-      />
-    </div>
   );
 }
 
@@ -351,7 +341,7 @@ function FilterCard({
           aria-label={t("enableFilter", { name })}
           onCheckedChange={(enabled) => apply({ type: "updateFilter", id: filter.id, enabled })}
         />
-        <span className={cn("min-w-0 flex-1 truncate text-sm font-medium", !filter.enabled && "text-muted-foreground")}>{name}</span>
+        <span dir="auto" className={cn("min-w-0 flex-1 truncate text-start rtl:text-right text-sm font-medium", !filter.enabled && "text-muted-foreground")}>{name}</span>
         <Tooltip label={tt("moveUp")}>
           <Button variant="ghost" size="icon-sm" disabled={first} data-move-key={filter.id} data-move="up" aria-label={t("moveUp", { name })} onClick={() => apply({ type: "moveFilter", id: filter.id, direction: "up" })}><ArrowUpIcon /></Button>
         </Tooltip>
@@ -438,37 +428,9 @@ function FilterParam({
         onValueCommit={([next]) => onCommit(next)}
       />
       <div className="flex items-center gap-1.5">
-        <NumberField id={id} value={number} min={param.min} max={param.max} step={param.step} disabled={disabled} onCommit={onCommit} />
+        <NumberInput id={id} className="h-8 w-20" value={number} min={param.min} max={param.max} step={param.step} disabled={disabled} onCommit={onCommit} />
         <span className="w-6 text-xs text-muted-foreground">{t(`units.${param.unit}`)}</span>
       </div>
     </div>
-  );
-}
-
-function NumberField({ id, value, min, max, step, disabled, onCommit }: { id: string; value: number; min: number; max: number; step: number; disabled: boolean; onCommit: (value: number) => void }) {
-  // null shows the current value; a string is an edit in progress.
-  const [draft, setDraft] = useState<string | null>(null);
-  const commit = () => {
-    if (draft === null) return;
-    setDraft(null);
-    const next = Number(draft);
-    if (draft.trim() === "" || !Number.isFinite(next)) return;
-    const clamped = Math.min(max, Math.max(min, next));
-    if (clamped !== value) onCommit(clamped);
-  };
-  return (
-    <Input
-      id={id}
-      type="number"
-      className="h-8 w-20"
-      min={min}
-      max={max}
-      step={step}
-      disabled={disabled}
-      value={draft ?? String(value)}
-      onChange={(event) => setDraft(event.target.value)}
-      onBlur={commit}
-      onKeyDown={(event) => event.key === "Enter" && commit()}
-    />
   );
 }

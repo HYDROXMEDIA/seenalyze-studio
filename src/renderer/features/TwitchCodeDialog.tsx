@@ -45,7 +45,7 @@ function CodeBody({ prompt: initialPrompt, onClose }: { prompt: DeviceCodePrompt
   useEffect(
     () =>
       studio.onNotice((notice) => {
-        if (notice.key === "notices.accountConnected") onClose();
+        if (notice.key === "notices.accountConnected" && notice.values?.platform === "twitch") onClose();
         else if (notice.kind === "error" && notice.values?.signIn === "twitch") setFailed(true);
       }),
     [onClose],

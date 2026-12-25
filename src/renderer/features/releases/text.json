@@ -1,0 +1,132 @@
+{
+  "en": {
+    "0.1.3": {
+      "title": "Release notes, a clearer update screen and fixes",
+      "items": [
+        "New: after an update, Studio shows what changed, with a picture. Open the notes again from the updates card.",
+        "Changed: while an update installs, Studio keeps its window open and says what is happening.",
+        "Fixed: many reliability problems, with clearer messages when something fails.",
+        "New: an application menu with help, problem reports, your account and devices, and updates. Updates can be switched from automatic to manual.",
+        "Changed: signing out disconnects YouTube and Twitch and removes stream keys from this computer. It is blocked while you are live.",
+        "Fixed: Studio opens without a connection, and a short outage no longer signs you out."
+      ]
+    }
+  },
+  "ar-EG": {
+    "0.1.3": {
+      "title": "ملاحظات الإصدار، وشاشة تحديث أوضح وإصلاحات",
+      "items": [
+        "جديد: بعد التحديث، يعرض Studio ما الذي تغيّر، مع صورة. افتح الملاحظات مرة أخرى من بطاقة التحديثات.",
+        "تغيير: أثناء تثبيت التحديث، يُبقي Studio نافذته مفتوحة ويوضح ما يحدث.",
+        "إصلاح: مشكلات كثيرة في الموثوقية، مع رسائل أوضح عند حدوث خطأ.",
+        "جديد: قائمة للتطبيق تضم المساعدة والإبلاغ عن المشكلات والحساب والأجهزة والتحديثات. ويمكن إيقاف التحديث التلقائي.",
+        "تغيير: تسجيل الخروج يفصل YouTube وTwitch ويزيل مفاتيح البث من هذا الكمبيوتر. ولا يمكن تسجيل الخروج أثناء البث.",
+        "إصلاح: يفتح Studio دون اتصال، ولم يعد الانقطاع القصير يسجّل خروجك."
+      ]
+    }
+  },
+  "cs": {
+    "0.1.3": {
+      "title": "Poznámky k verzi, přehlednější obrazovka aktualizace a opravy",
+      "items": [
+        "Nové: po aktualizaci Studio ukáže, co se změnilo, s obrázkem. Poznámky znovu otevřete z karty aktualizací.",
+        "Změněno: během instalace aktualizace Studio nechá okno otevřené a řekne, co se děje.",
+        "Opraveno: mnoho problémů se spolehlivostí, s jasnějšími zprávami, když něco selže.",
+        "Nové: nabídka aplikace s nápovědou, hlášením problémů, účtem a zařízeními a aktualizacemi. Automatické aktualizace lze vypnout.",
+        "Změněno: odhlášení odpojí YouTube a Twitch a odstraní z počítače klíče streamu. Během vysílání se odhlásit nelze.",
+        "Opraveno: Studio se otevře i bez připojení a krátký výpadek vás už neodhlásí."
+      ]
+    }
+  },
+  "de": {
+    "0.1.3": {
+      "title": "Versionshinweise, ein klarerer Update-Bildschirm und Fehlerbehebungen",
+      "items": [
+        "Neu: Nach einem Update zeigt Studio, was sich geändert hat, mit einem Bild. Die Hinweise öffnen Sie über die Update-Karte erneut.",
+        "Geändert: Während ein Update installiert wird, bleibt das Fenster von Studio geöffnet und zeigt, was gerade passiert.",
+        "Behoben: zahlreiche Zuverlässigkeitsprobleme, mit klareren Meldungen bei Fehlern.",
+        "Neu: ein Programmmenü mit Hilfe, Problemmeldung, Konto und Geräten sowie Updates. Automatische Updates lassen sich abschalten.",
+        "Geändert: Beim Abmelden werden YouTube und Twitch getrennt und Streamschlüssel von diesem Computer entfernt. Während eines Streams ist das Abmelden gesperrt.",
+        "Behoben: Studio startet auch ohne Verbindung, und ein kurzer Ausfall meldet Sie nicht mehr ab."
+      ]
+    }
+  },
+  "es": {
+    "0.1.3": {
+      "title": "Notas de la versión, una pantalla de actualización más clara y correcciones",
+      "items": [
+        "Nuevo: tras una actualización, Studio muestra qué ha cambiado, con una imagen. Vuelve a abrir las notas desde la tarjeta de actualizaciones.",
+        "Cambiado: mientras se instala una actualización, Studio mantiene su ventana abierta y explica lo que está pasando.",
+        "Corregido: muchos problemas de fiabilidad, con mensajes más claros cuando algo falla.",
+        "Nuevo: un menú de la aplicación con ayuda, informes de problemas, tu cuenta y dispositivos, y actualizaciones. Las actualizaciones automáticas se pueden desactivar.",
+        "Cambiado: al cerrar sesión se desconectan YouTube y Twitch y se eliminan las claves de emisión de este ordenador. No se puede cerrar sesión en directo.",
+        "Corregido: Studio se abre sin conexión y un corte breve ya no cierra tu sesión."
+      ]
+    }
+  },
+  "es-CL": {
+    "0.1.3": {
+      "title": "Notas de la versión, una pantalla de actualización más clara y arreglos",
+      "items": [
+        "Nuevo: después de una actualización, Studio muestra qué cambió, con una imagen. Vuelve a abrir las notas desde la tarjeta de actualizaciones.",
+        "Cambiado: mientras se instala una actualización, Studio mantiene su ventana abierta y explica lo que está pasando.",
+        "Arreglado: muchos problemas de confiabilidad, con mensajes más claros cuando algo falla.",
+        "Nuevo: un menú de la aplicación con ayuda, reporte de problemas, tu cuenta y dispositivos, y actualizaciones. Las actualizaciones automáticas se pueden desactivar.",
+        "Cambiado: al cerrar sesión se desconectan YouTube y Twitch y se eliminan las claves de transmisión de este computador. No se puede cerrar sesión en vivo.",
+        "Corregido: Studio se abre sin conexión y un corte breve ya no cierra tu sesión."
+      ]
+    }
+  },
+  "fil-PH": {
+    "0.1.3": {
+      "title": "Release notes, mas malinaw na update screen, at mga ayos",
+      "items": [
+        "Bago: pagkatapos ng update, ipinapakita ng Studio kung ano ang nagbago, may kasamang larawan. Buksan ulit ang notes sa updates card.",
+        "Binago: habang nag-i-install ang update, bukas pa rin ang window ng Studio at sinasabi nito kung ano ang nangyayari.",
+        "Naayos: maraming problema sa reliability, may mas malinaw na mensahe kapag may pumalpak.",
+        "Bago: menu ng application na may tulong, pag-uulat ng problema, account at mga device, at mga update. Puwedeng patayin ang awtomatikong update.",
+        "Binago: ang pag-sign out ay nagdidiskonekta sa YouTube at Twitch at nag-aalis ng mga stream key sa computer na ito. Hindi puwedeng mag-sign out habang live.",
+        "Inayos: nagbubukas ang Studio kahit walang koneksyon, at hindi ka na nasa-sign out ng maikling pagkaputol."
+      ]
+    }
+  },
+  "hr": {
+    "0.1.3": {
+      "title": "Bilješke o izdanju, jasniji zaslon za ažuriranje i ispravci",
+      "items": [
+        "Novo: nakon ažuriranja Studio prikazuje što se promijenilo, sa slikom. Bilješke ponovno otvorite na kartici s ažuriranjima.",
+        "Promijenjeno: dok se ažuriranje instalira, Studio drži prozor otvorenim i kaže što se događa.",
+        "Ispravljeno: brojni problemi s pouzdanošću, s jasnijim porukama kad nešto ne uspije.",
+        "Novo: izbornik aplikacije s pomoći, prijavom problema, računom i uređajima te ažuriranjima. Automatsko ažuriranje može se isključiti.",
+        "Promijenjeno: odjava odspaja YouTube i Twitch te uklanja ključeve prijenosa s ovog računala. Tijekom prijenosa odjava nije moguća.",
+        "Ispravljeno: Studio se otvara i bez veze, a kratak prekid više vas ne odjavljuje."
+      ]
+    }
+  },
+  "hu": {
+    "0.1.3": {
+      "title": "Újdonságok ablak, átláthatóbb frissítési képernyő és javítások",
+      "items": [
+        "Új: frissítés után a Studio képpel együtt mutatja, mi változott. A jegyzeteket a frissítési kártyáról nyithatod meg újra.",
+        "Változott: frissítés telepítése közben a Studio nyitva tartja az ablakát, és megmondja, mi történik.",
+        "Javítva: számos megbízhatósági hiba, és érthetőbb üzenetek, ha valami nem sikerül.",
+        "Új: alkalmazásmenü súgóval, hibabejelentéssel, a fiókoddal és eszközeiddel, valamint frissítésekkel. Az automatikus frissítés kikapcsolható.",
+        "Változott: a kijelentkezés leválasztja a YouTube-ot és a Twitchet, és törli az adásulcsokat erről a számítógépről. Élő adás közben nem lehet kijelentkezni.",
+        "Javítva: a Studio internetkapcsolat nélkül is megnyílik, és egy rövid kimaradás már nem léptet ki."
+      ]
+    }
+  },
+  "pt-BR": {
+    "0.1.3": {
+      "title": "Notas da versão, uma tela de atualização mais clara e correções",
+      "items": [
+        "Novo: após uma atualização, o Studio mostra o que mudou, com uma imagem. Abra as notas novamente pelo cartão de atualizações.",
+        "Alterado: enquanto uma atualização é instalada, o Studio mantém a janela aberta e informa o que está acontecendo.",
+        "Corrigido: muitos problemas de confiabilidade, com mensagens mais claras quando algo falha.",
+        "Novo: um menu do app com ajuda, relato de problemas, sua conta e dispositivos, e atualizações. A atualização automática pode ser desativada.",
+        "Alterado: sair desconecta o YouTube e a Twitch e remove as chaves de transmissão deste computador. Não é possível sair durante uma transmissão.",
+        "Corrigido: o Studio abre sem conexão, e uma queda rápida não desconecta mais você."
+      ]
+    }
+  }
+}

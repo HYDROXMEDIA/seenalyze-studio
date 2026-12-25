@@ -40,12 +40,16 @@
     },
     "continue": "Nastavi uz SEENALYZE",
     "openBrowserAgain": "Ponovno otvori preglednik",
-    "waiting": "Čeka se preglednik…",
+    "waiting": "Dovršite prijavu u pregledniku pa se vratite ovamo.",
     "checkFailed": "SEENALYZE račun nije se mogao provjeriti. Provjerite vezu i pokušajte ponovno.",
     "footer": {
-      "studio": "Složite scenu i krenite uživo iz jedne aplikacije.",
-      "privacy": "Vaš videozapis ide izravno s vašeg računala na svaku platformu."
-    }
+      "studio": "Složite scenu i krenite uživo iz jedne aplikacije."
+    },
+    "ended": "Odjavljeni ste s drugog uređaja. Prijavite se ponovno.",
+    "anotherAccount": "Odjavi se i koristi drugi račun",
+    "help": "Pomoć i podrška",
+    "terms": "Uvjeti",
+    "privacy": "Privatnost"
   },
   "engine": {
     "failedTitle": "Studio se nije uspio pokrenuti",
@@ -75,7 +79,7 @@
   "transitions": {
     "title": "Prijelaz scene",
     "open": "Prijelaz: {name}",
-    "description": "Odaberi kako se slika mijenja pri promjeni scene.",
+    "description": "Odaberite kako se slika mijenja pri promjeni scene.",
     "duration": "Trajanje",
     "durationValue": "{ms} ms",
     "instant": "Odmah",
@@ -103,7 +107,7 @@
     },
     "back": "Natrag",
     "sceneTitle": "Prijelaz na {name}",
-    "sceneDescription": "Odaberi prijelaz pri prebacivanju na ovu scenu.",
+    "sceneDescription": "Odaberite prijelaz pri prebacivanju na ovu scenu.",
     "useDefault": "Zadano ({name})",
     "perScene": "Prijelazi po scenama",
     "addOverride": "Postavi za scenu",
@@ -162,7 +166,7 @@
     "createNew": "Stvori novi",
     "useExisting": "Koristi postojeći",
     "chooseSource": "Odaberi izvor…",
-    "noExisting": "U ovoj sceni nema izvora koje možeš ponovno koristiti.",
+    "noExisting": "U ovoj sceni nema izvora koje možete ponovno koristiti.",
     "existingFailed": "Izvori se nisu mogli učitati.",
     "kinds": {
       "display": "Zaslon",
@@ -199,9 +203,9 @@
     "browse": "Pregledaj",
     "choose": "Odaberi…",
     "refresh": "Osvježi",
-    "loadFailed": "Postavke se nisu mogle učitati. Osvježi i pokušaj ponovno.",
-    "invalidUrl": "Unesi web adresu koja počinje s http:// ili https://.",
-    "noOptions": "Ništa nije pronađeno. Poveži uređaj ili otvori aplikaciju pa osvježi.",
+    "loadFailed": "Postavke se nisu mogle učitati. Osvježite i pokušajte ponovno.",
+    "invalidUrl": "Unesite web adresu koja počinje s http:// ili https://.",
+    "noOptions": "Ništa nije pronađeno. Povežite uređaj ili otvorite aplikaciju pa osvježite.",
     "onePerLine": "Jedna datoteka ili adresa po retku",
     "fontFamily": "Font",
     "fontSize": "Veličina",
@@ -232,7 +236,8 @@
       "scale": "Skaliranje / omjer slike",
       "scroll": "Pomicanje",
       "renderDelay": "Odgoda iscrtavanja"
-    }
+    },
+    "settingsFailed": "Ove postavke nije bilo moguće učitati."
   },
   "transformEditor": {
     "title": "Raspored: {name}",
@@ -276,10 +281,10 @@
   "streamCheck": {
     "title": "Provjeri prijenos",
     "noPicture": "Ova scena nema vidljivu sliku.",
-    "waitingSources": "{count, plural, one {# izvor još nema sliku. Najprije mu odaberi ulaz ili datoteku.} few {# izvora još nemaju sliku. Najprije im odaberi ulaze ili datoteke.} other {# izvora još nema sliku. Najprije im odaberi ulaze ili datoteke.}}",
+    "waitingSources": "{count, plural, one {# izvor još nema sliku. Najprije mu odaberite ulaz ili datoteku.} few {# izvora još nemaju sliku. Najprije im odaberite ulaze ili datoteke.} other {# izvora još nema sliku. Najprije im odaberite ulaze ili datoteke.}}",
     "noSound": "Ova scena nema nijedan izvor zvuka koji nije utišan.",
-    "missingSources": "{count, plural, one {# spremljeni izvor nije dostupan. Ponovno poveži uređaj ili provjeri dopuštenja.} few {# spremljena izvora nisu dostupna. Ponovno poveži uređaje ili provjeri dopuštenja.} other {# spremljenih izvora nije dostupno. Ponovno poveži uređaje ili provjeri dopuštenja.}}",
-    "unknown": "Ovo odredište treba tvoju pažnju.",
+    "missingSources": "{count, plural, one {# spremljeni izvor nije dostupan. Ponovno povežite uređaj ili provjerite dopuštenja.} few {# spremljena izvora nisu dostupna. Ponovno povežite uređaje ili provjerite dopuštenja.} other {# spremljenih izvora nije dostupno. Ponovno povežite uređaje ili provjerite dopuštenja.}}",
+    "unknown": "Ovo odredište traži vašu pažnju.",
     "start": "Kreni uživo",
     "startMany": "Kreni uživo ({count})",
     "startReady": "Kreni uživo ({count})"
@@ -366,7 +371,7 @@
   "destinations": {
     "title": "Odredišta",
     "add": "Dodaj odredište",
-    "empty": "Dodaj gdje želiš emitirati uživo",
+    "empty": "Dodajte gdje želite emitirati uživo",
     "platforms": {
       "youtube": "YouTube",
       "twitch": "Twitch"
@@ -399,7 +404,7 @@
     },
     "account": "Račun",
     "connectAccount": "Poveži {platform}",
-    "accountUnavailable": "Prijava računom nije dostupna u ovoj verziji. Umjesto toga koristi ključ prijenosa.",
+    "accountUnavailable": "Prijava računom nije dostupna u ovoj verziji. Umjesto toga koristite ključ prijenosa.",
     "browserSignIn": "Dovrši prijavu u pregledniku",
     "server": "Poslužitelj",
     "streamKey": "Ključ prijenosa",
@@ -426,12 +431,12 @@
         "quality": "Kvaliteta"
       },
       "presetHint": "Kvaliteta izgleda bolje, ali više opterećuje računalo.",
-      "presetUnavailable": "Tvoj koder sam određuje brzinu."
+      "presetUnavailable": "Vaš koder sam određuje brzinu."
     }
   },
   "twitchCode": {
     "title": "Poveži Twitch",
-    "description": "Otvori Twitch i unesi ovaj kôd za povezivanje kanala.",
+    "description": "Otvorite Twitch i unesite ovaj kôd za povezivanje kanala.",
     "open": "Otvori Twitch",
     "failed": "Ovaj je kod istekao ili prijava nije dovršena. Zatražite novi kod i pokušajte ponovno.",
     "newCode": "Zatraži novi kod"
@@ -450,7 +455,8 @@
     "broadcast": "Prijenos",
     "newBroadcast": "Novi prijenos",
     "scheduledBroadcast": "{title} · {start, date, short} {start, time, short}",
-    "loadFailed": "Podaci o streamu nisu se mogli učitati. Provjerite vezu i pokušajte ponovno."
+    "loadFailed": "Podaci o streamu nisu se mogli učitati. Provjerite vezu i pokušajte ponovno.",
+    "noCategories": "Nema odgovarajućih kategorija."
   },
   "controls": {
     "title": "Upravljanje",
@@ -476,7 +482,7 @@
       "program": "Programski izlaz",
       "source": "Slika kamere",
       "setupTitle": "Postavi virtualnu kameru",
-      "setupMac": "macOS jednom traži da dopustiš kameru u Postavkama sustava › Općenito › Stavke za prijavu i proširenja › Proširenja kamere. Dopusti je, zatim odaberi Provjeri ponovno.",
+      "setupMac": "macOS jednom traži da dopustite kameru u Postavkama sustava › Općenito › Stavke za prijavu i proširenja › Proširenja kamere. Dopustite je, zatim odaberite Provjeri ponovno.",
       "setupWindows": "Windows jednom traži administratorsko odobrenje za dodavanje kamere.",
       "unavailableTitle": "Virtualna kamera nije dostupna",
       "unavailableDescription": "Ova verzija ne može dodati potrebnu sistemsku kameru na ovom računalu.",
@@ -489,8 +495,8 @@
     "title": "Postavke",
     "saved": "Postavke spremljene",
     "video": "Video",
-    "lockedWhileLive": "Završi prijenos i snimanje da bi promijenio postavke videa.",
-    "streamingLockedWhileLive": "Završi prijenos da bi promijenio ove opcije.",
+    "lockedWhileLive": "Završite prijenos i snimanje da biste promijenili postavke videa.",
+    "streamingLockedWhileLive": "Završite prijenos da biste promijenili ove opcije.",
     "canvas": "Platno",
     "resolutionValue": "{width} × {height}",
     "fps": "Broj sličica u sekundi",
@@ -561,13 +567,13 @@
     "permissions": "Dopuštenja",
     "reconnect": "Ponovno poveži",
     "seenalyzeAccount": "SEENALYZE račun",
-    "seenalyzeSignedOut": "Prijavi se za dizajniranje prekrivanja pomoću AI-ja uz svoje kredite.",
+    "seenalyzeSignedOut": "Prijavite se za dizajniranje prekrivanja pomoću AI-ja uz svoje kredite.",
     "signIn": "Prijavi se",
     "signOut": "Odjavi se",
     "general": "Općenito",
     "output": "Izlazna razlučivost",
     "outputHint": "Veličina koja se šalje platformama i snimkama. Manja od platna smanjuje opterećenje računala.",
-    "canvasHint": "Veličina scene koju uređuješ.",
+    "canvasHint": "Veličina scene koju uređujete.",
     "custom": "Prilagođeno",
     "width": "Širina",
     "height": "Visina",
@@ -597,7 +603,7 @@
       "high": "Visoka ({kbps} kbps)",
       "ultra": "Vrlo visoka ({kbps} kbps)"
     },
-    "recordingLockedWhileActive": "Zaustavi snimanje da bi promijenio ove opcije.",
+    "recordingLockedWhileActive": "Zaustavite snimanje da biste promijenili ove opcije.",
     "confirmGoLive": "Pitaj prije kretanja uživo",
     "confirmGoLiveHint": "Prikazuje potvrdu prije početka prijenosa.",
     "keepAwake": "Ne uspavljuj računalo tijekom prijenosa",
@@ -608,15 +614,15 @@
     "confirmEndStream": "Pitaj prije završetka prijenosa",
     "confirmEndStreamHint": "Prikazuje potvrdu prije završetka prijenosa.",
     "setupAgain": "Vođeno postavljanje",
-    "setupAgainHint": "Ponovno odaberi cilj, koder, kanale i početni raspored.",
+    "setupAgainHint": "Ponovno odaberite cilj, koder, kanale i početni raspored.",
     "setupAgainAction": "Pokreni postavljanje",
     "advancedOptions": {
       "streamDelay": "Odgodi moj prijenos",
-      "streamDelayHint": "Gledatelji vide tvoj prijenos toliko sekundi kasnije.",
+      "streamDelayHint": "Gledatelji vide vaš prijenos toliko sekundi kasnije.",
       "delaySeconds": "Odgoda (sekunde)",
       "reconnectDelay": "Ponovi nakon (sekunde)",
       "reconnectRetries": "Pokušaji ponovnog povezivanja",
-      "reconnectHint": "Promjene vrijede sljedeći put kad kreneš uživo."
+      "reconnectHint": "Promjene vrijede sljedeći put kad krenete uživo."
     },
     "hotkeys": "Tipkovnički prečaci",
     "recordingSameAsStream": "Isto kao stream",
@@ -641,7 +647,19 @@
       "designer": "AI dizajner preklapanja",
       "designerIncluded": "Uključeno u vaš paket",
       "designerNotIncluded": "Nije uključeno u vaš paket",
-      "managePlan": "Upravljaj paketom"
+      "managePlan": "Upravljaj paketom",
+      "signOutTitle": "Odjaviti se?",
+      "signOutDescription": "YouTube i Twitch bit će odspojeni, a spremljeni ključevi prijenosa uklonjeni s ovog računala.",
+      "signOutLocked": "Za odjavu zaustavite prijenos i snimanje.",
+      "offline": "Seenalyze nije dostupan. Ostajete prijavljeni.",
+      "plan": "Paket",
+      "plans": {
+        "hobby": "Hobby",
+        "pro": "Pro",
+        "agency": "Agency"
+      },
+      "manageAccount": "Upravljanje računom",
+      "manageDevices": "Upravljanje uređajima"
     },
     "dangerZone": {
       "title": "Opasna zona",
@@ -705,8 +723,13 @@
       "links": {
         "privacy": "Pravila privatnosti",
         "terms": "Uvjeti korištenja",
-        "source": "Izvorni kod i licence"
-      }
+        "source": "Izvorni kod i licence",
+        "help": "Pomoć i podrška",
+        "apps": "Više Seenalyze aplikacija"
+      },
+      "notices": "Obavijesti o softveru trećih strana",
+      "reportProblem": "Prijavi problem",
+      "reportProblemDetail": "Kopira podatke o verziji i otvara mapu sa zapisnicima. Ništa se ne šalje automatski."
     }
   },
   "quit": {
@@ -716,33 +739,37 @@
   },
   "notices": {
     "accountConnected": "{name} povezan",
-    "sourcesUnavailable": "Neki spremljeni izvori nisu se mogli otvoriti. Ponovno poveži uređaje ili provjeri dopuštenja pa ponovno pokreni aplikaciju. Njihove postavke ostaju sačuvane.",
-    "microphoneCheckFailed": "Mikrofoni se nisu mogli provjeriti. Ako su ti zadani mikrofon Bluetooth slušalice, njihov se zvuk može pogoršati. Odaberi drugi mikrofon na ploči Zvuk da to izbjegneš.",
+    "sourcesUnavailable": "Neki spremljeni izvori nisu se mogli otvoriti. Ponovno povežite uređaje ili provjerite dopuštenja pa ponovno pokrenite aplikaciju. Njihove postavke ostaju sačuvane.",
+    "microphoneCheckFailed": "Mikrofoni se nisu mogli provjeriti. Ako je vaš zadani mikrofon Bluetooth slušalica, njegov se zvuk može pogoršati. Odaberite drugi mikrofon na ploči Zvuk da to izbjegnete.",
     "replaySaved": "Isječak spremljen u {folder}",
-    "encoderFallback": "Koder grafičke kartice nije se mogao pokrenuti pa se umjesto njega koristi softverski koder. Možeš ga promijeniti u postavkama.",
+    "encoderFallback": "Koder grafičke kartice nije se mogao pokrenuti pa se umjesto njega koristi softverski koder. Možete ga promijeniti u postavkama.",
     "saveFailed": "Promjene se nisu mogle spremiti. Provjerite ima li na disku slobodnog prostora i pokušajte ponovno.",
     "screenRecordingStartFailed": "Snimanje zaslona nije se moglo pokrenuti. Pokušajte ponovno ili odaberite drugi zaslon ili prozor.",
     "screenRecordingStopped": "Snimanje zaslona neočekivano se zaustavilo i nije se moglo spremiti.",
     "screenRecordingPartial": "Snimanje zaslona neočekivano se zaustavilo. Dosad snimljeno je sačuvano.",
     "screenRecording": {
       "savedToMovies": "Mapa za snimke nije dostupna, pa se ova snimka sprema u Filmove.",
+      "preferencesUnreadable": "Postavke snimanja nije moguće pročitati. Koriste se zadane vrijednosti, a promjene se ne spremaju do ponovnog pokretanja.",
       "noCamera": "Kamera nije dostupna, pa ova snimka nema video s kamere.",
       "noMicrophone": "Odabrani mikrofon nije dostupan, pa ova snimka nema zvuk mikrofona."
     },
     "youtubeCleanupFailed": "Neiskorišteno YouTube emitiranje nije se moglo ukloniti. Možete ga izbrisati u YouTube Studiju.",
     "dataReset": "Neke spremljene postavke nisu se mogle pročitati pa su vraćene na zadano. Stara datoteka sačuvana je kao {file}.",
     "localDataErased": "Lokalni podaci su izbrisani.",
-    "localDataEraseFailed": "Neke lokalne podatke nije bilo moguće izbrisati. Pokušat će se ponovno pri sljedećem pokretanju."
+    "localDataEraseFailed": "Neke lokalne podatke nije bilo moguće izbrisati. Pokušat će se ponovno pri sljedećem pokretanju.",
+    "sessionSaveFailed": "Studio nije mogao spremiti vašu prijavu. Otključajte privjesak ključeva i pokušajte ponovno.",
+    "channelsRemoved": "Prijavljen je drugi račun pa su prethodne veze s YouTubeom i Twitchom te ključevi prijenosa uklonjeni.",
+    "problemDetailsCopied": "Podaci o verziji su kopirani. Priložite datoteku zapisnika svojoj poruci."
   },
   "errors": {
     "output": {
       "badPath": "{name}: adresa poslužitelja nije valjana.",
-      "connectFailed": "{name}: povezivanje nije uspjelo. Provjeri internetsku vezu i poslužitelj.",
+      "connectFailed": "{name}: povezivanje nije uspjelo. Provjerite internetsku vezu i poslužitelj.",
       "invalidStream": "{name}: ključ prijenosa je odbijen.",
       "disconnected": "{name}: veza je prekinuta.",
       "unsupported": "{name}: ove postavke videa nisu podržane.",
       "noSpace": "Disk je pun.",
-      "encoder": "{name}: koder se zaustavio. Isprobaj drugi koder u postavkama.",
+      "encoder": "{name}: koder se zaustavio. Isprobajte drugi koder u postavkama.",
       "startFailed": "{name}: prijenos se nije mogao pokrenuti.",
       "recordingFailed": "Snimanje se neočekivano zaustavilo.",
       "generic": "{name}: prijenos se neočekivano zaustavio.",
@@ -754,69 +781,69 @@
       "storage-busy": "Prvo završite prijenos, snimanje ili izvoz.",
       "storage-clean-failed": "Neke datoteke nije bilo moguće ukloniti. Pokušajte ponovno.",
       "folder-open-failed": "Mapu nije moguće otvoriti.",
-      "generic": "Nešto nije u redu. Pokušaj ponovno.",
-      "engine-init-failed": "Upravljački programi grafičke kartice možda su zastarjeli ili nisu podržani. Ažuriraj ih i ponovno pokreni aplikaciju.",
-      "engine-graphics-missing": "Nedostaju potrebne grafičke komponente. Ažuriraj sustav i ponovno pokreni aplikaciju.",
-      "preview-failed": "Pregled se prestao osvježavati. Prijenosi i snimanje nisu pogođeni. Ponovno pokreni aplikaciju da ga vratiš.",
-      "engine-not-ready": "Studio se još pokreće. Pokušaj ponovno za trenutak.",
+      "generic": "Nešto nije u redu. Pokušajte ponovno.",
+      "engine-init-failed": "Upravljački programi grafičke kartice možda su zastarjeli ili nisu podržani. Ažurirajte ih i ponovno pokrenite aplikaciju.",
+      "engine-graphics-missing": "Nedostaju potrebne grafičke komponente. Ažurirajte sustav i ponovno pokrenite aplikaciju.",
+      "preview-failed": "Pregled se prestao osvježavati. Prijenosi i snimanje nisu pogođeni. Ponovno pokrenite aplikaciju da ga vratite.",
+      "engine-not-ready": "Studio se još pokreće. Pokušajte ponovno za trenutak.",
       "forbidden": "Ta radnja nije dopuštena.",
       "invalid-request": "Ta radnja nije dopuštena.",
       "last-scene": "Potrebna je barem jedna scena.",
       "scene-not-found": "Ta scena više ne postoji.",
-      "scene-in-use": "Najprije ukloni ovu scenu iz drugih scena.",
+      "scene-in-use": "Najprije uklonite ovu scenu iz drugih scena.",
       "scene-cycle": "Scena ne može sadržavati samu sebe, ni preko druge scene.",
       "item-not-found": "Taj izvor više ne postoji.",
       "source-not-found": "Taj izvor više ne postoji.",
       "source-unavailable": "Ova vrsta izvora nije dostupna na ovom računalu.",
       "name-taken": "Taj naziv već se koristi.",
-      "item-locked": "Najprije otključaj izvor.",
-      "invalid-transform": "Unesi valjan položaj i dimenzije izvora.",
-      "invalid-crop": "Ostavi vidljiv barem jedan piksel izvora.",
-      "source-picture-not-ready": "Ovaj izvor još nema sliku. Najprije odaberi ulaz ili datoteku.",
+      "item-locked": "Najprije otključajte izvor.",
+      "invalid-transform": "Unesite valjan položaj i dimenzije izvora.",
+      "invalid-crop": "Ostavite vidljiv barem jedan piksel izvora.",
+      "source-picture-not-ready": "Ovaj izvor još nema sliku. Najprije odaberite ulaz ili datoteku.",
       "source-transform-unavailable": "Ovaj izvor nema sliku koju bi se moglo postaviti.",
-      "platform-timeout": "Platforma predugo ne odgovara. Provjeri vezu i pokušaj ponovno.",
-      "settings-locked-live": "Završi prijenos i snimanje da bi ovo promijenio.",
+      "platform-timeout": "Platforma predugo ne odgovara. Provjerite vezu i pokušajte ponovno.",
+      "settings-locked-live": "Završite prijenos i snimanje da biste ovo promijenili.",
       "encoder-unavailable": "Taj koder nije dostupan na ovom računalu.",
-      "recording-folder-missing": "Mapa za snimke ne postoji. Odaberi drugu u postavkama.",
-      "destination-live": "Najprije završi prijenos na ovom odredištu.",
+      "recording-folder-missing": "Mapa za snimke ne postoji. Odaberite drugu u postavkama.",
+      "destination-live": "Najprije završite prijenos na ovom odredištu.",
       "destination-not-found": "To odredište više ne postoji.",
       "invalid-platform": "Ta platforma nije podržana.",
-      "invalid-server": "Unesi adresu poslužitelja koja počinje s rtmp:// ili rtmps://.",
-      "stream-key-missing": "Dodaj ključ prijenosa za ovo odredište.",
+      "invalid-server": "Unesite adresu poslužitelja koja počinje s rtmp:// ili rtmps://.",
+      "stream-key-missing": "Dodajte ključ prijenosa za ovo odredište.",
       "twitch-not-configured": "Prijava putem Twitcha nije dostupna u ovoj verziji.",
       "youtube-not-configured": "Prijava putem YouTubea nije dostupna u ovoj verziji.",
       "youtube-no-channel": "Ovaj Google račun nema YouTube kanal.",
       "youtube-live-not-enabled": "Prijenos uživo još nije omogućen na ovom YouTube kanalu.",
-      "account-signed-out": "Račun je odjavljen. Ponovno ga poveži.",
-      "platform-request-failed": "Platforma nije odgovorila. Pokušaj ponovno.",
-      "sign-in-expired": "Vrijeme za prijavu je isteklo. Pokušaj ponovno.",
+      "account-signed-out": "Račun je odjavljen. Ponovno ga povežite.",
+      "platform-request-failed": "Platforma nije odgovorila. Pokušajte ponovno.",
+      "sign-in-expired": "Vrijeme za prijavu je isteklo. Pokušajte ponovno.",
       "sign-in-cancelled": "Prijava je otkazana.",
       "secure-storage-unavailable": "Sigurna pohrana nije dostupna pa se ključ ne može spremiti.",
       "secure-storage-locked": "Sigurna pohrana je zaključana pa se spremljeni ključevi i prijave ne mogu pročitati. Otključajte sistemski privjesak ključeva i pokušajte ponovno.",
       "invalid-url": "Ta se poveznica ne može otvoriti.",
       "engine-stopped": "Pogon studija neočekivano se zaustavio. Prijenosi su završeni.",
-      "engine-timeout": "Studio predugo ne odgovara. Pokušaj ponovno.",
-      "permission-camera-denied": "Pristup kameri je isključen. Dopusti ga u postavkama sustava.",
-      "permission-microphone-denied": "Pristup mikrofonu je isključen. Dopusti ga u postavkama sustava.",
+      "engine-timeout": "Studio predugo ne odgovara. Pokušajte ponovno.",
+      "permission-camera-denied": "Pristup kameri je isključen. Dopustite ga u postavkama sustava.",
+      "permission-microphone-denied": "Pristup mikrofonu je isključen. Dopustite ga u postavkama sustava.",
       "account-in-use": "Ovaj račun već koristi drugo odredište.",
-      "permission-screen-denied": "Pristup snimanju zaslona je isključen. Dopusti ga u postavkama sustava pa ponovno pokreni aplikaciju.",
-      "permission-camera-no-prompt": "macOS nije zatražio pristup kameri. Zatvori SEENALYZE STUDIO, otvori ga iz Findera ili Docka i pokušaj ponovno.",
-      "permission-microphone-no-prompt": "macOS nije zatražio pristup mikrofonu. Zatvori SEENALYZE STUDIO, otvori ga iz Findera ili Docka i pokušaj ponovno.",
-      "youtube-quota-exceeded": "Dosegnuto je dnevno ograničenje YouTube zahtjeva za ovu aplikaciju. Pokušaj ponovno sutra.",
+      "permission-screen-denied": "Pristup snimanju zaslona je isključen. Dopustite ga u postavkama sustava pa ponovno pokrenite aplikaciju.",
+      "permission-camera-no-prompt": "macOS nije zatražio pristup kameri. Zatvorite SEENALYZE STUDIO, otvorite ga iz Findera ili Docka i pokušajte ponovno.",
+      "permission-microphone-no-prompt": "macOS nije zatražio pristup mikrofonu. Zatvorite SEENALYZE STUDIO, otvorite ga iz Findera ili Docka i pokušajte ponovno.",
+      "youtube-quota-exceeded": "Dosegnuto je dnevno ograničenje YouTube zahtjeva za ovu aplikaciju. Pokušajte ponovno sutra.",
       "youtube-chat-ended": "Ovaj YouTube chat uživo je završio.",
       "youtube-chat-disabled": "Chat uživo isključen je za ovaj YouTube prijenos.",
-      "twitch-scope-missing": "Ponovno poveži Twitch da bi dopustio ovu radnju.",
+      "twitch-scope-missing": "Ponovno povežite Twitch da biste dopustili ovu radnju.",
       "seenalyze-origin-invalid": "SEENALYZE adresa u ovoj verziji nije valjana.",
-      "seenalyze-signed-out": "Prijavi se u svoj SEENALYZE račun za nastavak.",
-      "seenalyze-sign-in-failed": "Prijava u SEENALYZE nije uspjela. Pokušaj ponovno.",
-      "seenalyze-unreachable": "SEENALYZE nije dostupan. Provjeri vezu i pokušaj ponovno.",
+      "seenalyze-signed-out": "Prijavite se u svoj SEENALYZE račun za nastavak.",
+      "seenalyze-sign-in-failed": "Prijava u SEENALYZE nije uspjela. Pokušajte ponovno.",
+      "seenalyze-unreachable": "SEENALYZE nije dostupan. Provjerite vezu i pokušajte ponovno.",
       "overlay-not-found": "To prekrivanje više ne postoji.",
-      "insufficient-credits": "Nemaš dovoljno SEENALYZE kredita za ovaj dizajn.",
+      "insufficient-credits": "Nemate dovoljno SEENALYZE kredita za ovaj dizajn.",
       "designer-not-allowed": "Dizajner prekrivanja još nije dostupan za ovaj račun.",
       "design-duplicate": "Ovaj zahtjev za dizajn već je poslan.",
-      "design-rate-limited": "Previše dizajna zaredom. Pričekaj minutu i pokušaj ponovno.",
-      "design-invalid": "Dizajn se nije mogao iskoristiti pa su ti krediti vraćeni. Pokušaj ga opisati drukčije.",
-      "design-refund-pending": "Dizajn nije uspio. Krediti će ti uskoro biti vraćeni.",
+      "design-rate-limited": "Previše dizajna zaredom. Pričekajte minutu i pokušajte ponovno.",
+      "design-invalid": "Dizajn se nije mogao iskoristiti pa su vam krediti vraćeni. Pokušajte ga opisati drukčije.",
+      "design-refund-pending": "Dizajn nije uspio. Krediti će vam uskoro biti vraćeni.",
       "design-unavailable": "Dizajner trenutačno nije dostupan. Krediti nisu potrošeni.",
       "transition-unavailable": "Ovaj prijelaz nije dostupan na ovom računalu.",
       "effect-not-found": "Taj efekt više ne postoji.",
@@ -827,27 +854,31 @@
       "audio-filter-limit": "Ovaj izvor već ima najveći mogući broj filtara.",
       "replay-not-running": "Najprije uključite trenutnu snimku u Postavkama.",
       "hotkey-invalid": "Ove se tipke ne mogu koristiti kao prečac.",
-      "stinger-file-missing": "Video stingera je premješten ili izbrisan. Odaberi ga ponovno.",
-      "stinger-file-invalid": "Odaberi WebM, MOV, MP4 ili MKV video.",
+      "stinger-file-missing": "Video stingera je premješten ili izbrisan. Odaberite ga ponovno.",
+      "stinger-file-invalid": "Odaberite WebM, MOV, MP4 ili MKV video.",
       "virtual-camera-unavailable": "Virtualna kamera nije dostupna na ovom računalu.",
-      "virtual-camera-not-installed": "Najprije postavi virtualnu kameru.",
-      "virtual-camera-approval-needed": "Dopusti kameru u Postavkama sustava, zatim odaberi Provjeri ponovno.",
-      "workspace-locked": "Najprije zaustavi prijenos, snimanje i virtualnu kameru.",
+      "virtual-camera-not-installed": "Najprije postavite virtualnu kameru.",
+      "virtual-camera-approval-needed": "Dopustite kameru u Postavkama sustava, zatim odaberite Provjeri ponovno.",
+      "workspace-locked": "Najprije zaustavite prijenos, snimanje i virtualnu kameru.",
       "workspace-entry-not-found": "Ta stavka više ne postoji.",
-      "last-collection": "Potrebna ti je barem jedna zbirka scena.",
-      "last-profile": "Potreban ti je barem jedan profil.",
-      "too-many-entries": "Dosegnuto je ograničenje. Najprije ukloni jednu stavku.",
+      "last-collection": "Potrebna vam je barem jedna zbirka scena.",
+      "last-profile": "Potreban vam je barem jedan profil.",
+      "too-many-entries": "Dosegnuto je ograničenje. Najprije uklonite jednu stavku.",
       "collection-unreadable": "Ovu zbirku scena nije moguće pročitati.",
       "import-invalid": "Ta datoteka nije zbirka scena.",
       "import-not-found": "Ta zbirka scena više ne postoji.",
       "import-too-large": "Ta je datoteka prevelika za uvoz.",
       "recording-encoder-failed": "Koder snimanja nije se mogao pokrenuti na ovom računalu.",
-      "youtube-broadcast-missing": "Odabrani YouTube prijenos više ne postoji. Odaberi drugi u postavkama naslova streama.",
+      "youtube-broadcast-missing": "Odabrani YouTube prijenos više ne postoji. Odaberite drugi u postavkama naslova streama.",
       "recording-open-failed": "Ova se snimka nije mogla otvoriti. Možda je premještena ili izbrisana.",
       "screen-recording-unavailable": "Snimanje zaslona nije se moglo pripremiti. Ponovno pokrenite aplikaciju i pokušajte ponovno.",
       "overlay-server-unavailable": "Izvori chata i prekrivanja trenutačno se ne mogu prikazati. Ponovno pokrenite aplikaciju i pokušajte ponovno.",
       "recording-stop-failed": "Snimanje se nije moglo automatski zaustaviti. Zaustavite ga u kontrolama.",
-      "recording-start-failed": "Snimanje se nije moglo pokrenuti. Pokušajte ponovno."
+      "recording-start-failed": "Snimanje se nije moglo pokrenuti. Pokušajte ponovno.",
+      "sign-out-live": "Prije odjave zaustavite prijenos i snimanje.",
+      "sign-in-other-account-live": "To je drugi račun. Prije prebacivanja zaustavite prijenos i snimanje.",
+      "app-update-required": "Ažurirajte Studio za nastavak.",
+      "file-open-failed": "Datoteku nije moguće otvoriti."
     }
   },
   "permissions": {
@@ -865,17 +896,17 @@
     "camera": {
       "label": "Kamera",
       "title": "Dopusti pristup kameri",
-      "description": "SEENALYZE STUDIO treba pristup kameri da bi prikazao tvoju kameru. Uključi ga u postavkama sustava pa ponovno dodaj izvor."
+      "description": "SEENALYZE STUDIO treba pristup kameri da bi prikazao vašu kameru. Uključite ga u postavkama sustava pa ponovno dodajte izvor."
     },
     "microphone": {
       "label": "Mikrofon",
       "title": "Dopusti pristup mikrofonu",
-      "description": "SEENALYZE STUDIO treba pristup mikrofonu da bi snimao tvoj glas. Uključi ga u postavkama sustava pa ponovno dodaj izvor."
+      "description": "SEENALYZE STUDIO treba pristup mikrofonu da bi snimao vaš glas. Uključite ga u postavkama sustava pa ponovno dodajte izvor."
     },
     "screen": {
       "label": "Snimanje zaslona",
       "title": "Dopusti snimanje zaslona",
-      "description": "Snimanje zaslona, prozora i zvuka računala zahtijeva pristup snimanju zaslona. Uključi SEENALYZE STUDIO u postavkama sustava pa ponovno pokreni aplikaciju."
+      "description": "Snimanje zaslona, prozora i zvuka računala zahtijeva pristup snimanju zaslona. Uključite SEENALYZE STUDIO u postavkama sustava pa ponovno pokrenite aplikaciju."
     }
   },
   "chat": {
@@ -883,7 +914,7 @@
     "all": "Sve",
     "messages": "Poruke chata",
     "empty": "Još nema poruka",
-    "noAccounts": "Poveži YouTube ili Twitch u odredištima da bi ovdje vidio chat.",
+    "noAccounts": "Povežite YouTube ili Twitch u odredištima da biste ovdje vidjeli chat.",
     "newMessages": "{count, plural, one {# nova poruka} few {# nove poruke} other {# novih poruka}}",
     "platforms": {
       "youtube": "YouTube",
@@ -899,7 +930,7 @@
     "errors": {
       "quota": "Dosegnuto je dnevno ograničenje YouTube zahtjeva. Chat se nastavlja sutra.",
       "disabled": "Chat uživo isključen je za ovaj prijenos.",
-      "signedOut": "Odjavljeno. Ponovno poveži račun.",
+      "signedOut": "Odjavljeno. Ponovno povežite račun.",
       "unavailable": "Chat trenutačno nije dostupan. Ponovni pokušaj…"
     },
     "badges": {
@@ -944,13 +975,13 @@
       "Animation": "Animacija",
       "Behavior": "Ponašanje"
     },
-    "emptyMine": "Još nisi dodao nijedno prekrivanje.",
+    "emptyMine": "Još niste dodali nijedno prekrivanje.",
     "browsePresets": "Pregledaj predloške",
-    "pick": "Odaberi prekrivanje ili predložak za pregled.",
+    "pick": "Odaberite prekrivanje ili predložak za pregled.",
     "usePreset": "Koristi ovaj predložak",
     "added": "{name} dodano u tvoja prekrivanja",
     "addedToScene": "{name} dodano u {scene}",
-    "twitchReconnect": "Ponovno poveži Twitch za prikaz obavijesti o pratiteljima i nagrada za bodove kanala.",
+    "twitchReconnect": "Ponovno povežite Twitch za prikaz obavijesti o pratiteljima i nagrada za bodove kanala.",
     "openAccounts": "Otvori račune",
     "preview": {
       "label": "Pregled prekrivanja",
@@ -978,10 +1009,9 @@
       "noSettings": "Ovo prekrivanje nema postavki.",
       "choose": "Odaberi…",
       "pickColor": "Odaberi boju",
-      "colorValue": "Vrijednost boje",
       "opacity": "Neprozirnost",
       "deleteTitle": "Izbrisati „{name}”?",
-      "deleteDescription": "Izvori koji ga koriste u tvojim scenama ostat će prazni.",
+      "deleteDescription": "Izvori koji ga koriste u vašim scenama ostat će prazni.",
       "deleteConfirm": "Izbriši",
       "resetTitle": "Vratiti „{name}”?",
       "resetDescription": "Sve postavke vraćaju se na zadane vrijednosti.",
@@ -990,8 +1020,8 @@
     "ai": {
       "title": "Dizajniraj pomoću AI-ja",
       "kind": "Vrsta prekrivanja",
-      "placeholder": "Opiši prekrivanje koje želiš, npr. neonsku obavijest s efektom glitcha…",
-      "changePlaceholder": "Opiši što treba promijeniti…",
+      "placeholder": "npr. neonska obavijest s efektom glitcha…",
+      "changePlaceholder": "Opišite što treba promijeniti…",
       "modes": {
         "new": "Novo prekrivanje",
         "change": "Promijeni ovo"
@@ -999,10 +1029,10 @@
       "create": "Dizajniraj",
       "change": "Primijeni promjenu",
       "designing": "Dizajniranje… može potrajati minutu",
-      "creditsNote": "Svaki dizajn troši SEENALYZE kredite s tvog računa.",
+      "creditsNote": "Svaki dizajn troši SEENALYZE kredite s vašeg računa.",
       "signIn": "Prijavi se u SEENALYZE",
-      "waitingForBrowser": "Dovrši prijavu u pregledniku…",
-      "signInHint": "Prijavi se SEENALYZE računom i dizajniraj prekrivanja tako da ih opišeš.",
+      "waitingForBrowser": "Dovršite prijavu u pregledniku…",
+      "signInHint": "Prijavite se SEENALYZE računom i dizajnirajte prekrivanja tako da ih opišete.",
       "notAvailable": "AI dizajner još nije dostupan za ovaj račun.",
       "done": "{name} je spremno",
       "doneWithCredits": "{name} je spremno · potrošeno kredita: {credits}",
@@ -1011,7 +1041,230 @@
       "checkAgain": "Provjeri ponovno"
     },
     "loadFailed": "Prekrivanja se nisu mogla učitati.",
-    "previewFailed": "Ovaj se pregled nije mogao učitati."
+    "previewFailed": "Ovaj se pregled nije mogao učitati.",
+    "presetTexts": {
+      "chat-glass": {
+        "name": "Stakleni chat",
+        "description": "Mutne kartice s avatarima i logotipima platformi."
+      },
+      "chat-neon": {
+        "name": "Neonski chat s linijama",
+        "description": "Minimalistične linije s blistavom naglasnom trakom za svaku platformu."
+      },
+      "chat-bubbles": {
+        "name": "Chat u oblačićima",
+        "description": "Zaobljeni oblačići koji iskoče, idealno za vertikalne streamove."
+      },
+      "chat-compact": {
+        "name": "Kompaktni chat",
+        "description": "Gusti jednoredni chat za kutove uz igru."
+      },
+      "alert-spotlight": {
+        "name": "Upozorenje s reflektorom",
+        "description": "Velika središnja kartica sa sjajnom ikonom i odskočnim ulaskom."
+      },
+      "alert-banner": {
+        "name": "Upozorenje u kliznom banneru",
+        "description": "Široki banner koji ulazi klizanjem uz zasjenjenje."
+      },
+      "alert-burst": {
+        "name": "Upozorenje s konfetima",
+        "description": "Slavljenički rasprsak konfeta oko jasne oznake."
+      },
+      "goal-bar": {
+        "name": "Traka cilja",
+        "description": "Animirana traka napretka prema cilju pratitelja, pretplata ili bitova."
+      },
+      "goal-ring": {
+        "name": "Kružni cilj",
+        "description": "Kružni prsten napretka s brojem u sredini."
+      },
+      "events-recent": {
+        "name": "Nedavni događaji",
+        "description": "Niz najnovijih praćenja, pretplata, Super Chatova i raidova."
+      },
+      "events-supporters": {
+        "name": "Najveći podupirači",
+        "description": "Ljestvica najvećih podupiratelja ovog streama na svim platformama."
+      },
+      "viewers-pill": {
+        "name": "Brojač gledatelja uživo",
+        "description": "Točkica uživo s ukupnim brojem gledatelja i razdiobom po platformama."
+      },
+      "timer-uptime": {
+        "name": "Trajanje streama",
+        "description": "Koliko dugo ste uživo, ažurira se svake sekunde."
+      },
+      "scene-starting": {
+        "name": "Počinjemo uskoro",
+        "description": "Uvod preko cijelog ekrana s odbrojavanjem, chatom uživo i pomičnim polarnim svjetlom."
+      },
+      "scene-brb": {
+        "name": "Odmah se vraćam",
+        "description": "Ekran za pauzu koji dok ste odsutni prikazuje chat."
+      },
+      "scene-ending": {
+        "name": "Kraj streama",
+        "description": "Zahvalni završetak s društvenim mrežama i posljednjim porukama chata."
+      },
+      "label-lower-third": {
+        "name": "Donja traka",
+        "description": "Kartica s imenom i naslovom s naglasnom trakom koja ulazi."
+      },
+      "ticker-socials": {
+        "name": "Izmjenjivanje društvenih mreža",
+        "description": "Izmjenjuje vaše profile uz glatko okretanje."
+      },
+      "ticker-announcement": {
+        "name": "Pomična traka",
+        "description": "Traka u stilu vijesti s beskrajno pomičnom porukom."
+      },
+      "countdown-simple": {
+        "name": "Odbrojavanje",
+        "description": "Samostalno odbrojavanje s oznakom i porukom na kraju."
+      }
+    },
+    "fieldLabels": {
+      "show-chat-from": "Prikaži chat iz",
+      "platform-logos": "Logotipi platformi",
+      "avatars": "Avatari",
+      "badges": "Značke",
+      "super-chats-subs-and-memberships": "Super Chatovi, pretplate i članstva",
+      "messages-on-screen": "Poruke na zaslonu",
+      "hide-messages-after-0-never": "Sakrij poruke nakon (0 = nikad)",
+      "newest-message": "Najnovija poruka",
+      "spacing": "Razmak",
+      "font": "Font",
+      "text-size": "Veličina teksta",
+      "name-weight": "Debljina imena",
+      "entrance": "Ulazak",
+      "animation-speed": "Brzina animacije",
+      "easing": "Ublažavanje",
+      "card": "Kartica",
+      "text": "Tekst",
+      "border": "Obrub",
+      "corner-radius": "Polumjer kuta",
+      "background-blur": "Zamućenje pozadine",
+      "youtube-accent": "YouTube naglasak",
+      "twitch-accent": "Twitch naglasak",
+      "glow": "Sjaj",
+      "text-shadow": "Sjena teksta",
+      "bubble": "Oblačić",
+      "name-color-empty-viewer-s": "Boja imena (prazno = boja gledatelja)",
+      "bubble-roundness": "Zaobljenost oblačića",
+      "panel": "Panel",
+      "panel-padding": "Razmak u panelu",
+      "panel-corners": "Kutovi panela",
+      "follows": "Praćenja",
+      "subscriptions-and-resubs": "Pretplate i ponovne pretplate",
+      "gifted-subs-and-memberships": "Poklonjene pretplate i članstva",
+      "bits": "Bitovi",
+      "raids": "Raidovi",
+      "super-chats-and-stickers": "Super Chatovi i naljepnice",
+      "new-members-and-milestones": "Novi članovi i prekretnice",
+      "channel-point-rewards": "Nagrade za bodove kanala",
+      "follow-text": "Tekst praćenja",
+      "sub-text": "Tekst pretplate",
+      "resub-text": "Tekst ponovne pretplate",
+      "gift-text": "Tekst poklona",
+      "bits-text": "Tekst bitova",
+      "raid-text": "Tekst raida",
+      "super-chat-text": "Tekst Super Chata",
+      "member-text": "Tekst člana",
+      "milestone-text": "Tekst prekretnice",
+      "reward-text": "Tekst nagrade",
+      "show-viewer-s-message": "Prikaži poruku gledatelja",
+      "show-each-alert-for": "Prikazuj svako upozorenje",
+      "accent": "Naglasak",
+      "banner-start": "Početak bannera",
+      "banner-end": "Kraj bannera",
+      "name-highlight": "Isticanje imena",
+      "slant": "Nagib",
+      "label": "Oznaka",
+      "confetti-pieces": "Broj konfeta",
+      "goal-title": "Naslov cilja",
+      "track": "Staza",
+      "goal": "Cilj",
+      "show-numbers": "Prikaži brojeve",
+      "celebrate-when-reached": "Slavi kad se postigne",
+      "fill-start": "Početak ispune",
+      "fill-end": "Kraj ispune",
+      "bar-height": "Visina trake",
+      "ring": "Prsten",
+      "center": "Središte",
+      "ring-thickness": "Debljina prstena",
+      "items-shown": "Broj prikazanih stavki",
+      "include-follows": "Uključi praćenja",
+      "row": "Redak",
+      "title": "Naslov",
+      "places": "Mjesta",
+      "first-place": "Prvo mjesto",
+      "per-platform-numbers": "Brojevi po platformi",
+      "pill": "Kapsula",
+      "live-dot": "Točkica uživo",
+      "always-show-hours": "Uvijek prikaži sate",
+      "subtitle": "Podnaslov",
+      "countdown-minutes-0-off": "Odbrojavanje (minute, 0 = isključeno)",
+      "when-the-countdown-ends": "Kad odbrojavanje završi",
+      "show-live-chat": "Prikaži chat uživo",
+      "show-socials-line": "Prikaži redak društvenih mreža",
+      "socials-line": "Redak društvenih mreža",
+      "background": "Pozadina",
+      "color-1": "Boja 1",
+      "color-2": "Boja 2",
+      "title-size": "Veličina naslova",
+      "name": "Ime",
+      "hide-and-show-again": "Sakrij pa ponovno prikaži",
+      "repeat-every": "Ponavljaj svakih",
+      "accent-bar": "Naglasna traka",
+      "title-text": "Tekst naslova",
+      "name-size": "Veličina imena",
+      "handles-one-per-line-platform-handle": "Profili (jedan po retku: Platforma | profil)",
+      "seconds-per-handle": "Sekundi po profilu",
+      "platform-label": "Oznaka platforme",
+      "badge": "Značka",
+      "message": "Poruka",
+      "scroll-speed": "Brzina pomicanja",
+      "band": "Traka",
+      "minutes": "Minute",
+      "finish-text": "Tekst na kraju",
+      "clock-size": "Veličina sata",
+      "what-counts": "Što se broji"
+    },
+    "optionLabels": {
+      "youtube-twitch": "YouTube + Twitch",
+      "youtube-only": "Samo YouTube",
+      "twitch-only": "Samo Twitch",
+      "at-the-bottom": "Dolje",
+      "at-the-top": "Gore",
+      "inter-system": "Inter / sustavni",
+      "rounded": "Zaobljeni",
+      "serif": "Serifni",
+      "monospace": "Monospace",
+      "condensed": "Sažeti",
+      "display": "Prikazni",
+      "slide-up": "Klizni prema gore",
+      "slide-from-left": "Klizni slijeva",
+      "slide-from-right": "Klizni zdesna",
+      "pop": "Iskoči",
+      "fade": "Pojavi se",
+      "flip": "Okreni",
+      "blur-in": "Uljepšaj zamućenjem",
+      "none": "Bez",
+      "spring": "Opruga",
+      "smooth": "Glatko",
+      "snappy": "Brzo",
+      "linear": "Linearno",
+      "new-followers-this-stream": "Novi pratitelji u ovom streamu",
+      "new-subs-and-members-this-stream": "Nove pretplate i članovi u ovom streamu",
+      "bits-this-stream": "Bitovi u ovom streamu",
+      "total-followers": "Ukupno pratitelja",
+      "total-subscribers": "Ukupno pretplatnika",
+      "current-viewers": "Trenutni gledatelji",
+      "moving-aurora": "Pomično polarno svjetlo",
+      "gradient": "Prijelaz",
+      "transparent-use-your-own": "Prozirno (koristite svoje)"
+    }
   },
   "screenRecording": {
     "capture": {
@@ -1045,7 +1298,7 @@
         "camera": "Kamera",
         "cameraOff": "Isključena",
         "cameraDefault": "Zadana",
-        "cameraFailed": "Kamera se nije mogla pokrenuti. Provjeri smije li je SEENALYZE STUDIO koristiti i da je ne koristi neka druga aplikacija.",
+        "cameraFailed": "Kamera se nije mogla pokrenuti. Provjerite smije li je SEENALYZE STUDIO koristiti i da je ne koristi neka druga aplikacija.",
         "devices": "Mikrofon i kamera"
       },
       "picker": {
@@ -1066,7 +1319,7 @@
         "size": "{width} × {height}"
       },
       "errors": {
-        "captureFailed": "Snimanje se nije moglo pokrenuti. Pokušaj ponovno.",
+        "captureFailed": "Snimanje se nije moglo pokrenuti. Pokušajte ponovno.",
         "folderFailed": "Mapa se nije mogla odabrati. Pokušajte ponovno."
       },
       "systemAudio": "Zvuk sustava",
@@ -1103,7 +1356,7 @@
         "button": "Izvezi",
         "cancel": "Odustani",
         "saved": "Video izvezen",
-        "failed": "Video se nije mogao izvesti. Pokušaj ponovno.",
+        "failed": "Video se nije mogao izvesti. Pokušajte ponovno.",
         "unsupported": "Izvoz videa nije podržan na ovom računalu.",
         "reveal": "Prikaži u Finderu",
         "title": "Izvezi video",
@@ -1123,9 +1376,9 @@
           "high": "Visoka",
           "max": "Najviša"
         },
-        "protected": "Odaberi drugi naziv: ta datoteka pripada snimci.",
+        "protected": "Odaberite drugi naziv: ta datoteka pripada snimci.",
         "revealWindows": "Prikaži u File Exploreru",
-        "revealFailed": "Izvezeni video nije se mogao prikazati. Potraži ga u mapi koju si odabrao."
+        "revealFailed": "Izvezeni video nije se mogao prikazati. Potražite ga u mapi koju ste odabrali."
       },
       "background": {
         "title": "Pozadina",
@@ -1142,9 +1395,9 @@
         "addImage": "Dodaj sliku",
         "removeImage": "Ukloni sliku",
         "invalidImage": "Ta datoteka nije podržana slika.",
-        "imageFailed": "Slika se nije mogla dodati. Pokušaj ponovno.",
-        "removeFailed": "Slika se nije mogla ukloniti. Pokušaj ponovno.",
-        "missingImage": "Tvoja slika pozadine nije pronađena. Umjesto nje koristi se zadana pozadina."
+        "imageFailed": "Slika se nije mogla dodati. Pokušajte ponovno.",
+        "removeFailed": "Slika se nije mogla ukloniti. Pokušajte ponovno.",
+        "missingImage": "Vaša slika pozadine nije pronađena. Umjesto nje koristi se zadana pozadina."
       },
       "frame": {
         "title": "Okvir",
@@ -1267,7 +1520,7 @@
       "close": "Zatvori",
       "discard": {
         "button": "Odbaci",
-        "failed": "Snimka se nije mogla odbaciti. Pokušaj ponovno."
+        "failed": "Snimka se nije mogla odbaciti. Pokušajte ponovno."
       },
       "presets": {
         "title": "Predlošci stila",
@@ -1289,8 +1542,8 @@
         "srt": "Izvezi SRT",
         "vtt": "Izvezi VTT",
         "text": "Titl",
-        "failed": "Titlovi se nisu mogli generirati. Provjeri postavke prepoznavanja govora i pokušaj ponovno.",
-        "recovered": "Vraćen je tvoj posljednji spremljeni projekt.",
+        "failed": "Titlovi se nisu mogli generirati. Provjerite postavke prepoznavanja govora i pokušajte ponovno.",
+        "recovered": "Vraćen je vaš posljednji spremljeni projekt.",
         "start": "Početak titla u sekundama",
         "end": "Kraj titla u sekundama",
         "invalidTiming": "Titlovi moraju biti redom i unutar trajanja videa.",
@@ -1381,7 +1634,7 @@
       },
       "video": {
         "title": "Video",
-        "description": "Odabrano za tvoj zaslon i računalo."
+        "description": "Odabrano za vaš zaslon i računalo."
       },
       "accounts": {
         "title": "Poveži svoje kanale",
@@ -1481,7 +1734,7 @@
     "profile": "Profil",
     "profileUntitled": "Zadano",
     "profileHint": "Postavke videa, kodera i snimanja.",
-    "profileLocked": "Zaustavi prijenos, snimanje i virtualnu kameru da bi promijenio profil.",
+    "profileLocked": "Zaustavite prijenos, snimanje i virtualnu kameru da biste promijenili profil.",
     "profileActions": "Radnje profila",
     "newProfile": "Novi profil…",
     "newProfileTitle": "Novi profil",
@@ -1529,7 +1782,7 @@
     "audioRestartHint": "Promjena na trenutak ponovno pokreće studio.",
     "recordingTracks": "Zvučni zapisi za snimanje",
     "track": "Zapis {number}",
-    "trackStream": "Zapis 1 je zvuk koji prenosiš.",
+    "trackStream": "Zapis 1 je zvuk koji prenosite.",
     "sourceTracks": "Zvučni zapisi",
     "import": {
       "title": "Uvezi scene",
@@ -1547,6 +1800,7 @@
       "done": "Uvezeno: „{name}”",
       "missing": "Izvori kojima treba aplikacija ili dodatak koji ovdje nije dostupan: {count}.",
       "skippedFilters": "Filtri bez zamjene, izostavljeni: {count}.",
+      "blockedPages": "Izvori preglednika s lokalnom datotekom, ostavljeni prazni: {count}.",
       "setupFound": "Pronađene su scene iz OBS Studija ili Streamlabsa.",
       "setupAction": "Uvezi"
     },
@@ -1576,9 +1830,50 @@
     "upToDate": "Imate najnoviju verziju.",
     "downloading": "Preuzimanje ažuriranja… {percent} %",
     "ready": "Verzija {version} spremna je za instalaciju.",
+    "installing": "Instalira se verzija {version}. Aplikacija će se sama ponovno pokrenuti.",
     "failed": "Ažuriranje se nije moglo provjeriti. Provjerite vezu i pokušajte ponovno.",
     "unsupported": "U ovoj verziji ažuriranja nisu dostupna.",
     "check": "Provjeri ažuriranja",
-    "restart": "Ponovno pokreni i ažuriraj"
+    "restart": "Ponovno pokreni i ažuriraj",
+    "available": "Dostupna je verzija {version}.",
+    "download": "Preuzmi",
+    "automatic": "Automatsko ažuriranje",
+    "automaticHint": "Nove verzije preuzimaju se u pozadini."
+  },
+  "releaseNotes": {
+    "title": "Novo",
+    "done": "Gotovo"
+  },
+  "links": {
+    "youtubeTerms": "Uvjeti pružanja usluge YouTubea",
+    "googlePrivacy": "Googleova pravila o privatnosti",
+    "googlePermissions": "Dopuštenja Google računa"
+  },
+  "session": {
+    "updateTitle": "Potrebno je ažuriranje",
+    "updateDescription": "Ova verzija više nije podržana. Ažurirajte za daljnje korištenje Studija. Scene, postavke i snimke ostaju.",
+    "download": "Preuzmi najnoviju verziju",
+    "endedWhileLive": "Odjavljeni ste s drugog uređaja. Prijavite se ponovno. Prijenos i snimanje nastavljaju se dok ih ne zaustavite.",
+    "updateWhileLive": "Ova verzija više nije podržana. Ažurirajte nakon završetka prijenosa i snimanja."
+  },
+  "menu": {
+    "about": "O aplikaciji SEENALYZE STUDIO",
+    "whatsNew": "Što je novo",
+    "checkForUpdates": "Provjeri ažuriranja…",
+    "edit": "Uredi",
+    "view": "Prikaz",
+    "fullScreen": "Cijeli zaslon",
+    "window": "Prozor",
+    "help": "Pomoć",
+    "helpAndSupport": "Pomoć i podrška",
+    "reportProblem": "Prijavi problem",
+    "manageAccount": "Upravljanje računom",
+    "manageDevices": "Upravljanje uređajima",
+    "moreApps": "Više Seenalyze aplikacija",
+    "notices": "Obavijesti o softveru trećih strana",
+    "privacy": "Pravila o privatnosti",
+    "terms": "Uvjeti pružanja usluge",
+    "source": "Izvorni kôd i licence",
+    "openLogs": "Otvori mapu sa zapisnicima"
   }
 }

@@ -1,11 +1,14 @@
-import { ExternalLinkIcon, Loader2Icon } from "lucide-react";
+import { ExternalLinkIcon } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "use-intl";
 import type { AppInfo, AppLink } from "../../../shared/types";
+import { AppLinkButton } from "@/components/AppLinkButton";
 import { Button } from "@/components/ui/button";
+import { YouTubeLegalLinks } from "@/components/YouTubeLegalLinks";
 import { errorCode, studio } from "@/lib/studio";
 import { useAction } from "@/lib/use-action";
 import { SettingRow, SettingsCard } from "./parts";
+import { Spinner } from "@/components/Spinner";
 
 /** Settings › Privacy & diagnostics: where the app's logs are kept. */
 export function DiagnosticsCard() {
@@ -23,7 +26,7 @@ export function DiagnosticsCard() {
   );
 }
 
-const LINKS = ["privacy", "terms", "source"] as const satisfies readonly AppLink[];
+const LINKS = ["help", "apps", "privacy", "terms", "source"] as const satisfies readonly AppLink[];
 
 type Info = { status: "loading" } | { status: "failed" } | { status: "ready"; info: AppInfo };
 
@@ -63,7 +66,7 @@ export function AboutCard() {
   return (
     <SettingsCard title={t("about")}>
       <SettingRow title={ta("version")} detail={load.status === "failed" ? ta("loadFailed") : undefined}>
-        {load.status === "loading" && <Loader2Icon className="size-4 animate-spin text-muted-foreground" aria-label={tc("loading")} />}
+        {load.status === "loading" && <Spinner label={tc("loading")} className="size-4" />}
         {load.status === "ready" && <span className="text-sm text-muted-foreground">{load.info.version}</span>}
         {load.status === "failed" && (
           <Button variant="outline" size="sm" onClick={retry}>
@@ -73,12 +76,23 @@ export function AboutCard() {
       </SettingRow>
       {LINKS.map((link) => (
         <SettingRow key={link} title={ta(`links.${link}`)}>
-          <Button variant="outline" size="sm" onClick={() => void run(() => studio.openAppLink(link))}>
+          <AppLinkButton link={link}>
             <ExternalLinkIcon />
             {ta("open")}
-          </Button>
+          </AppLinkButton>
         </SettingRow>
       ))}
+      <SettingRow title={ta("notices")}>
+        <Button variant="outline" size="sm" onClick={() => void run(() => studio.openThirdPartyNotices())}>
+          {ta("open")}
+        </Button>
+      </SettingRow>
+      <SettingRow title={ta("reportProblem")} detail={ta("reportProblemDetail")}>
+        <Button variant="outline" size="sm" onClick={() => void run(() => studio.reportProblem())}>
+          {ta("open")}
+        </Button>
+      </SettingRow>
+      <YouTubeLegalLinks />
     </SettingsCard>
   );
 }

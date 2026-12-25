@@ -7,7 +7,7 @@ export type ControlsState = {
   pausedAt: number | null;
 };
 
-export type ControlsDependencies = {
+type ControlsDependencies = {
   togglePause: () => void;
   stop: () => void;
 };

@@ -100,7 +100,7 @@ app.whenReady().then(async () => {
     // Never let a stuck engine shutdown keep the check alive.
     setTimeout(() => app.exit(failed ? 1 : 0), 10_000).unref();
     engine.shutdown();
-    rmSync(testData, { recursive: true, force: true });
+    rmSync(testData, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   }
   console.log(failed ? "[check] RESULT: FAIL" : "[check] RESULT: PASS");
   app.exit(failed ? 1 : 0);

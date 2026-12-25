@@ -57,11 +57,11 @@ export function ControlsDock() {
     <Dock title={t("title")} fitContent className="max-h-[max(18rem,45vh)]">
       {/* Two columns of buttons once the dock is wide enough (two-row layout on narrow, tall windows). */}
       <div className="@container">
-        <div className="grid grid-cols-1 gap-2 p-3 @xs:grid-cols-2 short:gap-1.5 short:p-2 [&>button]:min-w-0 short:[&_button]:h-8">
+        <div className="grid grid-cols-1 gap-2 p-2 @xs:grid-cols-2 short:gap-1.5 [&>button]:min-w-0 [&_button]:gap-1.5 [&_button]:px-2 short:[&_button]:h-8">
           {live ? (
             <Button variant="destructive" size="lg" className="@xs:col-span-2" onClick={() => (askBeforeEnd ? setConfirmEnd(true) : void run(() => studio.endStream(activeIds)))}>
               <SquareIcon className="fill-current" />
-              <span className="truncate">{t("endStream")}</span>
+              <span className="truncate" title={t("endStream")}>{t("endStream")}</span>
             </Button>
           ) : (
             <Button
@@ -72,7 +72,7 @@ export function ControlsDock() {
               onClick={() => (askBeforeLive ? setConfirmStart(true) : void goLive(enabledIds))}
             >
               <RadioIcon />
-              <span className="truncate">{enabledIds.length > 1 ? t("goLiveMany", { count: enabledIds.length }) : t("goLive")}</span>
+              <span className="truncate" title={enabledIds.length > 1 ? t("goLiveMany", { count: enabledIds.length }) : t("goLive")}>{enabledIds.length > 1 ? t("goLiveMany", { count: enabledIds.length }) : t("goLive")}</span>
             </Button>
           )}
           {!live && enabledIds.length === 0 && (
@@ -85,26 +85,26 @@ export function ControlsDock() {
           {recording.active ? (
             <Button variant="outline" onClick={() => void run(() => studio.stopRecording())}>
               <SquareIcon className="fill-red-500 text-red-500" />
-              <span className="truncate">{t("stopRecording")}</span>
+              <span className="truncate" title={t("stopRecording")}>{t("stopRecording")}</span>
               {recording.startedAt && <span className="text-muted-foreground tabular-nums">{formatDuration(now - recording.startedAt)}</span>}
             </Button>
           ) : (
             <Button variant="outline" onClick={() => void run(() => studio.startRecording())}>
               <CircleIcon className="fill-red-500 text-red-500" />
-              <span className="truncate">{t("startRecording")}</span>
+              <span className="truncate" title={t("startRecording")}>{t("startRecording")}</span>
             </Button>
           )}
           {!recording.active && recording.lastFile && (
             <Button variant="ghost" size="sm" onClick={() => void run(() => studio.revealRecording())}>
               <FolderOpenIcon />
-              <span className="truncate">{t("showRecording")}</span>
+              <span className="truncate" title={t("showRecording")}>{t("showRecording")}</span>
             </Button>
           )}
 
           {replayActive && (
             <Button variant="outline" onClick={() => void run(() => studio.saveReplay())}>
               <HistoryIcon />
-              <span className="truncate">{t("saveClip")}</span>
+              <span className="truncate" title={t("saveClip")}>{t("saveClip")}</span>
             </Button>
           )}
 
@@ -112,16 +112,16 @@ export function ControlsDock() {
 
           <Button variant="outline" onClick={() => void run(() => studio.toggleScreenRecording())}>
             {screenRecording ? <SquareIcon className="fill-red-500 text-red-500" /> : <MonitorIcon />}
-            <span className="truncate">{screenRecording ? t("stopScreenRecording") : t("recordScreen")}</span>
+            <span className="truncate" title={screenRecording ? t("stopScreenRecording") : t("recordScreen")}>{screenRecording ? t("stopScreenRecording") : t("recordScreen")}</span>
           </Button>
           <Button variant="ghost" size="sm" onClick={() => void run(() => studio.openRecordingEditor())}>
             <ClapperboardIcon />
-            <span className="truncate">{t("editRecording")}</span>
+            <span className="truncate" title={t("editRecording")}>{t("editRecording")}</span>
           </Button>
 
           <Button variant="secondary" onClick={() => setView("settings")}>
             <Settings2Icon />
-            <span className="truncate">{t("settings")}</span>
+            <span className="truncate" title={t("settings")}>{t("settings")}</span>
           </Button>
         </div>
       </div>

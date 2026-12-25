@@ -1,7 +1,7 @@
-import { useState } from "react";
 import { useTranslations } from "use-intl";
 import { ADVANCED_STREAM_RANGES, DEFAULT_ADVANCED_STREAM, type AdvancedStreamSettings } from "../../../shared/types";
-import { Field, Input } from "@/components/ui/form";
+import { Field } from "@/components/ui/form";
+import { NumberInput } from "@/components/ui/number-input";
 import { studio } from "@/lib/studio";
 import { useAction } from "@/lib/use-action";
 import { useStudio } from "@/store/studio";
@@ -32,7 +32,7 @@ export function AdvancedSettingsCard() {
         onChange={(value) => save({ streamDelaySec: value ? 20 : 0 })}
       />
       {delayOn && (
-        <NumberField
+        <SettingNumber
           id="settings-stream-delay-seconds"
           label={t("delaySeconds")}
           name="streamDelaySec"
@@ -43,7 +43,7 @@ export function AdvancedSettingsCard() {
         />
       )}
       <div className="grid grid-cols-2 gap-4">
-        <NumberField
+        <SettingNumber
           id="settings-reconnect-delay"
           label={t("reconnectDelay")}
           name="reconnectDelaySec"
@@ -51,7 +51,7 @@ export function AdvancedSettingsCard() {
           disabled={locked}
           onCommit={save}
         />
-        <NumberField
+        <SettingNumber
           id="settings-reconnect-retries"
           label={t("reconnectRetries")}
           name="reconnectMaxRetries"
@@ -66,7 +66,7 @@ export function AdvancedSettingsCard() {
 }
 
 /** Whole-number input that saves when it loses focus or on Enter, within its allowed range. */
-function NumberField({
+function SettingNumber({
   id,
   label,
   name,
@@ -85,32 +85,17 @@ function NumberField({
 }) {
   const range = ADVANCED_STREAM_RANGES[name];
   const lowest = Math.max(range.min, min ?? range.min);
-  const [draft, setDraft] = useState<string | null>(null);
-  const commit = () => {
-    if (draft === null) return;
-    const parsed = Math.round(Number(draft));
-    setDraft(null);
-    if (!Number.isFinite(parsed) || draft.trim() === "") return;
-    const next = Math.min(Math.max(parsed, lowest), range.max);
-    if (next !== value) onCommit({ [name]: next });
-  };
   return (
     <Field label={label} htmlFor={id}>
-      <Input
+      <NumberInput
         id={id}
-        type="number"
-        inputMode="numeric"
+        integer
         min={lowest}
         max={range.max}
         step={1}
         disabled={disabled}
-        value={draft ?? String(value)}
-        onChange={(event) => setDraft(event.target.value)}
-        onBlur={commit}
-        onKeyDown={(event) => {
-          if (event.key === "Enter") commit();
-          if (event.key === "Escape") setDraft(null);
-        }}
+        value={value}
+        onCommit={(next) => onCommit({ [name]: next })}
       />
     </Field>
   );

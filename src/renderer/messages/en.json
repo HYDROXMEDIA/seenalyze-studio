@@ -40,12 +40,16 @@
     },
     "continue": "Continue with SEENALYZE",
     "openBrowserAgain": "Open browser again",
-    "waiting": "Waiting for your browser…",
+    "waiting": "Finish signing in in your browser, then come back here.",
     "checkFailed": "Your SEENALYZE account couldn't be checked. Check your connection and try again.",
     "footer": {
-      "studio": "Build your scene and go live from one app.",
-      "privacy": "Your video goes straight from your computer to each platform."
-    }
+      "studio": "Build your scene and go live from one app."
+    },
+    "ended": "You were signed out from another device. Sign in again.",
+    "anotherAccount": "Sign out and use another account",
+    "help": "Help and support",
+    "terms": "Terms",
+    "privacy": "Privacy"
   },
   "engine": {
     "failedTitle": "The studio couldn't start",
@@ -220,6 +224,7 @@
     "noSettings": "This effect has no settings",
     "unavailable": "No effects are available on this computer.",
     "loadFailed": "Couldn't load the effects.",
+    "settingsFailed": "These settings couldn't be loaded.",
     "kinds": {
       "chromaKey": "Chroma key",
       "colorCorrection": "Color correction",
@@ -441,6 +446,7 @@
     "streamTitle": "Title",
     "category": "Category",
     "searchCategory": "Search categories",
+    "noCategories": "No matching categories.",
     "privacy": "Visibility",
     "privacyOptions": {
       "public": "Public",
@@ -641,7 +647,19 @@
       "designer": "AI overlay designer",
       "designerIncluded": "Included in your plan",
       "designerNotIncluded": "Not included in your plan",
-      "managePlan": "Manage plan"
+      "managePlan": "Manage plan",
+      "signOutTitle": "Sign out?",
+      "signOutDescription": "YouTube and Twitch are disconnected and saved stream keys are removed from this computer.",
+      "signOutLocked": "End your stream and recording to sign out.",
+      "offline": "Can't reach Seenalyze. You stay signed in.",
+      "plan": "Plan",
+      "plans": {
+        "hobby": "Hobby",
+        "pro": "Pro",
+        "agency": "Agency"
+      },
+      "manageAccount": "Manage account",
+      "manageDevices": "Manage devices"
     },
     "dangerZone": {
       "title": "Danger zone",
@@ -705,8 +723,13 @@
       "links": {
         "privacy": "Privacy policy",
         "terms": "Terms of service",
-        "source": "Source code and licenses"
-      }
+        "source": "Source code and licenses",
+        "help": "Help and support",
+        "apps": "More Seenalyze apps"
+      },
+      "notices": "Third-party notices",
+      "reportProblem": "Report a problem",
+      "reportProblemDetail": "Copies your version details and opens the log folder. Nothing is sent automatically."
     }
   },
   "quit": {
@@ -726,13 +749,17 @@
     "screenRecordingPartial": "The screen recording stopped unexpectedly. What was recorded so far was kept.",
     "screenRecording": {
       "savedToMovies": "Your recording folder isn't available, so this recording is saved in Movies.",
+      "preferencesUnreadable": "Your recording settings couldn't be read. Defaults are used and changes aren't saved until you restart.",
       "noCamera": "The camera isn't available, so this recording has no camera video.",
       "noMicrophone": "The chosen microphone isn't available, so this recording has no microphone sound."
     },
     "youtubeCleanupFailed": "An unused YouTube broadcast couldn't be removed. You can delete it in YouTube Studio.",
     "dataReset": "Some saved settings couldn't be read and were reset. The old file was kept as {file}.",
     "localDataErased": "Local data was erased.",
-    "localDataEraseFailed": "Some local data couldn't be erased. It will be tried again on the next start."
+    "localDataEraseFailed": "Some local data couldn't be erased. It will be tried again on the next start.",
+    "sessionSaveFailed": "Studio couldn't save your sign-in. Unlock your keychain and try again.",
+    "channelsRemoved": "Another account signed in, so the previous YouTube and Twitch connections and stream keys were removed.",
+    "problemDetailsCopied": "Version details copied. Attach the log file to your message."
   },
   "errors": {
     "output": {
@@ -847,7 +874,11 @@
       "screen-recording-unavailable": "Screen recording couldn't be set up. Restart the app to try again.",
       "overlay-server-unavailable": "Chat and overlay sources can't be shown right now. Restart the app to try again.",
       "recording-stop-failed": "The recording couldn't be stopped automatically. Stop it from the controls.",
-      "recording-start-failed": "The recording couldn't start. Try again."
+      "recording-start-failed": "The recording couldn't start. Try again.",
+      "sign-out-live": "End your stream and recording before signing out.",
+      "sign-in-other-account-live": "That is a different account. End your stream and recording before switching.",
+      "app-update-required": "Update Studio to continue.",
+      "file-open-failed": "The file couldn't be opened."
     }
   },
   "permissions": {
@@ -978,7 +1009,6 @@
       "noSettings": "This overlay has no settings.",
       "choose": "Choose…",
       "pickColor": "Pick a color",
-      "colorValue": "Color value",
       "opacity": "Opacity",
       "deleteTitle": "Delete \"{name}\"?",
       "deleteDescription": "Sources using it in your scenes will go blank.",
@@ -990,7 +1020,7 @@
     "ai": {
       "title": "Design with AI",
       "kind": "Overlay type",
-      "placeholder": "Describe the overlay you want, e.g. a neon alert with a glitch effect…",
+      "placeholder": "e.g. a neon alert with a glitch effect…",
       "changePlaceholder": "Describe what to change…",
       "modes": {
         "new": "New overlay",
@@ -1011,7 +1041,230 @@
       "checkAgain": "Check again"
     },
     "loadFailed": "Your overlays couldn't be loaded.",
-    "previewFailed": "This preview couldn't be loaded."
+    "previewFailed": "This preview couldn't be loaded.",
+    "presetTexts": {
+      "chat-glass": {
+        "name": "Glass chat",
+        "description": "Frosted cards with avatars and platform logos."
+      },
+      "chat-neon": {
+        "name": "Neon line chat",
+        "description": "Minimal lines with a glowing accent bar per platform."
+      },
+      "chat-bubbles": {
+        "name": "Bubble chat",
+        "description": "Rounded speech bubbles that pop in, great for vertical streams."
+      },
+      "chat-compact": {
+        "name": "Compact chat",
+        "description": "Dense single-line chat for gameplay corners."
+      },
+      "alert-spotlight": {
+        "name": "Spotlight alert",
+        "description": "Big centered card with a glowing icon and bouncy entrance."
+      },
+      "alert-banner": {
+        "name": "Slide banner alert",
+        "description": "Wide banner that slides in with a sweeping shine."
+      },
+      "alert-burst": {
+        "name": "Confetti burst alert",
+        "description": "Celebration burst of confetti around a clean label."
+      },
+      "goal-bar": {
+        "name": "Goal bar",
+        "description": "Animated progress bar toward a follower, sub or bits goal."
+      },
+      "goal-ring": {
+        "name": "Goal ring",
+        "description": "Circular progress ring with the count in the middle."
+      },
+      "events-recent": {
+        "name": "Recent events",
+        "description": "Stack of the latest follows, subs, Super Chats and raids."
+      },
+      "events-supporters": {
+        "name": "Top supporters",
+        "description": "Leaderboard of this stream's biggest supporters across platforms."
+      },
+      "viewers-pill": {
+        "name": "Live viewer counter",
+        "description": "Live dot with total viewers and a per-platform breakdown."
+      },
+      "timer-uptime": {
+        "name": "Stream uptime",
+        "description": "How long you've been live, ticking every second."
+      },
+      "scene-starting": {
+        "name": "Starting soon",
+        "description": "Full-screen intro with countdown, live chat and moving aurora."
+      },
+      "scene-brb": {
+        "name": "Be right back",
+        "description": "Break screen that keeps chat visible while you're away."
+      },
+      "scene-ending": {
+        "name": "Stream ending",
+        "description": "Thank-you outro with socials and the last chat messages."
+      },
+      "label-lower-third": {
+        "name": "Lower third",
+        "description": "Name and title card with an accent bar that wipes in."
+      },
+      "ticker-socials": {
+        "name": "Socials rotator",
+        "description": "Cycles through your handles with a smooth flip."
+      },
+      "ticker-announcement": {
+        "name": "Scrolling ticker",
+        "description": "News-style band with an endlessly scrolling message."
+      },
+      "countdown-simple": {
+        "name": "Countdown",
+        "description": "Standalone countdown with a label and finish message."
+      }
+    },
+    "fieldLabels": {
+      "show-chat-from": "Show chat from",
+      "platform-logos": "Platform logos",
+      "avatars": "Avatars",
+      "badges": "Badges",
+      "super-chats-subs-and-memberships": "Super Chats, subs and memberships",
+      "messages-on-screen": "Messages on screen",
+      "hide-messages-after-0-never": "Hide messages after (0 = never)",
+      "newest-message": "Newest message",
+      "spacing": "Spacing",
+      "font": "Font",
+      "text-size": "Text size",
+      "name-weight": "Name weight",
+      "entrance": "Entrance",
+      "animation-speed": "Animation speed",
+      "easing": "Easing",
+      "card": "Card",
+      "text": "Text",
+      "border": "Border",
+      "corner-radius": "Corner radius",
+      "background-blur": "Background blur",
+      "youtube-accent": "YouTube accent",
+      "twitch-accent": "Twitch accent",
+      "glow": "Glow",
+      "text-shadow": "Text shadow",
+      "bubble": "Bubble",
+      "name-color-empty-viewer-s": "Name color (empty = viewer's)",
+      "bubble-roundness": "Bubble roundness",
+      "panel": "Panel",
+      "panel-padding": "Panel padding",
+      "panel-corners": "Panel corners",
+      "follows": "Follows",
+      "subscriptions-and-resubs": "Subscriptions and resubs",
+      "gifted-subs-and-memberships": "Gifted subs and memberships",
+      "bits": "Bits",
+      "raids": "Raids",
+      "super-chats-and-stickers": "Super Chats and Stickers",
+      "new-members-and-milestones": "New members and milestones",
+      "channel-point-rewards": "Channel point rewards",
+      "follow-text": "Follow text",
+      "sub-text": "Sub text",
+      "resub-text": "Resub text",
+      "gift-text": "Gift text",
+      "bits-text": "Bits text",
+      "raid-text": "Raid text",
+      "super-chat-text": "Super Chat text",
+      "member-text": "Member text",
+      "milestone-text": "Milestone text",
+      "reward-text": "Reward text",
+      "show-viewer-s-message": "Show viewer's message",
+      "show-each-alert-for": "Show each alert for",
+      "accent": "Accent",
+      "banner-start": "Banner start",
+      "banner-end": "Banner end",
+      "name-highlight": "Name highlight",
+      "slant": "Slant",
+      "label": "Label",
+      "confetti-pieces": "Confetti pieces",
+      "goal-title": "Goal title",
+      "track": "Track",
+      "goal": "Goal",
+      "show-numbers": "Show numbers",
+      "celebrate-when-reached": "Celebrate when reached",
+      "fill-start": "Fill start",
+      "fill-end": "Fill end",
+      "bar-height": "Bar height",
+      "ring": "Ring",
+      "center": "Center",
+      "ring-thickness": "Ring thickness",
+      "items-shown": "Items shown",
+      "include-follows": "Include follows",
+      "row": "Row",
+      "title": "Title",
+      "places": "Places",
+      "first-place": "First place",
+      "per-platform-numbers": "Per-platform numbers",
+      "pill": "Pill",
+      "live-dot": "Live dot",
+      "always-show-hours": "Always show hours",
+      "subtitle": "Subtitle",
+      "countdown-minutes-0-off": "Countdown (minutes, 0 = off)",
+      "when-the-countdown-ends": "When the countdown ends",
+      "show-live-chat": "Show live chat",
+      "show-socials-line": "Show socials line",
+      "socials-line": "Socials line",
+      "background": "Background",
+      "color-1": "Color 1",
+      "color-2": "Color 2",
+      "title-size": "Title size",
+      "name": "Name",
+      "hide-and-show-again": "Hide and show again",
+      "repeat-every": "Repeat every",
+      "accent-bar": "Accent bar",
+      "title-text": "Title text",
+      "name-size": "Name size",
+      "handles-one-per-line-platform-handle": "Handles (one per line: Platform | handle)",
+      "seconds-per-handle": "Seconds per handle",
+      "platform-label": "Platform label",
+      "badge": "Badge",
+      "message": "Message",
+      "scroll-speed": "Scroll speed",
+      "band": "Band",
+      "minutes": "Minutes",
+      "finish-text": "Finish text",
+      "clock-size": "Clock size",
+      "what-counts": "What counts"
+    },
+    "optionLabels": {
+      "youtube-twitch": "YouTube + Twitch",
+      "youtube-only": "YouTube only",
+      "twitch-only": "Twitch only",
+      "at-the-bottom": "At the bottom",
+      "at-the-top": "At the top",
+      "inter-system": "Inter / System",
+      "rounded": "Rounded",
+      "serif": "Serif",
+      "monospace": "Monospace",
+      "condensed": "Condensed",
+      "display": "Display",
+      "slide-up": "Slide up",
+      "slide-from-left": "Slide from left",
+      "slide-from-right": "Slide from right",
+      "pop": "Pop",
+      "fade": "Fade",
+      "flip": "Flip",
+      "blur-in": "Blur in",
+      "none": "None",
+      "spring": "Spring",
+      "smooth": "Smooth",
+      "snappy": "Snappy",
+      "linear": "Linear",
+      "new-followers-this-stream": "New followers this stream",
+      "new-subs-and-members-this-stream": "New subs and members this stream",
+      "bits-this-stream": "Bits this stream",
+      "total-followers": "Total followers",
+      "total-subscribers": "Total subscribers",
+      "current-viewers": "Current viewers",
+      "moving-aurora": "Moving aurora",
+      "gradient": "Gradient",
+      "transparent-use-your-own": "Transparent (use your own)"
+    }
   },
   "screenRecording": {
     "capture": {
@@ -1504,8 +1757,8 @@
     },
     "colorSpace": "Color space",
     "colorSpaces": {
-      "709": "Rec. 709 (recommended)",
       "601": "Rec. 601",
+      "709": "Rec. 709 (recommended)",
       "srgb": "sRGB"
     },
     "colorRange": "Color range",
@@ -1547,6 +1800,7 @@
       "done": "Imported \"{name}\"",
       "missing": "Sources that need an app or plugin not available here: {count}.",
       "skippedFilters": "Filters without an equivalent here, left out: {count}.",
+      "blockedPages": "Browser sources that opened a local file, left blank: {count}.",
       "setupFound": "Scenes from OBS Studio or Streamlabs were found.",
       "setupAction": "Import"
     },
@@ -1576,9 +1830,50 @@
     "upToDate": "You have the latest version.",
     "downloading": "Downloading update… {percent}%",
     "ready": "Version {version} is ready to install.",
+    "installing": "Installing version {version}. The app restarts by itself.",
     "failed": "The update couldn't be checked. Check your connection and try again.",
     "unsupported": "Updates aren't available in this version.",
     "check": "Check for updates",
-    "restart": "Restart to update"
+    "restart": "Restart to update",
+    "available": "Version {version} is available.",
+    "download": "Download",
+    "automatic": "Update automatically",
+    "automaticHint": "Downloads new versions in the background."
+  },
+  "releaseNotes": {
+    "title": "What's new",
+    "done": "Done"
+  },
+  "links": {
+    "youtubeTerms": "YouTube Terms of Service",
+    "googlePrivacy": "Google Privacy Policy",
+    "googlePermissions": "Google account permissions"
+  },
+  "session": {
+    "updateTitle": "Update required",
+    "updateDescription": "This version is no longer supported. Update to keep using Studio. Your scenes, settings and recordings stay.",
+    "download": "Download the latest version",
+    "endedWhileLive": "You were signed out from another device. Sign in again. Your stream and recording keep running until you stop them.",
+    "updateWhileLive": "This version is no longer supported. Update after your stream and recording end."
+  },
+  "menu": {
+    "about": "About SEENALYZE STUDIO",
+    "whatsNew": "What's new",
+    "checkForUpdates": "Check for updates…",
+    "edit": "Edit",
+    "view": "View",
+    "fullScreen": "Full screen",
+    "window": "Window",
+    "help": "Help",
+    "helpAndSupport": "Help and support",
+    "reportProblem": "Report a problem",
+    "manageAccount": "Manage account",
+    "manageDevices": "Manage devices",
+    "moreApps": "More Seenalyze apps",
+    "notices": "Third-party notices",
+    "privacy": "Privacy policy",
+    "terms": "Terms of service",
+    "source": "Source code and licenses",
+    "openLogs": "Open logs folder"
   }
 }

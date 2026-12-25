@@ -1,7 +1,7 @@
 // The user's overlay library: one JSON file per overlay in the app data folder.
 
 import { randomUUID } from "node:crypto";
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import {
   coerceValue,
@@ -38,13 +38,17 @@ function isRecord(value: unknown): value is Record<string, unknown> {
  * versions, so missing settings or sizes get safe defaults, and the id must match the file name so
  * deleting an overlay always removes its own file.
  */
-export function loadedOverlay(raw: unknown, file: string): OverlayDefinition | null {
+function loadedOverlay(raw: unknown, file: string): OverlayDefinition | null {
   if (!isRecord(raw) || typeof raw.id !== "string" || !ID.test(raw.id) || file !== `${raw.id}.json`) return null;
   if (typeof raw.html !== "string" || !Array.isArray(raw.fields) || !raw.fields.every((field) => isRecord(field) && typeof field.key === "string")) return null;
   const overlay = raw as unknown as OverlayDefinition;
+  // An overlay made from a built-in preset only holds the user's settings on top of it (redesigning it makes it
+  // "ai"), so it takes the preset's current code and fixes to the presets reach overlays saved earlier.
+  const preset = overlay.origin === "preset" && overlay.presetId ? findPreset(overlay.presetId) : undefined;
   const updatedAt = Number.isFinite(raw.updatedAt) ? Number(raw.updatedAt) : 0;
   return {
     ...overlay,
+    ...(preset ? { html: preset.html, fields: preset.fields } : {}),
     name: typeof raw.name === "string" && raw.name.trim() ? raw.name.slice(0, 60) : "Overlay",
     kind: OVERLAY_KINDS.includes(raw.kind as OverlayKind) ? overlay.kind : "custom",
     values: isRecord(raw.values) ? overlay.values : {},
@@ -86,13 +90,14 @@ export class OverlayLibrary {
     return overlay;
   }
 
-  createFromPreset(presetId: string): OverlayDefinition {
+  /** `name` is the preset's name in the interface language. */
+  createFromPreset(presetId: string, name?: string): OverlayDefinition {
     const preset = findPreset(presetId);
     if (!preset) throw new Error("overlay-not-found");
     const now = Date.now();
     return this.save({
       id: randomUUID(),
-      name: preset.name,
+      name: name?.trim().slice(0, 60) || preset.name,
       kind: preset.kind,
       html: preset.html,
       fields: preset.fields,
@@ -152,16 +157,17 @@ export class OverlayLibrary {
     return this.save({ ...this.require(id), values: {}, updatedAt: Date.now() });
   }
 
-  duplicate(id: string): OverlayDefinition {
+  duplicate(id: string, name?: string): OverlayDefinition {
     const overlay = this.require(id);
     const now = Date.now();
-    return this.save({ ...overlay, id: randomUUID(), name: `${overlay.name} copy`.slice(0, 60), createdAt: now, updatedAt: now });
+    return this.save({ ...overlay, id: randomUUID(), name: name?.trim().slice(0, 60) || overlay.name, createdAt: now, updatedAt: now });
   }
 
   remove(id: string): void {
     this.require(id);
-    this.cache.delete(id);
+    // The file goes first: if it cannot be removed, the overlay stays listed instead of coming back after a restart.
     rmSync(path.join(this.dir, `${id}.json`), { force: true });
+    this.cache.delete(id);
   }
 
   private save(overlay: OverlayDefinition): OverlayDefinition {
@@ -171,9 +177,5 @@ export class OverlayLibrary {
     renameSync(tmp, file);
     this.cache.set(overlay.id, overlay);
     return overlay;
-  }
-
-  has(id: string): boolean {
-    return this.cache.has(id) && existsSync(path.join(this.dir, `${id}.json`));
   }
 }

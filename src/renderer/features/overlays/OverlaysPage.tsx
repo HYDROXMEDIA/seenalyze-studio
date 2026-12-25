@@ -40,13 +40,16 @@ import {
   SelectValue,
 } from "@/components/ui/overlays";
 import { OVERLAY_SIZE, overlaySize } from "@/lib/limits";
+import { rovingKeys } from "@/lib/roving-keys";
 import { studio } from "@/lib/studio";
 import { useAction } from "@/lib/use-action";
 import { useSeenalyzeAccount } from "@/lib/use-seenalyze-account";
 import { cn } from "@/lib/utils";
 import { useStudio } from "@/store/studio";
 import { OverlayPreview } from "./OverlayPreview";
+import { useOverlayTexts } from "./overlay-texts";
 import { SettingsPanel } from "./SettingsPanel";
+import { Spinner } from "@/components/Spinner";
 
 type Selection = { type: "overlay"; id: string } | { type: "preset"; id: string } | null;
 const SAVE_DELAY_MS = 250;
@@ -54,6 +57,8 @@ const SAVE_DELAY_MS = 250;
 export function OverlaysPage() {
   const t = useTranslations("overlays");
   const tc = useTranslations("common");
+  const tw = useTranslations("workspace");
+  const texts = useOverlayTexts();
   const run = useAction();
   const setView = useStudio((state) => state.setView);
   const openSettings = useStudio((state) => state.openSettings);
@@ -181,7 +186,9 @@ export function OverlaysPage() {
   };
 
   const addPreset = async (presetId: string) => {
-    const created = await run(() => studio.createOverlayFromPreset(presetId));
+    const preset = presets.find((entry) => entry.id === presetId);
+    if (!preset) return;
+    const created = await run(() => studio.createOverlayFromPreset(presetId, texts.presetName(preset)));
     if (!created) return;
     toast.success(t("added", { name: created.name }));
     setTab("mine");
@@ -202,7 +209,7 @@ export function OverlaysPage() {
     <div className="flex min-h-0 flex-1 flex-col animate-ui-fade">
       <div className="flex h-14 shrink-0 items-center gap-3 border-b px-4">
         <Button variant="ghost" size="sm" onClick={() => void flush().then((saved) => saved && setView("studio"))}>
-          <ArrowLeftIcon />
+          <ArrowLeftIcon className="rtl:rotate-180" />
           {t("back")}
         </Button>
         <h2 className="text-xl font-bold text-neutral-900 dark:text-white">{t("title")}</h2>
@@ -210,14 +217,15 @@ export function OverlaysPage() {
 
       <div className="flex min-h-0 flex-1">
         {/* Library and presets */}
-        <aside className="flex w-60 shrink-0 flex-col border-r xl:w-72">
-          <div className="grid grid-cols-2 gap-1 p-2" role="tablist">
+        <aside className="flex w-60 shrink-0 flex-col border-e xl:w-72">
+          <div className="grid grid-cols-2 gap-1 p-2" role="tablist" aria-label={t("title")} onKeyDown={rovingKeys}>
             {(["mine", "presets"] as const).map((entry) => (
               <button
                 key={entry}
                 type="button"
                 role="tab"
                 aria-selected={tab === entry}
+                tabIndex={tab === entry ? 0 : -1}
                 onClick={() => setTab(entry)}
                 className={cn(
                   "rounded-md px-3 py-1.5 text-sm outline-none transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring",
@@ -259,14 +267,14 @@ export function OverlaysPage() {
                       type="button"
                       onClick={() => void select({ type: "preset", id: preset.id })}
                       className={cn(
-                        "w-full overflow-hidden rounded-lg border text-left outline-none transition-colors hover:bg-accent/60 focus-visible:ring-[3px] focus-visible:ring-ring",
+                        "w-full overflow-hidden rounded-lg border text-start outline-none transition-colors hover:bg-accent/60 focus-visible:ring-[3px] focus-visible:ring-ring",
                         selection?.type === "preset" && selection.id === preset.id && "border-selection",
                       )}
                     >
                       <span className="block h-1.5" style={{ background: `linear-gradient(90deg, ${preset.accent}, transparent)` }} />
                       <span className="block px-3 py-2">
-                        <span className="block text-sm font-semibold">{preset.name}</span>
-                        <span className="mt-0.5 block text-xs text-muted-foreground">{preset.description}</span>
+                        <span className="block text-sm font-semibold">{texts.presetName(preset)}</span>
+                        <span className="mt-0.5 block text-xs text-muted-foreground">{texts.presetDescription(preset)}</span>
                       </span>
                     </button>
                   </li>
@@ -274,7 +282,7 @@ export function OverlaysPage() {
               </ul>
             ) : overlays === null ? (
               <div className="flex h-24 items-center justify-center">
-                <Loader2Icon className="size-5 animate-spin text-muted-foreground" aria-label={tc("loading")} />
+                <Spinner label={tc("loading")} />
               </div>
             ) : visibleOverlays.length === 0 ? (
               <div className="grid gap-2 p-4 text-center">
@@ -291,12 +299,12 @@ export function OverlaysPage() {
                       type="button"
                       onClick={() => void select({ type: "overlay", id: entry.id })}
                       className={cn(
-                        "flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm outline-none transition-colors hover:bg-accent/60 focus-visible:ring-[3px] focus-visible:ring-ring",
+                        "flex w-full items-center gap-2 rounded-md px-3 py-2 text-start text-sm outline-none transition-colors hover:bg-accent/60 focus-visible:ring-[3px] focus-visible:ring-ring",
                         selection?.type === "overlay" && selection.id === entry.id && "bg-accent",
                       )}
                     >
                       {entry.origin === "ai" ? <WandSparklesIcon aria-hidden className="size-5 shrink-0" /> : <LayersIcon aria-hidden className="size-5 shrink-0" />}
-                      <span className="min-w-0 flex-1 truncate">{entry.name}</span>
+                      <span dir="auto" className="min-w-0 flex-1 truncate text-start rtl:text-right">{entry.name}</span>
                       <span className="text-xs text-muted-foreground">{t(`kinds.${entry.kind}`)}</span>
                     </button>
                   </li>
@@ -359,11 +367,11 @@ export function OverlaysPage() {
         </main>
 
         {/* Inspector */}
-        <aside className="flex w-72 shrink-0 flex-col border-l xl:w-[340px]">
+        <aside className="flex w-72 shrink-0 flex-col border-s xl:w-[340px]">
           {selectedPreset ? (
             <div className="grid gap-3 p-4">
-              <h3 className="text-xl font-bold text-neutral-900 dark:text-white">{selectedPreset.name}</h3>
-              <p className="text-sm text-muted-foreground">{selectedPreset.description}</p>
+              <h3 className="text-xl font-bold text-neutral-900 dark:text-white">{texts.presetName(selectedPreset)}</h3>
+              <p className="text-sm text-muted-foreground">{texts.presetDescription(selectedPreset)}</p>
               <Button onClick={() => void addPreset(selectedPreset.id)}>
                 <PlusIcon />
                 {t("usePreset")}
@@ -371,7 +379,7 @@ export function OverlaysPage() {
             </div>
           ) : overlay ? (
             <>
-              <div className="grid gap-3 border-b p-4">
+              <div className="grid grid-cols-1 gap-3 border-b p-4">
                 <Field label={tc("name")} htmlFor="overlay-name">
                   <Input
                     id="overlay-name"
@@ -436,12 +444,12 @@ export function OverlaysPage() {
                     </Button>
                   </div>
                 </div>
-                <div className="flex gap-1">
+                <div className="flex flex-wrap gap-1">
                   <Button
                     size="sm"
                     variant="ghost"
                     onClick={async () => {
-                      const copy = await run(() => studio.duplicateOverlay(overlay.id));
+                      const copy = await run(() => studio.duplicateOverlay(overlay.id, tw("copyName", { name: overlay.name })));
                       if (!copy) return;
                       await refresh();
                       await select({ type: "overlay", id: copy.id });
@@ -454,7 +462,7 @@ export function OverlaysPage() {
                     <RotateCcwIcon />
                     {t("editor.reset")}
                   </Button>
-                  <Button size="sm" variant="ghost" className="ml-auto text-red-600 dark:text-red-400" onClick={() => setConfirm("delete")}>
+                  <Button size="sm" variant="ghost" className="ms-auto text-red-600 dark:text-red-400" onClick={() => setConfirm("delete")}>
                     <Trash2Icon />
                     {tc("remove")}
                   </Button>
@@ -468,9 +476,7 @@ export function OverlaysPage() {
                 )}
               </div>
             </>
-          ) : (
-            <p className="p-4 text-sm text-muted-foreground">{t("pick")}</p>
-          )}
+          ) : null}
         </aside>
       </div>
 
@@ -535,7 +541,7 @@ function AiDesigner({
   if (state.status === "loading") {
     return (
       <div className="flex h-16 items-center justify-center border-t">
-        <Loader2Icon className="size-4 animate-spin text-muted-foreground" aria-label={tc("loading")} />
+        <Spinner label={tc("loading")} className="size-4" />
       </div>
     );
   }
@@ -581,7 +587,7 @@ function AiDesigner({
           <Button
             size="sm"
             variant="outline"
-            onClick={() => studio.openSeenalyzeDashboard().catch((error: unknown) => fail(error))}
+            onClick={() => studio.openAppLink("account").catch((error: unknown) => fail(error))}
           >
             <ExternalLinkIcon />
             {t("openAccount")}
@@ -621,13 +627,14 @@ function AiDesigner({
         {t("title")}
       </p>
       {editing && (
-        <div className="grid grid-cols-2 gap-1" role="radiogroup" aria-label={t("title")}>
+        <div className="grid grid-cols-2 gap-1" role="radiogroup" onKeyDown={rovingKeys} aria-label={t("title")}>
           {(["new", "change"] as const).map((entry) => (
             <button
               key={entry}
               type="button"
               role="radio"
               aria-checked={mode === entry}
+              tabIndex={mode === entry ? 0 : -1}
               onClick={() => setMode(entry)}
               className={cn("rounded-md border px-2 py-1 text-xs outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring", mode === entry && "border-selection bg-accent")}
             >
@@ -654,6 +661,7 @@ function AiDesigner({
         value={prompt}
         maxLength={2000}
         rows={3}
+        className="short:min-h-16 short:h-16"
         placeholder={changing ? t("changePlaceholder") : t("placeholder")}
         aria-label={t("title")}
         onChange={(event) => setPrompt(event.target.value)}

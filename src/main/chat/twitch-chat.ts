@@ -7,6 +7,9 @@ import type { ChatSink, ChatSource } from "./types";
 
 const ENDPOINT = "wss://irc-ws.chat.twitch.tv:443";
 const MAX_BACKOFF_MS = 30_000;
+/** Twitch sends a PING about every five minutes; after sleep or a network change a dead socket just stays silent. */
+const SILENCE_MS = 6 * 60_000;
+const PONG_TIMEOUT_MS = 10_000;
 const EMOTE_URL = (id: string) => `https://static-cdn.jtvnw.net/emoticons/v2/${encodeURIComponent(id)}/default/dark/2.0`;
 
 interface IrcMessage {
@@ -15,6 +18,8 @@ interface IrcMessage {
   command: string;
   params: string[];
 }
+
+const TAG_ESCAPES: Record<string, string> = { s: " ", ":": ";", r: "\r", n: "\n" };
 
 /** Parses one IRC line with IRCv3 tags. */
 export function parseIrcLine(line: string): IrcMessage | null {
@@ -26,7 +31,8 @@ export function parseIrcLine(line: string): IrcMessage | null {
       const eq = pair.indexOf("=");
       const key = eq === -1 ? pair : pair.slice(0, eq);
       const raw = eq === -1 ? "" : pair.slice(eq + 1);
-      tags[key] = raw.replace(/\\s/gu, " ").replace(/\\:/gu, ";").replace(/\\\\/gu, "\\").replace(/\\r/gu, "\r").replace(/\\n/gu, "\n");
+      // One pass, so an escaped backslash is not read again as the start of the next escape.
+      tags[key] = raw.replace(/\\(.)/gu, (_, escaped: string) => TAG_ESCAPES[escaped] ?? escaped);
     }
     rest = rest.slice(end + 1);
   }
@@ -110,6 +116,7 @@ function twitchBadges(tag: string | undefined): ChatBadge[] {
 export class TwitchChat implements ChatSource {
   private socket: WebSocket | null = null;
   private reconnectTimer: NodeJS.Timeout | null = null;
+  private watchdog: NodeJS.Timeout | null = null;
   private attempt = 0;
   private stopped = false;
 
@@ -117,6 +124,8 @@ export class TwitchChat implements ChatSource {
     private readonly accountId: string,
     private readonly login: () => Promise<string>,
     private readonly sink: ChatSink,
+    private readonly silenceMs = SILENCE_MS,
+    private readonly pongTimeoutMs = PONG_TIMEOUT_MS,
   ) {}
 
   start(): void {
@@ -128,6 +137,7 @@ export class TwitchChat implements ChatSource {
     this.stopped = true;
     if (this.reconnectTimer) clearTimeout(this.reconnectTimer);
     this.reconnectTimer = null;
+    this.clearWatchdog();
     this.socket?.close();
     this.socket = null;
     this.sink.status({ state: "offline" });
@@ -148,6 +158,7 @@ export class TwitchChat implements ChatSource {
 
     const socket = new WebSocket(ENDPOINT);
     this.socket = socket;
+    this.armWatchdog(socket);
     socket.addEventListener("open", () => {
       socket.send("CAP REQ :twitch.tv/tags twitch.tv/commands");
       socket.send("PASS SCHMOOPIIE");
@@ -155,17 +166,42 @@ export class TwitchChat implements ChatSource {
       socket.send(`JOIN #${channel}`);
     });
     socket.addEventListener("message", (event) => {
+      if (this.socket === socket) this.armWatchdog(socket);
       for (const line of String(event.data).split("\r\n")) if (line) this.onLine(line, socket);
     });
     socket.addEventListener("close", () => {
       if (this.socket !== socket) return;
-      this.socket = null;
-      if (!this.stopped) {
-        this.sink.status({ state: "connecting" });
-        this.scheduleReconnect();
-      }
+      this.drop();
     });
     socket.addEventListener("error", (event) => console.warn("[chat] Twitch connection error", event.type));
+  }
+
+  /** Forgets the current socket and connects again, unless chat was stopped. */
+  private drop(): void {
+    this.clearWatchdog();
+    this.socket = null;
+    if (this.stopped) return;
+    this.sink.status({ state: "connecting" });
+    this.scheduleReconnect();
+  }
+
+  private armWatchdog(socket: WebSocket): void {
+    this.clearWatchdog();
+    this.watchdog = setTimeout(() => {
+      // Still opening: there is nothing to ping yet.
+      if (socket.readyState === WebSocket.OPEN) socket.send("PING :tmi.twitch.tv");
+      this.watchdog = setTimeout(() => {
+        console.warn("[chat] Twitch connection went silent; reconnecting");
+        // A half-open socket may never report its close, so the reconnect does not wait for it.
+        this.drop();
+        socket.close();
+      }, this.pongTimeoutMs);
+    }, this.silenceMs);
+  }
+
+  private clearWatchdog(): void {
+    if (this.watchdog) clearTimeout(this.watchdog);
+    this.watchdog = null;
   }
 
   private onLine(line: string, socket: WebSocket): void {

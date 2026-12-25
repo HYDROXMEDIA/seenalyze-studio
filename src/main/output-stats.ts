@@ -11,7 +11,7 @@ const DISK_INTERVAL_MS = 5000;
 /** Files written slightly before the reported start still belong to this recording. */
 const START_SLACK_MS = 3000;
 
-export interface OutputStatsSample {
+interface OutputStatsSample {
   diskFreeMb?: number;
   recordingKbps?: number;
 }
@@ -71,6 +71,7 @@ export class OutputStatsProbe {
     try {
       size = (await stat(this.file.path)).size;
     } catch {
+      // The recording was moved or deleted: it is looked up again.
       this.file = null;
       return;
     }

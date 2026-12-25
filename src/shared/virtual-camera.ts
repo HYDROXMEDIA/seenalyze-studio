@@ -8,7 +8,7 @@
  * - installable: a one-time install (with the system's approval) is needed.
  * - ready: the camera can start.
  */
-export type VirtualCameraAvailability = "unknown" | "unsupported" | "missing" | "installable" | "ready";
+type VirtualCameraAvailability = "unknown" | "unsupported" | "missing" | "installable" | "ready";
 
 export interface VirtualCameraStatus {
   availability: VirtualCameraAvailability;

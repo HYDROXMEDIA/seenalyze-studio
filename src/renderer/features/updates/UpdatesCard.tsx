@@ -3,6 +3,8 @@ import { CircleAlertIcon, CircleCheckIcon, Loader2Icon, RefreshCwIcon } from "lu
 import { useCallback, useEffect, useState } from "react";
 import { useTranslations } from "use-intl";
 import { Button } from "@/components/ui/button";
+import { ToggleRow } from "@/features/settings/parts";
+import { ReleaseNotesButton } from "@/features/releases/ReleaseNotes";
 import type { UpdateState } from "../../../shared/updates";
 
 export function UpdatesCard({ autoCheck = false }: { autoCheck?: boolean }) {
@@ -24,7 +26,11 @@ export function UpdatesCard({ autoCheck = false }: { autoCheck?: boolean }) {
   };
 
   useEffect(() => {
-    const unsubscribe = window.updates.onState(setState);
+    // A newer status from the updater replaces an earlier failed request.
+    const unsubscribe = window.updates.onState((next) => {
+      setFailed(false);
+      setState(next);
+    });
     run(window.updates.getState().then(setState));
     if (autoCheck) run(window.updates.check());
     return unsubscribe;
@@ -34,8 +40,10 @@ export function UpdatesCard({ autoCheck = false }: { autoCheck?: boolean }) {
   const text =
     status === "checking" ? t("checking")
     : status === "upToDate" ? t("upToDate")
+    : status === "available" ? t("available", { version: state?.version ?? "" })
     : status === "downloading" ? t("downloading", { percent: state?.percent ?? 0 })
     : status === "ready" ? t("ready", { version: state?.version ?? "" })
+    : status === "installing" ? t("installing", { version: state?.version ?? "" })
     : status === "error" ? t("failed")
     : status === "unsupported" ? t("unsupported")
     : null;
@@ -53,7 +61,10 @@ export function UpdatesCard({ autoCheck = false }: { autoCheck?: boolean }) {
           {text}
         </p>
       </div>
-      {status === "ready" ? (
+      <ReleaseNotesButton />
+      {status === "available" ? (
+        <Button onClick={() => press(window.updates.download())}>{t("download")}</Button>
+      ) : status === "ready" ? (
         <Button onClick={() => press(window.updates.install())}>{t("restart")}</Button>
       ) : status === "idle" || status === "upToDate" || status === "error" ? (
         <Button variant="outline" onClick={() => press(window.updates.check())}>
@@ -61,6 +72,11 @@ export function UpdatesCard({ autoCheck = false }: { autoCheck?: boolean }) {
           {status === "error" ? tc("retry") : t("check")}
         </Button>
       ) : null}
+      {state && state.status !== "unsupported" && (
+        <div className="w-full border-t pt-3">
+          <ToggleRow id="updates-automatic" label={t("automatic")} hint={t("automaticHint")} checked={state.automatic} onChange={(value) => press(window.updates.setAutomatic(value))} />
+        </div>
+      )}
     </section>
   );
 }

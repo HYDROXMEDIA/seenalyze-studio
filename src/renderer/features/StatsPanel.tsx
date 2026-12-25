@@ -2,6 +2,7 @@ import { useTranslations } from "use-intl";
 import type { DestinationStatus } from "../../shared/types";
 import { PlatformIcon } from "@/components/PlatformIcon";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/overlays";
+import { useDecimal } from "@/lib/use-decimal";
 import { cn } from "@/lib/utils";
 import { useStudio } from "@/store/studio";
 import { isActive } from "./DestinationsDock";
@@ -9,7 +10,7 @@ import { isActive } from "./DestinationsDock";
 /** Low free space where recordings are saved (about 10 minutes at a high recording bitrate). */
 const LOW_DISK_MB = 5 * 1024;
 
-export function droppedPercent(status: Pick<DestinationStatus, "droppedFrames" | "totalFrames">): number {
+function droppedPercent(status: Pick<DestinationStatus, "droppedFrames" | "totalFrames">): number {
   return status.totalFrames > 0 ? (status.droppedFrames / status.totalFrames) * 100 : 0;
 }
 
@@ -17,6 +18,7 @@ export function droppedPercent(status: Pick<DestinationStatus, "droppedFrames" |
 export function StatsButton() {
   const t = useTranslations("header");
   const stats = useStudio((state) => state.stats);
+  const decimal = useDecimal();
   if (!stats) return null;
   return (
     <Popover>
@@ -24,8 +26,8 @@ export function StatsButton() {
         className="app-no-drag flex items-center gap-4 rounded-md px-2 py-1 outline-none transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring"
         aria-label={t("statsOpen")}
       >
-        <span>{t("cpu", { value: stats.cpu.toFixed(1) })}</span>
-        <span>{t("fps", { value: stats.fps.toFixed(0) })}</span>
+        <span>{t("cpu", { value: decimal(stats.cpu) })}</span>
+        <span>{t("fps", { value: decimal(stats.fps, 0) })}</span>
         <span className={cn("max-[1000px]:hidden", stats.renderLagFrames > 0 && "text-yellow-700 dark:text-yellow-500")}>{t("lagged", { value: stats.renderLagFrames })}</span>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-96">
@@ -41,6 +43,7 @@ function StatsPanel() {
   const destinations = useStudio((state) => state.snapshot?.destinations ?? []);
   const statuses = useStudio((state) => state.snapshot?.destinationStatus ?? []);
   const recording = useStudio((state) => state.snapshot?.recording.active ?? false);
+  const decimal = useDecimal();
   if (!stats) return null;
   const lagPercent = stats.totalFrames > 0 ? (stats.renderLagFrames / stats.totalFrames) * 100 : 0;
   const streaming = statuses.filter((status) => isActive(status) || status.totalFrames > 0);
@@ -50,17 +53,17 @@ function StatsPanel() {
     <div className="grid gap-4 text-sm">
       <h3 className="text-base font-semibold">{t("title")}</h3>
       <dl className="grid grid-cols-2 gap-x-4 gap-y-2 tabular-nums">
-        <Stat label={t("cpu")} value={t("percent", { value: stats.cpu.toFixed(1) })} />
+        <Stat label={t("cpu")} value={t("percent", { value: decimal(stats.cpu) })} />
         <Stat label={t("memory")} value={t("megabytes", { value: Math.round(stats.memoryMb) })} />
-        <Stat label={t("fps")} value={stats.fps.toFixed(1)} />
+        <Stat label={t("fps")} value={decimal(stats.fps)} />
         <Stat
           label={t("renderLag")}
-          value={t("framesOf", { value: stats.renderLagFrames, total: stats.totalFrames, percent: lagPercent.toFixed(1) })}
+          value={t("framesOf", { value: stats.renderLagFrames, total: stats.totalFrames, percent: decimal(lagPercent) })}
           warn={stats.renderLagFrames > 0}
         />
         <Stat
           label={t("diskFree")}
-          value={stats.diskFreeMb === undefined ? t("unknown") : t("gigabytes", { value: (stats.diskFreeMb / 1024).toFixed(1) })}
+          value={stats.diskFreeMb === undefined ? t("unknown") : t("gigabytes", { value: decimal(stats.diskFreeMb / 1024) })}
           warn={lowDisk}
         />
         <Stat label={t("recordingBitrate")} value={recording && stats.recordingKbps !== undefined ? t("kbps", { value: stats.recordingKbps }) : t("notRecording")} />
@@ -81,7 +84,7 @@ function StatsPanel() {
                   <span className="min-w-0 flex-1 truncate">{destination?.name ?? status.id}</span>
                   <span className="text-muted-foreground">{t("kbps", { value: status.kbps })}</span>
                   <span className={cn(percent >= 1 && "text-yellow-700 dark:text-yellow-400")}>
-                    {t("dropped", { value: status.droppedFrames, total: status.totalFrames, percent: percent.toFixed(1) })}
+                    {t("dropped", { value: status.droppedFrames, total: status.totalFrames, percent: decimal(percent) })}
                   </span>
                 </li>
               );

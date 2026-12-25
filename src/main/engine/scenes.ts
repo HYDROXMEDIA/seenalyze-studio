@@ -2,6 +2,7 @@
 // persistence of the scene collection.
 
 import type { ItemPlacement, ItemTransformDTO, ItemTransformPatch, PropertyDTO, PropertyKind, SceneDTO, SceneReadiness, SourceChoiceDTO, SourceKind, SourceTransform, SourceTransformDTO, TransformAnchor, TransformPreset } from "../../shared/types";
+import { boundingBox } from "../../shared/transform-geometry";
 import { onCanvas, TRANSFORM_ANCHORS, validateTransform } from "../../shared/transforms";
 import type { EngineSession } from "./engine";
 import { existsSync } from "node:fs";
@@ -21,6 +22,7 @@ import { availableSourceKinds, resolveSourceType } from "./source-types";
 import { copyName } from "../../shared/naming";
 import type { EffectSnapshot } from "../../shared/video-effects";
 import type { AudioProcessing } from "../../shared/audio";
+import { rescaleSavedItem } from "../collections";
 import { VideoEffects } from "./video-effects";
 
 const OUTPUT_FLAG_VIDEO = 1;
@@ -83,7 +85,7 @@ const AUDIO_ONLY: SourceKind[] = ["microphone", "desktopAudio", "applicationAudi
 /** Capture devices: a second capture of the same device does not work. */
 const DEVICE_KINDS: SourceKind[] = ["camera", "captureCard", "blackmagic"];
 
-interface SavedItem {
+export interface SavedItem {
   source: string;
   visible: boolean;
   locked: boolean;
@@ -140,7 +142,8 @@ export class SceneGraph {
   private sceneOrder: string[] = [];
   private readonly inputs = new Map<string, { input: IInput; kind: SourceKind | "other" }>();
   private readonly unavailable = new Map<string, SavedSource>();
-  private readonly unavailableItems = new Map<string, SavedItem[]>();
+  /** Items of unavailable sources by scene, with their place in the stack so they come back where they were. */
+  private readonly unavailableItems = new Map<string, { index: number; item: SavedItem }[]>();
   private readonly locked = new Set<string>();
   private readonly globalAudio = new Map<number, string>();
   /**
@@ -344,9 +347,11 @@ export class SceneGraph {
       this.locked.delete(lockKey(name, item.id));
       item.remove();
     }
+    this.engineNames.delete(scene.name);
     scene.release();
     this.scenes.delete(name);
     this.unavailableItems.delete(name);
+    this.forgetUnusedUnavailable();
     this.transitionOverrides.delete(name);
     this.sceneOrder = this.sceneOrder.filter((entry) => entry !== name);
     this.releaseUnusedInputs();
@@ -355,11 +360,11 @@ export class SceneGraph {
   renameScene(name: string, nextName: string): void {
     const clean = nextName.trim();
     if (!clean || clean === name) return;
-    if (this.nameTaken(clean)) throw new Error("name-taken");
     const scene = this.requireScene(name);
     const reported = scene.name;
+    if (clean !== reported && this.nameTaken(clean)) throw new Error("name-taken");
     scene.name = clean;
-    this.engineNames.set(reported, clean);
+    this.setEngineName(reported, clean);
     this.scenes.delete(name);
     this.scenes.set(clean, scene);
     const unavailable = this.unavailableItems.get(name);
@@ -420,7 +425,7 @@ export class SceneGraph {
       if (this.locked.has(lockKey(name, item.id))) this.locked.add(lockKey(clean, copy.id));
     }
     const unavailable = this.unavailableItems.get(name);
-    if (unavailable) this.unavailableItems.set(clean, unavailable.map((saved) => ({ ...saved })));
+    if (unavailable) this.unavailableItems.set(clean, unavailable.map(({ index, item }) => ({ index, item: { ...item } })));
     const override = this.transitionOverrides.get(name);
     if (override) this.transitionOverrides.set(clean, override);
     return clean;
@@ -550,10 +555,10 @@ export class SceneGraph {
   /**
    * Duplicates a scene item right above the original, with the same placement
    * and visibility. Pictures get an independent copy of the source with its
-   * settings and effects; devices, audio and nested scenes are shared, since a
+   * settings, effects and sound; devices, audio and nested scenes are shared, since a
    * second capture of the same device would not work. Returns the new item.
    */
-  duplicateSceneItem(sceneName: string, itemId: number): { sourceName: string; itemId: number } {
+  duplicateSceneItem(sceneName: string, itemId: number, volumeOf: (name: string) => number | undefined = () => undefined): { sourceName: string; itemId: number } {
     const scene = this.requireScene(sceneName);
     const original = this.requireItem(sceneName, itemId);
     const name = this.nameOf(original.source);
@@ -572,10 +577,17 @@ export class SceneGraph {
         source = this.osn.InputFactory.create(entry.input.id, sourceName, { ...entry.input.settings });
         source.muted = entry.input.muted;
         this.inputs.set(sourceName, { input: source, kind: entry.kind });
+        const volume = volumeOf(name);
+        if (volume !== undefined) this.pendingVolumes.set(sourceName, volume);
         try {
           this.effects.restore(source, this.effects.snapshot(entry.input));
         } catch (error) {
           console.warn("[scenes] could not copy effects", error);
+        }
+        try {
+          this.audioHooks.apply(source, this.audioHooks.capture(entry.input));
+        } catch (error) {
+          console.warn("[scenes] could not copy audio settings", error);
         }
       }
     }
@@ -752,7 +764,7 @@ export class SceneGraph {
     const visit = (name: string) => {
       if (visited.has(name)) return;
       visited.add(name);
-      for (const saved of this.unavailableItems.get(name) ?? []) if (saved.visible) missing.add(saved.source);
+      for (const { item } of this.unavailableItems.get(name) ?? []) if (item.visible) missing.add(item.source);
       for (const item of this.requireScene(name).getItems()) {
         if (!item.visible) continue;
         const sourceName = this.nameOf(item.source);
@@ -778,9 +790,11 @@ export class SceneGraph {
   renameSource(name: string, nextName: string): void {
     const clean = nextName.trim();
     if (!clean || clean === name) return;
-    if (this.nameTaken(clean)) throw new Error("name-taken");
-    if (this.redirectedMics.delete(name)) this.redirectedMics.add(clean);
     const sleeping = this.dormant.get(name);
+    // A renamed source may always take back the name the engine knows it by.
+    const reported = sleeping ? name : this.requireInput(name).input.name;
+    if (clean !== reported && this.nameTaken(clean)) throw new Error("name-taken");
+    if (this.redirectedMics.delete(name)) this.redirectedMics.add(clean);
     if (sleeping) {
       this.dormant.delete(name);
       this.dormant.set(clean, sleeping);
@@ -791,9 +805,8 @@ export class SceneGraph {
       return;
     }
     const entry = this.requireInput(name);
-    const reported = entry.input.name;
     entry.input.name = clean;
-    this.engineNames.set(reported, clean);
+    this.setEngineName(reported, clean);
     this.inputs.delete(name);
     this.inputs.set(clean, entry);
     for (const [channel, source] of this.globalAudio) if (source === name) this.globalAudio.set(channel, clean);
@@ -851,6 +864,7 @@ export class SceneGraph {
         item.deferUpdateEnd();
       }
     }
+    for (const items of this.unavailableItems.values()) for (const entry of items) entry.item = rescaleSavedItem(entry.item, rx, ry);
   }
 
   input(name: string): IInput {
@@ -948,7 +962,8 @@ export class SceneGraph {
           bounds: { x: item.bounds.x, y: item.bounds.y },
           crop: { ...item.crop },
         }));
-      scenes[name].push(...this.unavailableItems.get(name) ?? []);
+      // Lowest place first, so each insert leaves the ones above it right.
+      for (const { index, item } of this.unavailableItems.get(name) ?? []) scenes[name].splice(Math.min(index, scenes[name].length), 0, item);
     }
     const sources: SavedSource[] = [...this.inputs.entries()].map(([name, { input, kind }]) => ({
       name,
@@ -1016,12 +1031,12 @@ export class SceneGraph {
     }
     for (const name of collection.sceneOrder) {
       const scene = this.requireScene(name);
-      for (const saved of collection.scenes[name] ?? []) {
+      for (const [index, saved] of (collection.scenes[name] ?? []).entries()) {
         const nested = this.scenes.get(saved.source);
         if (nested && this.referencesScene(saved.source, name)) continue;
         const source = nested?.source ?? this.inputs.get(saved.source)?.input;
         if (!source) {
-          if (this.unavailable.has(saved.source)) this.unavailableItems.set(name, [...this.unavailableItems.get(name) ?? [], saved]);
+          if (this.unavailable.has(saved.source)) this.unavailableItems.set(name, [...this.unavailableItems.get(name) ?? [], { index, item: saved }]);
           continue;
         }
         const item = scene.add(source);
@@ -1043,6 +1058,7 @@ export class SceneGraph {
       if (entry) this.bindGlobalAudio(channel, entry.input);
       else if (this.unavailable.has(source)) this.globalAudio.set(channel, source);
     }
+    this.forgetUnusedUnavailable();
     for (const [name, choice] of Object.entries(sanitizeTransitionOverrides(collection.transitionOverrides))) {
       if (!this.scenes.has(name)) continue;
       try {
@@ -1119,11 +1135,7 @@ export class SceneGraph {
     this.dormant.set(name, { kind, inputId: input.id, settings: this.savedSettings(name, input.settings), channel, audio: this.audioHooks.capture(input) });
     this.osn.Global.setOutputSource(channel, null as unknown as IInput);
     this.inputs.delete(name);
-    this.releaseGuard([input], () => {
-      const reported = input.name;
-      if (reported !== name) input.name = reported;
-      input.release();
-    });
+    this.releaseGuard([input], () => this.releaseInput(name, input));
   }
 
   private bindGlobalAudio(channel: number, input: IInput): void {
@@ -1143,10 +1155,19 @@ export class SceneGraph {
         setBounds(item, preset === "fit" ? BOUNDS_SCALE_INNER : BOUNDS_STRETCH, ALIGN_CENTER, { x: baseWidth, y: baseHeight });
         break;
       case "center": {
-        const width = item.boundsType === BOUNDS_NONE ? item.source.width * item.scale.x : item.bounds.x;
-        const height = item.boundsType === BOUNDS_NONE ? item.source.height * item.scale.y : item.bounds.y;
-        item.alignment = ALIGN_TOP_LEFT;
-        item.position = { x: (baseWidth - width) / 2, y: (baseHeight - height) / 2 };
+        const shown = transformOf(item);
+        if (shown) {
+          // The visible box, so crop, mirroring and rotation are all accounted for.
+          const box = boundingBox(shown);
+          item.position = {
+            x: item.position.x + (baseWidth - box.left - box.right) / 2,
+            y: item.position.y + (baseHeight - box.top - box.bottom) / 2,
+          };
+        } else {
+          // No picture yet: pinned by its centre, it sits in the middle whatever size arrives.
+          item.alignment = ALIGN_CENTER;
+          item.position = { x: baseWidth / 2, y: baseHeight / 2 };
+        }
         break;
       }
       case "reset":
@@ -1184,17 +1205,35 @@ export class SceneGraph {
       unused.map(([, { input }]) => input),
       () => {
         for (const [name, { input }] of unused) {
-          // The engine client still knows a renamed source by its original
-          // name; releasing it under the new name leaves a stale entry that
-          // the engine's callback polling then blocks on. Restore it first.
-          const reported = input.name;
-          if (reported !== name) input.name = reported;
-          input.release();
+          this.releaseInput(name, input);
           this.inputs.delete(name);
           this.redirectedMics.delete(name);
         }
       },
     );
+  }
+
+  private releaseInput(name: string, input: IInput): void {
+    // The engine client still knows a renamed source by its original
+    // name; releasing it under the new name leaves a stale entry that
+    // the engine's callback polling then blocks on. Restore it first.
+    const reported = input.name;
+    if (reported !== name) input.name = reported;
+    this.engineNames.delete(reported);
+    input.release();
+  }
+
+  /** Records what a renamed scene or source is called now (see engineNames). */
+  private setEngineName(reported: string, name: string): void {
+    if (reported === name) this.engineNames.delete(reported);
+    else this.engineNames.set(reported, name);
+  }
+
+  /** Unavailable sources that no scene or global channel uses would be reported as missing forever. */
+  private forgetUnusedUnavailable(): void {
+    const used = new Set(this.globalAudio.values());
+    for (const items of this.unavailableItems.values()) for (const { item } of items) used.add(item.source);
+    for (const name of [...this.unavailable.keys()]) if (!used.has(name)) this.unavailable.delete(name);
   }
 
   private nameTaken(name: string): boolean {

@@ -184,7 +184,8 @@ export function createTimeline(root, options) {
   function buildRuler() {
     ruler.replaceChildren();
     const step = [1, 2, 5, 10, 15, 30, 60, 120, 300].find((value) => duration / value <= 12) ?? 600;
-    for (let time = 0; time <= duration; time += step) {
+    // A label starting at the very end would spill out of the timeline.
+    for (let time = 0; time <= duration * 0.93; time += step) {
       const tick = document.createElement('span');
       tick.className = 'tick';
       tick.style.insetInlineStart = percent(time);

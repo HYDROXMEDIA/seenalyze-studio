@@ -115,6 +115,30 @@ describe("OBS Studio collection", () => {
   });
 });
 
+describe("imported browser sources", () => {
+  test("keep web addresses only, never a local file", () => {
+    const browser = (name: string, settings: Record<string, unknown>) => ({ name, id: "browser_source", settings });
+    const converted = convertObsCollection(
+      {
+        scene_order: [{ name: "Main" }],
+        sources: [
+          { name: "Main", id: "scene", settings: { items: [] } },
+          browser("web", { url: "https://example.com/alerts" }),
+          browser("file url", { url: "file:///etc/hosts" }),
+          browser("local file", { is_local_file: true, local_file: "/tmp/page.html", url: "https://example.com" }),
+        ],
+      },
+      "x",
+      { platform: "darwin" },
+    );
+    const settings = Object.fromEntries(converted.collection.sources.map((source) => [source.name, source.settings]));
+    expect(settings.web).toEqual({ url: "https://example.com/alerts" });
+    expect(settings["file url"]).toEqual({ url: "" });
+    expect(settings["local file"]).toEqual({ is_local_file: false, url: "" });
+    expect(converted.stats.blockedPages).toBe(2);
+  });
+});
+
 describe("Streamlabs Desktop collection", () => {
   const converted = convertStreamlabsCollection(slobsJson(), "Streamlabs", { platform: "win32" });
   const { collection } = converted;
@@ -166,6 +190,9 @@ describe("helpers", () => {
 
   test("credential-like settings are removed at every depth", () => {
     expect(cleanSettings({ stream_key: "a", password: "b", nested: { access_token: "c", keep: 1 }, keyframe: 2, monkey: 3 })).toEqual({ nested: { keep: 1 }, keyframe: 2, monkey: 3 });
+    expect(cleanSettings({ playlist: [{ value: "a.mp4", auth_token: "d" }, "b.mp4"] })).toEqual({ playlist: [{ value: "a.mp4" }, "b.mp4"] });
+    // A green screen keeps the color it removes.
+    expect(cleanSettings({ key_color: 255, key_color_type: "custom" })).toEqual({ key_color: 255, key_color_type: "custom" });
   });
 
   test("ini values are read per section", () => {

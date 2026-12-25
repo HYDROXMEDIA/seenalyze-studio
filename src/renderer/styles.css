@@ -141,14 +141,15 @@
 }
 
 /*
- * The window's header. Its height (above the bottom border) and the leading
+ * The window's header. Its height (above the bottom border) and the left-hand
  * room for the macOS window buttons come from the preload, which uses the same
  * numbers the main process centres the buttons on the header with.
  */
 .app-titlebar {
   box-sizing: content-box;
   block-size: var(--titlebar-height);
-  padding-inline-start: max(1rem, var(--traffic-light-reserve, 0px));
+  /* A physical side: the macOS window buttons stay on the left in right-to-left languages too. */
+  padding-left: max(1rem, var(--traffic-light-reserve, 0px));
 }
 
 /* The header drags the window; its controls opt out. */
@@ -169,7 +170,7 @@
 .dock-grid {
   display: grid;
   gap: 0.75rem;
-  grid-template-columns: minmax(10.5rem, 1fr) minmax(9.5rem, 1.3fr) minmax(10.5rem, 1.3fr) minmax(10rem, 1.5fr) minmax(11rem, 0.9fr);
+  grid-template-columns: minmax(11rem, 1fr) minmax(9.5rem, 1.3fr) minmax(10.5rem, 1.3fr) minmax(9.75rem, 1.5fr) minmax(11rem, 0.9fr);
   grid-template-rows: minmax(18rem, auto);
   /* Last resort on screens narrower than every dock's minimum width combined. */
   overflow-x: auto;

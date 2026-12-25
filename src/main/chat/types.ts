@@ -8,7 +8,7 @@ export interface ChatSink {
   removeAuthor(authorId: string): void;
   clear(): void;
   /** Follows, subs, cheers, Super Chats… derived from the chat feed. */
-  event(event: StreamEvent): void;
+  event(event: StreamEvent, replayed?: boolean): void;
   status(status: { state: ChatConnectionState; errorKey?: string }): void;
 }
 

@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { app, BrowserWindow, shell } from "electron";
+import { app, BrowserWindow, safeStorage, shell } from "electron";
 import { PLATFORM_SPECS } from "../src/shared/platforms";
 import { Studio } from "../src/main/studio";
 import type { EngineState } from "../src/main/engine/worker";
@@ -47,6 +47,11 @@ globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) =>
   throw new Error("Unexpected test request");
 }) as typeof fetch;
 
+// The tokens here are made up, so the system keychain is left alone: it can stop on a permission prompt.
+safeStorage.isEncryptionAvailable = () => true;
+safeStorage.encryptString = (value: string) => Buffer.from(value, "utf8");
+safeStorage.decryptString = (value: Buffer) => value.toString("utf8");
+
 shell.openExternal = async (address: string) => {
   const auth = new URL(address);
   assert.equal(auth.searchParams.get("code_challenge_method"), "S256");
@@ -68,7 +73,7 @@ app.whenReady().then(async () => {
     const youtube = await signInYouTube(() => "Complete");
     const ingest = await youtubeIngest(youtube);
     assert.equal(ingest.server, "rtmps://example.invalid/live");
-    assert.equal(await createYouTubeBroadcast(youtube, ingest.streamId, { title: "Test stream", privacy: "private" }), "check-broadcast");
+    assert.equal((await createYouTubeBroadcast(youtube, ingest.streamId, { title: "Test stream", privacy: "private" })).id, "check-broadcast");
     const created = requests.find((request) => request.pathname === "/youtube/v3/liveBroadcasts" && request.method === "POST");
     assert.equal((created?.body.contentDetails as Record<string, unknown>).enableAutoStart, true);
     assert.equal((created?.body.contentDetails as Record<string, unknown>).enableAutoStop, true);
@@ -84,6 +89,8 @@ app.whenReady().then(async () => {
       engine: { call: (method: string, ...args: unknown[]) => Promise<unknown> };
     };
     internal.state.encoder = "x264";
+    // Going live needs a session; the throwaway profile has none, so one is made up here.
+    studio.account.sessionStatus = () => ({ signedIn: true, ended: false, updateRequired: null, offline: false });
     internal.state.accounts = [{ platform: "twitch", ...twitch }];
     internal.engineState = { scenes: [], availableSourceKinds: [], unavailableSourceCount: 0, activeScene: null, audio: [], encoders: [{ id: "x264", hardware: false }], recording: { active: false }, streaming: false };
     const engineCalls: string[] = [];
@@ -132,7 +139,7 @@ app.whenReady().then(async () => {
   } finally {
     globalThis.fetch = originalFetch;
     shell.openExternal = originalOpen;
-    rmSync(dataDir, { recursive: true, force: true });
+    rmSync(dataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   }
   app.exit(failed ? 1 : 0);
 });

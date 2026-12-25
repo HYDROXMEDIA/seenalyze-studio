@@ -4,8 +4,10 @@ import { useTranslations } from "use-intl";
 import type { ChatBadge, ChatMessage, ChatSourceStatus } from "../../shared/types";
 import { PlatformIcon } from "@/components/PlatformIcon";
 import { Button } from "@/components/ui/button";
+import { rovingKeys } from "@/lib/roving-keys";
 import { studio } from "@/lib/studio";
 import { useDarkMode } from "@/lib/theme";
+import { addedAfter } from "@/lib/unseen";
 import { cn } from "@/lib/utils";
 import { useChat } from "@/store/chat";
 import { useStudio } from "@/store/studio";
@@ -70,7 +72,8 @@ export function ChatPanel() {
   const listRef = useRef<HTMLDivElement>(null);
   const pinnedRef = useRef(true);
   const [unseen, setUnseen] = useState(0);
-  const lastCount = useRef(0);
+  // The newest message already counted, and the list before it: a removed message must not make the rest look new.
+  const lastSeen = useRef<readonly ChatMessage[]>([]);
 
   const [connectFailed, setConnectFailed] = useState(false);
   const [connectAttempt, setConnectAttempt] = useState(0);
@@ -100,8 +103,10 @@ export function ChatPanel() {
   useLayoutEffect(() => {
     const list = listRef.current;
     if (!list) return;
-    const added = Math.max(0, visible.length - lastCount.current);
-    lastCount.current = visible.length;
+    const present = new Set(visible.map((message) => message.id));
+    const lastId = lastSeen.current.findLast((message) => present.has(message.id))?.id ?? null;
+    const added = addedAfter(visible, lastId);
+    lastSeen.current = visible;
     if (pinnedRef.current) list.scrollTop = list.scrollHeight;
     else if (added > 0) setUnseen((count) => count + added);
   }, [visible]);
@@ -109,7 +114,7 @@ export function ChatPanel() {
   const selectTab = (next: Tab) => {
     // A different tab is a different list; start it at the newest message.
     pinnedRef.current = true;
-    lastCount.current = 0;
+    lastSeen.current = [];
     setUnseen(0);
     setTab(next);
   };
@@ -145,19 +150,10 @@ export function ChatPanel() {
             className="flex shrink-0 gap-1 border-b p-1.5"
             role="tablist"
             aria-label={t("title")}
-            onKeyDown={(event) => {
-              // Arrow keys move between tabs, as in any tab list.
-              if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
-              const ids = ["all", ...accounts.map((account) => account.id)];
-              const index = ids.indexOf(activeTab);
-              const next = (index + (event.key === "ArrowRight" ? 1 : ids.length - 1)) % ids.length;
-              event.preventDefault();
-              selectTab(ids[next]);
-              event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
-            }}
+            onKeyDown={rovingKeys}
           >
             <TabButton active={activeTab === "all"} onClick={() => selectTab("all")} label={t("all")}>
-              <span className="flex -space-x-1">
+              <span className="flex -space-x-1 rtl:space-x-reverse">
                 {[...new Set(accounts.map((account) => account.platform))].map((platform) => (
                   <PlatformIcon key={platform} platform={platform} className="size-4 rounded-full bg-card ring-2 ring-card" />
                 ))}
@@ -302,7 +298,7 @@ const ChatRow = memo(function ChatRow({ message }: { message: ChatMessage }) {
             {message.authorName.slice(0, 1).toUpperCase()}
           </span>
         )}
-        <span className="absolute -right-1 -bottom-1 rounded-full bg-card p-px" title={t(`platforms.${message.platform}`)}>
+        <span className="absolute -end-1 -bottom-1 rounded-full bg-card p-px" title={t(`platforms.${message.platform}`)}>
           <PlatformIcon platform={message.platform} className="size-3.5" />
         </span>
       </div>
@@ -312,16 +308,17 @@ const ChatRow = memo(function ChatRow({ message }: { message: ChatMessage }) {
             {highlight.kind === "paid" ? <span className="rounded bg-amber-400 px-1.5 py-px text-black">{highlight.label}</span> : highlight.label}
           </p>
         )}
-        <span className="mr-1 inline-flex items-center gap-0.5 align-middle">
+        <span className="me-1 inline-flex items-center gap-0.5 align-middle">
           {message.badges.map((badge) => {
             const { icon: Icon, className } = BADGE_ICONS[badge];
             return <Icon key={badge} className={cn("size-3.5", className)} aria-label={t(`badges.${badge}`)} />;
           })}
-          <span className="font-semibold" style={{ color }}>
+          {/* `bdi`: names and messages keep their own reading direction inside the interface's. */}
+          <bdi className="font-semibold" style={{ color }}>
             {message.authorName}
-          </span>
+          </bdi>
         </span>
-        <span className="break-words text-foreground/90 select-text">
+        <bdi className="break-words text-foreground/90 select-text">
           {message.segments.map((segment, index) =>
             segment.type === "emote" ? (
               <img
@@ -337,7 +334,7 @@ const ChatRow = memo(function ChatRow({ message }: { message: ChatMessage }) {
               <span key={`text-${index}`}>{segment.text}</span>
             ),
           )}
-        </span>
+        </bdi>
       </div>
     </div>
   );

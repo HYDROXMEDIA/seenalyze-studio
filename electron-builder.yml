@@ -10,10 +10,26 @@ files:
 extraResources:
   - from: vendor
     to: vendor
-    filter: ["**/*", "!**/.seenalyze-version"]
+    # Engine plugins no source, encoder or output of this app uses are left out (NDI, mediasoup, WebRTC).
+    filter: ["**/*", "!**/.seenalyze-version", "!**/{obs-ndi,mediasoup-connector,obs-webrtc}{,.*}", "!**/{obs-ndi,mediasoup-connector,obs-webrtc}{,.plugin}/**"]
   - from: LICENSE
     to: LICENSE
+  - from: THIRD_PARTY_NOTICES.txt
+    to: THIRD_PARTY_NOTICES.txt
+  # Public sign-in client identifiers (gitignored; see config/studio.config.example.json).
+  - from: config/studio.config.json
+    to: config/studio.config.json
+# Stops the build when that file is missing or incomplete.
+beforePack: scripts/check-release-config.mjs
 asar: true
+# The installed app must not run other code under its own name and camera, microphone and screen grants:
+# no "run as Node", no NODE_OPTIONS or --inspect, and only the sealed app.asar is loaded.
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
 # Where installed builds look for updates (electron-updater).
 publish:
   provider: generic
@@ -56,6 +72,9 @@ dmg:
       path: /Applications
 win:
   target: [nsis]
+  # Updates install by themselves, so an unsigned installer is never produced. A signed build records the
+  # certificate's publisher name, and the updater then rejects installers signed by anyone else.
+  forceCodeSigning: true
   # Screen-recording helpers (window list and caption audio preparation).
   extraResources:
     - from: native

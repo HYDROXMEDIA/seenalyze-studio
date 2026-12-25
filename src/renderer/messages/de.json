@@ -11,7 +11,7 @@
     "remove": "Entfernen",
     "rename": "Umbenennen",
     "save": "Speichern",
-    "previewFailed": "Die Vorschau konnte nicht aktualisiert werden. Versuche es erneut.",
+    "previewFailed": "Die Vorschau konnte nicht aktualisiert werden. Versuchen Sie es erneut.",
     "retry": "Erneut versuchen"
   },
   "header": {
@@ -40,12 +40,16 @@
     },
     "continue": "Weiter mit SEENALYZE",
     "openBrowserAgain": "Browser erneut öffnen",
-    "waiting": "Warte auf deinen Browser…",
-    "checkFailed": "Dein SEENALYZE-Konto konnte nicht geprüft werden. Prüfe deine Verbindung und versuche es erneut.",
+    "waiting": "Schließen Sie die Anmeldung im Browser ab und kehren Sie dann hierher zurück.",
+    "checkFailed": "Ihr SEENALYZE-Konto konnte nicht geprüft werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
     "footer": {
-      "studio": "Baue deine Szene und geh aus einer App heraus live.",
-      "privacy": "Dein Video geht direkt von deinem Computer zu jeder Plattform."
-    }
+      "studio": "Bauen Sie Ihre Szene und gehen Sie aus einer App heraus live."
+    },
+    "ended": "Sie wurden von einem anderen Gerät aus abgemeldet. Melden Sie sich erneut an.",
+    "anotherAccount": "Abmelden und anderes Konto verwenden",
+    "help": "Hilfe und Support",
+    "terms": "Nutzungsbedingungen",
+    "privacy": "Datenschutz"
   },
   "engine": {
     "failedTitle": "Das Studio konnte nicht gestartet werden",
@@ -232,7 +236,8 @@
       "scale": "Skalierung / Seitenverhältnis",
       "scroll": "Scrollen",
       "renderDelay": "Renderverzögerung"
-    }
+    },
+    "settingsFailed": "Diese Einstellungen konnten nicht geladen werden."
   },
   "transformEditor": {
     "title": "Layout von {name}",
@@ -433,7 +438,7 @@
     "title": "Twitch verbinden",
     "description": "Öffnen Sie Twitch und geben Sie diesen Code ein, um Ihren Kanal zu verbinden.",
     "open": "Twitch öffnen",
-    "failed": "Dieser Code ist abgelaufen oder die Anmeldung wurde nicht abgeschlossen. Hol dir einen neuen Code und versuche es erneut.",
+    "failed": "Dieser Code ist abgelaufen oder die Anmeldung wurde nicht abgeschlossen. Holen Sie sich einen neuen Code und versuchen Sie es erneut.",
     "newCode": "Neuen Code holen"
   },
   "streamInfo": {
@@ -450,7 +455,8 @@
     "broadcast": "Übertragung",
     "newBroadcast": "Neue Übertragung",
     "scheduledBroadcast": "{title} · {start, date, short} {start, time, short}",
-    "loadFailed": "Deine Streamdetails konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut."
+    "loadFailed": "Ihre Streamdetails konnten nicht geladen werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+    "noCategories": "Keine passenden Kategorien."
   },
   "controls": {
     "title": "Steuerung",
@@ -483,7 +489,7 @@
       "checkAgain": "Erneut prüfen",
       "install": "Installieren"
     },
-    "noDestination": "Aktiviere ein Ziel, um live zu gehen."
+    "noDestination": "Aktivieren Sie ein Ziel, um live zu gehen."
   },
   "settings": {
     "title": "Einstellungen",
@@ -621,7 +627,7 @@
     "hotkeys": "Tastenkürzel",
     "recordingSameAsStream": "Wie der Stream",
     "recordingCustomBitrate": "Bitrate (kbit/s)",
-    "recordingBitrateRange": "Gib einen Wert von {min} bis {max} kbit/s ein.",
+    "recordingBitrateRange": "Geben Sie einen Wert von {min} bis {max} kbit/s ein.",
     "recordingAutomation": "Automatische Aufnahme",
     "autoRecord": "Auch aufnehmen, wenn ich live gehe",
     "keepRecordingAfterStream": "Nach Ende des Streams weiter aufnehmen",
@@ -629,34 +635,46 @@
     "replayBufferHint": "Hält die letzten Momente bereit, um sie als Clip zu speichern.",
     "replayLength": "Die letzten",
     "replaySeconds": "{seconds} s",
-    "replayLengthRange": "Gib einen Wert von {min} bis {max} Sekunden ein.",
-    "seenalyzeCheckFailed": "Dein Konto konnte nicht geprüft werden. Prüfe deine Verbindung.",
-    "seenalyzeWaiting": "Schließe die Anmeldung in deinem Browser ab.",
-    "noEncoders": "Es wurde kein Video-Encoder gefunden. Starte die App neu oder aktualisiere deine Grafiktreiber.",
+    "replayLengthRange": "Geben Sie einen Wert von {min} bis {max} Sekunden ein.",
+    "seenalyzeCheckFailed": "Ihr Konto konnte nicht geprüft werden. Prüfen Sie Ihre Verbindung.",
+    "seenalyzeWaiting": "Schließen Sie die Anmeldung in Ihrem Browser ab.",
+    "noEncoders": "Es wurde kein Video-Encoder gefunden. Starten Sie die App neu oder aktualisieren Sie Ihre Grafiktreiber.",
     "account": "Konto",
     "storage": "Speicher",
     "diagnostics": "Datenschutz & Diagnose",
     "about": "Info",
     "accountCard": {
       "designer": "KI-Overlay-Designer",
-      "designerIncluded": "In deinem Tarif enthalten",
-      "designerNotIncluded": "In deinem Tarif nicht enthalten",
-      "managePlan": "Tarif verwalten"
+      "designerIncluded": "In Ihrem Tarif enthalten",
+      "designerNotIncluded": "In Ihrem Tarif nicht enthalten",
+      "managePlan": "Tarif verwalten",
+      "signOutTitle": "Abmelden?",
+      "signOutDescription": "YouTube und Twitch werden getrennt und gespeicherte Streamschlüssel von diesem Computer entfernt.",
+      "signOutLocked": "Beenden Sie Stream und Aufnahme, um sich abzumelden.",
+      "offline": "Seenalyze ist nicht erreichbar. Sie bleiben angemeldet.",
+      "plan": "Tarif",
+      "plans": {
+        "hobby": "Hobby",
+        "pro": "Pro",
+        "agency": "Agency"
+      },
+      "manageAccount": "Konto verwalten",
+      "manageDevices": "Geräte verwalten"
     },
     "dangerZone": {
       "title": "Gefahrenbereich",
       "eraseTitle": "Lokale Daten löschen",
-      "eraseDetail": "Setzt diese App auf diesem Computer zurück. Deine Aufnahmen bleiben erhalten.",
+      "eraseDetail": "Setzt diese App auf diesem Computer zurück. Ihre Aufnahmen bleiben erhalten.",
       "eraseLocked": "Nicht verfügbar während Live-Übertragung oder Aufnahme.",
       "erase": "Löschen",
       "eraseConfirmTitle": "Lokale Daten löschen?",
-      "eraseConfirmDescription": "Du wirst abgemeldet, deine verbundenen Konten, Stream-Schlüssel und Einstellungen werden entfernt und die App startet neu. Deine Aufnahmen werden nicht gelöscht.",
+      "eraseConfirmDescription": "Sie werden abgemeldet, Ihre verbundenen Konten, Stream-Schlüssel und Einstellungen werden entfernt und die App startet neu. Ihre Aufnahmen werden nicht gelöscht.",
       "eraseAction": "Löschen und neu starten",
       "deleteTitle": "Konto löschen",
       "deleteDetail": "Weiter auf der SEENALYZE-Website.",
       "delete": "Löschen",
-      "deleteConfirmTitle": "Dein Konto löschen?",
-      "deleteConfirmDescription": "Die SEENALYZE-Website öffnet sich, dort kannst du dein Konto und seine Daten löschen. Das lässt sich nicht rückgängig machen.",
+      "deleteConfirmTitle": "Ihr Konto löschen?",
+      "deleteConfirmDescription": "Die SEENALYZE-Website öffnet sich, dort können Sie Ihr Konto und seine Daten löschen. Das lässt sich nicht rückgängig machen.",
       "deleteAction": "Website öffnen"
     },
     "storageCard": {
@@ -671,13 +689,13 @@
       "locked": "Nicht verfügbar während Live-Übertragung, Aufnahme, Export oder Bearbeitung.",
       "openFolder": "Ordner öffnen",
       "recordingsTitle": "Aufnahmen",
-      "recordingsDetail": "Videos in deinem Aufnahmeordner. Sie werden hier nie gelöscht.",
+      "recordingsDetail": "Videos in Ihrem Aufnahmeordner. Sie werden hier nie gelöscht.",
       "categories": {
         "editorData": {
           "title": "Editor-Daten",
-          "detail": "Zoom- und Bearbeitungseinstellungen deiner Aufnahmen.",
+          "detail": "Zoom- und Bearbeitungseinstellungen Ihrer Aufnahmen.",
           "confirmTitle": "Editor-Daten leeren?",
-          "confirmDescription": "Zoom-, Zeiger- und Bearbeitungseinstellungen deiner Aufnahmen werden entfernt. Die Videos bleiben erhalten."
+          "confirmDescription": "Zoom-, Zeiger- und Bearbeitungseinstellungen Ihrer Aufnahmen werden entfernt. Die Videos bleiben erhalten."
         },
         "captionModels": {
           "title": "Untertitelmodelle",
@@ -705,8 +723,13 @@
       "links": {
         "privacy": "Datenschutzerklärung",
         "terms": "Nutzungsbedingungen",
-        "source": "Quellcode und Lizenzen"
-      }
+        "source": "Quellcode und Lizenzen",
+        "help": "Hilfe und Support",
+        "apps": "Weitere Seenalyze-Apps"
+      },
+      "notices": "Hinweise zu Drittanbietern",
+      "reportProblem": "Problem melden",
+      "reportProblemDetail": "Kopiert die Versionsangaben und öffnet den Protokollordner. Es wird nichts automatisch gesendet."
     }
   },
   "quit": {
@@ -720,19 +743,23 @@
     "microphoneCheckFailed": "Die Mikrofone konnten nicht geprüft werden. Wenn Ihr Standardmikrofon ein Bluetooth-Headset ist, kann sich sein Klang verschlechtern. Wählen Sie im Audio-Bereich ein anderes Mikrofon, um das zu vermeiden.",
     "replaySaved": "Clip gespeichert in {folder}",
     "encoderFallback": "Der Encoder der Grafikkarte konnte nicht starten, daher wird stattdessen der Software-Encoder verwendet. Sie können das in den Einstellungen ändern.",
-    "saveFailed": "Deine Änderungen konnten nicht gespeichert werden. Prüfe, ob auf dem Datenträger Platz frei ist, und versuche es erneut.",
-    "screenRecordingStartFailed": "Die Bildschirmaufnahme konnte nicht gestartet werden. Versuche es erneut oder wähle einen anderen Bildschirm oder ein anderes Fenster.",
+    "saveFailed": "Ihre Änderungen konnten nicht gespeichert werden. Prüfen Sie, ob auf dem Datenträger Platz frei ist, und versuchen Sie es erneut.",
+    "screenRecordingStartFailed": "Die Bildschirmaufnahme konnte nicht gestartet werden. Versuchen Sie es erneut oder wählen Sie einen anderen Bildschirm oder ein anderes Fenster.",
     "screenRecordingStopped": "Die Bildschirmaufnahme wurde unerwartet beendet und konnte nicht gespeichert werden.",
     "screenRecordingPartial": "Die Bildschirmaufnahme wurde unerwartet beendet. Das bisher Aufgenommene wurde behalten.",
     "screenRecording": {
-      "savedToMovies": "Dein Aufnahmeordner ist nicht verfügbar, daher wird diese Aufnahme unter „Filme“ gespeichert.",
+      "savedToMovies": "Ihr Aufnahmeordner ist nicht verfügbar, daher wird diese Aufnahme unter „Filme“ gespeichert.",
+      "preferencesUnreadable": "Ihre Aufnahmeeinstellungen konnten nicht gelesen werden. Es gelten die Standardwerte; Änderungen werden bis zum Neustart nicht gespeichert.",
       "noCamera": "Die Kamera ist nicht verfügbar, daher hat diese Aufnahme kein Kamerabild.",
       "noMicrophone": "Das gewählte Mikrofon ist nicht verfügbar, daher hat diese Aufnahme keinen Mikrofonton."
     },
-    "youtubeCleanupFailed": "Eine ungenutzte YouTube-Übertragung konnte nicht entfernt werden. Du kannst sie in YouTube Studio löschen.",
+    "youtubeCleanupFailed": "Eine ungenutzte YouTube-Übertragung konnte nicht entfernt werden. Sie können sie in YouTube Studio löschen.",
     "dataReset": "Einige gespeicherte Einstellungen konnten nicht gelesen werden und wurden zurückgesetzt. Die alte Datei wurde als {file} behalten.",
     "localDataErased": "Lokale Daten wurden gelöscht.",
-    "localDataEraseFailed": "Einige lokale Daten konnten nicht gelöscht werden. Beim nächsten Start wird es erneut versucht."
+    "localDataEraseFailed": "Einige lokale Daten konnten nicht gelöscht werden. Beim nächsten Start wird es erneut versucht.",
+    "sessionSaveFailed": "Studio konnte Ihre Anmeldung nicht speichern. Entsperren Sie den Schlüsselbund und versuchen Sie es erneut.",
+    "channelsRemoved": "Ein anderes Konto hat sich angemeldet, daher wurden die bisherigen YouTube- und Twitch-Verbindungen und Streamschlüssel entfernt.",
+    "problemDetailsCopied": "Versionsangaben kopiert. Hängen Sie die Protokolldatei an Ihre Nachricht an."
   },
   "errors": {
     "output": {
@@ -751,8 +778,8 @@
       "recordingEncoder": "Der Aufnahme-Encoder wurde gestoppt."
     },
     "codes": {
-      "storage-busy": "Beende zuerst deinen Stream, deine Aufnahme oder deinen Export.",
-      "storage-clean-failed": "Einige Dateien konnten nicht entfernt werden. Versuche es erneut.",
+      "storage-busy": "Beenden Sie zuerst Ihren Stream, Ihre Aufnahme oder Ihren Export.",
+      "storage-clean-failed": "Einige Dateien konnten nicht entfernt werden. Versuchen Sie es erneut.",
       "folder-open-failed": "Der Ordner konnte nicht geöffnet werden.",
       "generic": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
       "engine-init-failed": "Ihre Grafiktreiber sind möglicherweise veraltet oder werden nicht unterstützt. Aktualisieren Sie sie und starten Sie die App neu.",
@@ -792,7 +819,7 @@
       "sign-in-expired": "Die Anmeldung ist abgelaufen. Versuchen Sie es erneut.",
       "sign-in-cancelled": "Die Anmeldung wurde abgebrochen.",
       "secure-storage-unavailable": "Der sichere Speicher ist nicht verfügbar, daher kann der Schlüssel nicht gespeichert werden.",
-      "secure-storage-locked": "Der sichere Speicher ist gesperrt, daher können gespeicherte Schlüssel und Anmeldungen nicht gelesen werden. Entsperre den Systemschlüsselbund und versuche es erneut.",
+      "secure-storage-locked": "Der sichere Speicher ist gesperrt, daher können gespeicherte Schlüssel und Anmeldungen nicht gelesen werden. Entsperren Sie den Systemschlüsselbund und versuchen Sie es erneut.",
       "invalid-url": "Dieser Link kann nicht geöffnet werden.",
       "engine-stopped": "Die Studio-Engine wurde unerwartet gestoppt. Ihre Streams wurden beendet.",
       "engine-timeout": "Das Studio reagiert zu langsam. Versuchen Sie es erneut.",
@@ -825,29 +852,33 @@
       "audio-filter-not-found": "Dieser Filter existiert nicht mehr.",
       "audio-filter-unavailable": "Dieser Filter ist auf diesem Computer nicht verfügbar.",
       "audio-filter-limit": "Diese Quelle hat bereits die maximale Anzahl an Filtern.",
-      "replay-not-running": "Aktiviere zuerst die Sofort-Wiederholung in den Einstellungen.",
+      "replay-not-running": "Aktivieren Sie zuerst die Sofort-Wiederholung in den Einstellungen.",
       "hotkey-invalid": "Diese Tasten können nicht als Tastenkürzel verwendet werden.",
       "stinger-file-missing": "Das Stinger-Video wurde verschoben oder gelöscht. Wählen Sie es erneut aus.",
       "stinger-file-invalid": "Wählen Sie ein WebM-, MOV-, MP4- oder MKV-Video.",
       "virtual-camera-unavailable": "Die virtuelle Kamera ist auf diesem Computer nicht verfügbar.",
       "virtual-camera-not-installed": "Richten Sie zuerst die virtuelle Kamera ein.",
       "virtual-camera-approval-needed": "Erlauben Sie die Kamera in den Systemeinstellungen und wählen Sie dann „Erneut prüfen“.",
-      "workspace-locked": "Beende zuerst Stream, Aufnahme und virtuelle Kamera.",
+      "workspace-locked": "Beenden Sie zuerst Stream, Aufnahme und virtuelle Kamera.",
       "workspace-entry-not-found": "Dieser Eintrag existiert nicht mehr.",
-      "last-collection": "Du brauchst mindestens eine Szenensammlung.",
-      "last-profile": "Du brauchst mindestens ein Profil.",
-      "too-many-entries": "Das Limit ist erreicht. Entferne zuerst einen Eintrag.",
+      "last-collection": "Sie benötigen mindestens eine Szenensammlung.",
+      "last-profile": "Sie benötigen mindestens ein Profil.",
+      "too-many-entries": "Das Limit ist erreicht. Entfernen Sie zuerst einen Eintrag.",
       "collection-unreadable": "Diese Szenensammlung konnte nicht gelesen werden.",
       "import-invalid": "Diese Datei ist keine Szenensammlung.",
       "import-not-found": "Diese Szenensammlung existiert nicht mehr.",
       "import-too-large": "Diese Datei ist zu groß zum Importieren.",
       "recording-encoder-failed": "Der Aufnahme-Encoder konnte auf diesem Computer nicht starten.",
-      "youtube-broadcast-missing": "Die ausgewählte YouTube-Übertragung existiert nicht mehr. Wähle in den Titeleinstellungen eine andere aus.",
+      "youtube-broadcast-missing": "Die ausgewählte YouTube-Übertragung existiert nicht mehr. Wählen Sie in den Titeleinstellungen eine andere aus.",
       "recording-open-failed": "Diese Aufnahme konnte nicht geöffnet werden. Sie wurde vielleicht verschoben oder gelöscht.",
-      "screen-recording-unavailable": "Die Bildschirmaufnahme konnte nicht eingerichtet werden. Starte die App neu, um es erneut zu versuchen.",
-      "overlay-server-unavailable": "Chat- und Overlay-Quellen können gerade nicht angezeigt werden. Starte die App neu, um es erneut zu versuchen.",
-      "recording-stop-failed": "Die Aufnahme konnte nicht automatisch beendet werden. Beende sie über die Steuerung.",
-      "recording-start-failed": "Die Aufnahme konnte nicht gestartet werden. Versuche es erneut."
+      "screen-recording-unavailable": "Die Bildschirmaufnahme konnte nicht eingerichtet werden. Starten Sie die App neu, um es erneut zu versuchen.",
+      "overlay-server-unavailable": "Chat- und Overlay-Quellen können gerade nicht angezeigt werden. Starten Sie die App neu, um es erneut zu versuchen.",
+      "recording-stop-failed": "Die Aufnahme konnte nicht automatisch beendet werden. Beenden Sie sie über die Steuerung.",
+      "recording-start-failed": "Die Aufnahme konnte nicht gestartet werden. Versuchen Sie es erneut.",
+      "sign-out-live": "Beenden Sie Stream und Aufnahme, bevor Sie sich abmelden.",
+      "sign-in-other-account-live": "Das ist ein anderes Konto. Beenden Sie Stream und Aufnahme, bevor Sie wechseln.",
+      "app-update-required": "Aktualisieren Sie Studio, um fortzufahren.",
+      "file-open-failed": "Die Datei konnte nicht geöffnet werden."
     }
   },
   "permissions": {
@@ -978,7 +1009,6 @@
       "noSettings": "Dieses Overlay hat keine Einstellungen.",
       "choose": "Auswählen…",
       "pickColor": "Farbe auswählen",
-      "colorValue": "Farbwert",
       "opacity": "Deckkraft",
       "deleteTitle": "„{name}“ löschen?",
       "deleteDescription": "Quellen in Ihren Szenen, die es verwenden, werden leer angezeigt.",
@@ -990,7 +1020,7 @@
     "ai": {
       "title": "Mit KI gestalten",
       "kind": "Overlay-Typ",
-      "placeholder": "Beschreiben Sie das gewünschte Overlay, z. B. ein Neon-Alert mit Glitch-Effekt…",
+      "placeholder": "z. B. Neon-Alert mit Glitch-Effekt…",
       "changePlaceholder": "Beschreiben Sie, was geändert werden soll…",
       "modes": {
         "new": "Neues Overlay",
@@ -1006,12 +1036,235 @@
       "notAvailable": "Der KI-Designer ist für dieses Konto noch nicht verfügbar.",
       "done": "{name} ist fertig",
       "doneWithCredits": "{name} ist fertig · {credits} Credits verbraucht",
-      "checkFailed": "Dein Konto konnte nicht geprüft werden. Prüfe deine Verbindung und versuche es erneut.",
+      "checkFailed": "Ihr Konto konnte nicht geprüft werden. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
       "openAccount": "SEENALYZE öffnen",
       "checkAgain": "Erneut prüfen"
     },
-    "loadFailed": "Deine Overlays konnten nicht geladen werden.",
-    "previewFailed": "Diese Vorschau konnte nicht geladen werden."
+    "loadFailed": "Ihre Overlays konnten nicht geladen werden.",
+    "previewFailed": "Diese Vorschau konnte nicht geladen werden.",
+    "presetTexts": {
+      "chat-glass": {
+        "name": "Glas-Chat",
+        "description": "Mattierte Karten mit Avataren und Plattform-Logos."
+      },
+      "chat-neon": {
+        "name": "Neon-Linien-Chat",
+        "description": "Minimale Linien mit einer leuchtenden Akzentleiste pro Plattform."
+      },
+      "chat-bubbles": {
+        "name": "Sprechblasen-Chat",
+        "description": "Abgerundete Sprechblasen, die einblenden, ideal für vertikale Streams."
+      },
+      "chat-compact": {
+        "name": "Kompakter Chat",
+        "description": "Dichter einzeiliger Chat für Gameplay-Ecken."
+      },
+      "alert-spotlight": {
+        "name": "Spotlight-Alert",
+        "description": "Große, zentrierte Karte mit leuchtendem Symbol und federndem Einblenden."
+      },
+      "alert-banner": {
+        "name": "Banner-Alert mit Einschieben",
+        "description": "Breites Banner, das mit einem Glanzeffekt einschiebt."
+      },
+      "alert-burst": {
+        "name": "Konfetti-Alert",
+        "description": "Feierlicher Konfetti-Ausbruch um ein klares Label."
+      },
+      "goal-bar": {
+        "name": "Zielbalken",
+        "description": "Animierter Fortschrittsbalken zu einem Follower-, Abo- oder Bits-Ziel."
+      },
+      "goal-ring": {
+        "name": "Zielring",
+        "description": "Kreisförmiger Fortschrittsring mit der Anzahl in der Mitte."
+      },
+      "events-recent": {
+        "name": "Letzte Ereignisse",
+        "description": "Stapel der neuesten Follows, Abos, Super Chats und Raids."
+      },
+      "events-supporters": {
+        "name": "Top-Unterstützer",
+        "description": "Rangliste der größten Unterstützer dieses Streams über alle Plattformen."
+      },
+      "viewers-pill": {
+        "name": "Live-Zuschauerzähler",
+        "description": "Live-Punkt mit Gesamtzahl der Zuschauer und Aufschlüsselung pro Plattform."
+      },
+      "timer-uptime": {
+        "name": "Stream-Laufzeit",
+        "description": "Wie lange Sie schon live sind, sekündlich aktualisiert."
+      },
+      "scene-starting": {
+        "name": "Gleich geht es los",
+        "description": "Vollbild-Intro mit Countdown, Live-Chat und bewegtem Polarlicht."
+      },
+      "scene-brb": {
+        "name": "Bin gleich zurück",
+        "description": "Pausenbildschirm, der den Chat sichtbar lässt, während Sie weg sind."
+      },
+      "scene-ending": {
+        "name": "Stream-Ende",
+        "description": "Dank-Outro mit Social-Links und den letzten Chat-Nachrichten."
+      },
+      "label-lower-third": {
+        "name": "Bauchbinde",
+        "description": "Namens- und Titelkarte mit Akzentleiste, die einfährt."
+      },
+      "ticker-socials": {
+        "name": "Social-Rotator",
+        "description": "Wechselt durch Ihre Handles mit einem sanften Umklappen."
+      },
+      "ticker-announcement": {
+        "name": "Laufschrift",
+        "description": "Nachrichtenband mit einer endlos laufenden Meldung."
+      },
+      "countdown-simple": {
+        "name": "Countdown",
+        "description": "Eigenständiger Countdown mit Beschriftung und Abschlussnachricht."
+      }
+    },
+    "fieldLabels": {
+      "show-chat-from": "Chat anzeigen von",
+      "platform-logos": "Plattform-Logos",
+      "avatars": "Avatare",
+      "badges": "Abzeichen",
+      "super-chats-subs-and-memberships": "Super Chats, Abos und Mitgliedschaften",
+      "messages-on-screen": "Nachrichten auf dem Bildschirm",
+      "hide-messages-after-0-never": "Nachrichten ausblenden nach (0 = nie)",
+      "newest-message": "Neueste Nachricht",
+      "spacing": "Abstand",
+      "font": "Schrift",
+      "text-size": "Textgröße",
+      "name-weight": "Namensstärke",
+      "entrance": "Einblenden",
+      "animation-speed": "Animationsgeschwindigkeit",
+      "easing": "Bewegungskurve",
+      "card": "Karte",
+      "text": "Text",
+      "border": "Rahmen",
+      "corner-radius": "Eckenradius",
+      "background-blur": "Hintergrundunschärfe",
+      "youtube-accent": "YouTube-Akzent",
+      "twitch-accent": "Twitch-Akzent",
+      "glow": "Leuchten",
+      "text-shadow": "Textschatten",
+      "bubble": "Sprechblase",
+      "name-color-empty-viewer-s": "Namensfarbe (leer = Farbe des Zuschauers)",
+      "bubble-roundness": "Rundung der Sprechblase",
+      "panel": "Panel",
+      "panel-padding": "Panel-Innenabstand",
+      "panel-corners": "Panel-Ecken",
+      "follows": "Follows",
+      "subscriptions-and-resubs": "Abos und erneute Abos",
+      "gifted-subs-and-memberships": "Verschenkte Abos und Mitgliedschaften",
+      "bits": "Bits",
+      "raids": "Raids",
+      "super-chats-and-stickers": "Super Chats und Sticker",
+      "new-members-and-milestones": "Neue Mitglieder und Meilensteine",
+      "channel-point-rewards": "Kanalpunkt-Belohnungen",
+      "follow-text": "Follow-Text",
+      "sub-text": "Abo-Text",
+      "resub-text": "Text für erneute Abos",
+      "gift-text": "Geschenk-Text",
+      "bits-text": "Bits-Text",
+      "raid-text": "Raid-Text",
+      "super-chat-text": "Super-Chat-Text",
+      "member-text": "Mitglieder-Text",
+      "milestone-text": "Meilenstein-Text",
+      "reward-text": "Belohnungstext",
+      "show-viewer-s-message": "Nachricht des Zuschauers anzeigen",
+      "show-each-alert-for": "Jeden Alert anzeigen für",
+      "accent": "Akzent",
+      "banner-start": "Banner-Start",
+      "banner-end": "Banner-Ende",
+      "name-highlight": "Namens-Hervorhebung",
+      "slant": "Neigung",
+      "label": "Beschriftung",
+      "confetti-pieces": "Konfettistücke",
+      "goal-title": "Zieltitel",
+      "track": "Hintergrundspur",
+      "goal": "Ziel",
+      "show-numbers": "Zahlen anzeigen",
+      "celebrate-when-reached": "Feiern, wenn erreicht",
+      "fill-start": "Füllung Start",
+      "fill-end": "Füllung Ende",
+      "bar-height": "Balkenhöhe",
+      "ring": "Ring",
+      "center": "Mitte",
+      "ring-thickness": "Ringstärke",
+      "items-shown": "Angezeigte Einträge",
+      "include-follows": "Follows einbeziehen",
+      "row": "Zeile",
+      "title": "Titel",
+      "places": "Plätze",
+      "first-place": "Platz 1",
+      "per-platform-numbers": "Zahlen pro Plattform",
+      "pill": "Kapsel",
+      "live-dot": "Live-Punkt",
+      "always-show-hours": "Stunden immer anzeigen",
+      "subtitle": "Untertitel",
+      "countdown-minutes-0-off": "Countdown (Minuten, 0 = aus)",
+      "when-the-countdown-ends": "Wenn der Countdown endet",
+      "show-live-chat": "Live-Chat anzeigen",
+      "show-socials-line": "Zeile mit Social-Links anzeigen",
+      "socials-line": "Zeile mit Social-Links",
+      "background": "Hintergrund",
+      "color-1": "Farbe 1",
+      "color-2": "Farbe 2",
+      "title-size": "Titelgröße",
+      "name": "Name",
+      "hide-and-show-again": "Ausblenden und wieder einblenden",
+      "repeat-every": "Wiederholen alle",
+      "accent-bar": "Akzentleiste",
+      "title-text": "Titeltext",
+      "name-size": "Namensgröße",
+      "handles-one-per-line-platform-handle": "Handles (eine Zeile pro Eintrag: Plattform | Handle)",
+      "seconds-per-handle": "Sekunden pro Handle",
+      "platform-label": "Plattform-Beschriftung",
+      "badge": "Abzeichen",
+      "message": "Nachricht",
+      "scroll-speed": "Laufgeschwindigkeit",
+      "band": "Band",
+      "minutes": "Minuten",
+      "finish-text": "Endtext",
+      "clock-size": "Uhrgröße",
+      "what-counts": "Was zählt"
+    },
+    "optionLabels": {
+      "youtube-twitch": "YouTube + Twitch",
+      "youtube-only": "Nur YouTube",
+      "twitch-only": "Nur Twitch",
+      "at-the-bottom": "Unten",
+      "at-the-top": "Oben",
+      "inter-system": "Inter / System",
+      "rounded": "Abgerundet",
+      "serif": "Serifen",
+      "monospace": "Nichtproportional",
+      "condensed": "Schmal",
+      "display": "Display",
+      "slide-up": "Nach oben schieben",
+      "slide-from-left": "Von links schieben",
+      "slide-from-right": "Von rechts schieben",
+      "pop": "Aufpoppen",
+      "fade": "Überblenden",
+      "flip": "Umklappen",
+      "blur-in": "Einschärfen",
+      "none": "Keine",
+      "spring": "Feder",
+      "smooth": "Weich",
+      "snappy": "Knackig",
+      "linear": "Linear",
+      "new-followers-this-stream": "Neue Follower in diesem Stream",
+      "new-subs-and-members-this-stream": "Neue Abos und Mitglieder in diesem Stream",
+      "bits-this-stream": "Bits in diesem Stream",
+      "total-followers": "Follower insgesamt",
+      "total-subscribers": "Abonnenten insgesamt",
+      "current-viewers": "Aktuelle Zuschauer",
+      "moving-aurora": "Bewegtes Polarlicht",
+      "gradient": "Verlauf",
+      "transparent-use-your-own": "Transparent (eigenes verwenden)"
+    }
   },
   "screenRecording": {
     "capture": {
@@ -1067,7 +1320,7 @@
       },
       "errors": {
         "captureFailed": "Die Aufnahme konnte nicht gestartet werden. Versuchen Sie es erneut.",
-        "folderFailed": "Der Ordner konnte nicht ausgewählt werden. Versuche es erneut."
+        "folderFailed": "Der Ordner konnte nicht ausgewählt werden. Versuchen Sie es erneut."
       },
       "systemAudio": "Systemaudio",
       "audioApp": "Audio von",
@@ -1296,19 +1549,19 @@
         "invalidTiming": "Untertitel müssen in der richtigen Reihenfolge und innerhalb des Videos liegen.",
         "preparing": "Untertitel werden vorbereitet…",
         "cpuUnsupported": "Auf dem Prozessor dieses Computers können keine Untertitel erstellt werden.",
-        "toolsMissing": "Für Untertitel werden die Apple Command Line Tools benötigt. Installiere sie und versuche es erneut.",
-        "runtimeMissing": "Für Untertitel wird Microsoft Visual C++ Redistributable benötigt. Installiere es und versuche es erneut.",
+        "toolsMissing": "Für Untertitel werden die Apple Command Line Tools benötigt. Installieren Sie sie und versuchen Sie es erneut.",
+        "runtimeMissing": "Für Untertitel wird Microsoft Visual C++ Redistributable benötigt. Installieren Sie es und versuchen Sie es erneut.",
         "unsupported": "Auf diesem Computer können keine Untertitel erstellt werden.",
-        "downloadFailed": "Die Untertitel-Werkzeuge konnten nicht geladen werden. Prüfe deine Internetverbindung und versuche es erneut.",
+        "downloadFailed": "Die Untertitel-Werkzeuge konnten nicht geladen werden. Prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.",
         "tooLong": "Diese Aufnahme ist für Untertitel zu lang.",
         "prepareFailed": "Der Ton der Aufnahme konnte für Untertitel nicht gelesen werden.",
-        "busy": "Untertitel werden bereits erstellt. Warte, bis sie fertig sind.",
-        "stopped": "Die Untertitelerstellung wurde unerwartet beendet. Versuche es erneut.",
-        "startFailed": "Die Untertitel-Werkzeuge konnten nicht gestartet werden. Versuche es erneut.",
+        "busy": "Untertitel werden bereits erstellt. Warten Sie, bis sie fertig sind.",
+        "stopped": "Die Untertitelerstellung wurde unerwartet beendet. Versuchen Sie es erneut.",
+        "startFailed": "Die Untertitel-Werkzeuge konnten nicht gestartet werden. Versuchen Sie es erneut.",
         "exported": "Untertitel gespeichert",
-        "exportFailed": "Untertitel konnten nicht gespeichert werden. Versuche es erneut."
+        "exportFailed": "Untertitel konnten nicht gespeichert werden. Versuchen Sie es erneut."
       },
-      "playFailed": "Das Video konnte nicht abgespielt werden. Versuche es erneut."
+      "playFailed": "Das Video konnte nicht abgespielt werden. Versuchen Sie es erneut."
     },
     "main": {
       "dialogs": {
@@ -1403,7 +1656,7 @@
       "screenOnly": "Nur Bildschirm",
       "none": "Meine Szenen behalten"
     },
-    "donePartial": "Die Einrichtung ist fertig, aber einige Schritte haben nicht funktioniert. Prüfe deine Szenen und Ziele."
+    "donePartial": "Die Einrichtung ist fertig, aber einige Schritte haben nicht funktioniert. Prüfen Sie Ihre Szenen und Ziele."
   },
   "hotkeys": {
     "streamGroup": "Stream und Aufnahme",
@@ -1430,8 +1683,8 @@
     "conflict": "Auch verwendet für {actions}",
     "unavailable": "Eine andere App verwendet diese Tasten bereits.",
     "reserved": "Diese Tasten verwendet das System.",
-    "needsModifier": "Füge Strg oder Alt hinzu, damit das Tippen weiter funktioniert.",
-    "needsModifierMac": "Füge ⌃, ⌥ oder ⌘ hinzu, damit das Tippen weiter funktioniert.",
+    "needsModifier": "Fügen Sie Strg oder Alt hinzu, damit das Tippen weiter funktioniert.",
+    "needsModifierMac": "Fügen Sie ⌃, ⌥ oder ⌘ hinzu, damit das Tippen weiter funktioniert.",
     "invalid": "Diese Tasten können nicht verwendet werden.",
     "inputAccess": "Push-to-Talk braucht Zugriff auf die Bedienungshilfen.",
     "openSettings": "Einstellungen öffnen"
@@ -1461,7 +1714,7 @@
     "cellProgram": "Programm: {scene}",
     "leaveFullscreen": "Vollbild beenden",
     "close": "Projektor schließen",
-    "actionFailed": "Das hat nicht geklappt. Versuche es erneut."
+    "actionFailed": "Das hat nicht geklappt. Versuchen Sie es erneut."
   },
   "workspace": {
     "collectionButton": "Szenensammlung: {name}",
@@ -1481,7 +1734,7 @@
     "profile": "Profil",
     "profileUntitled": "Standard",
     "profileHint": "Video-, Encoder- und Aufnahmeeinstellungen.",
-    "profileLocked": "Beende Stream, Aufnahme und virtuelle Kamera, um das Profil zu wechseln.",
+    "profileLocked": "Beenden Sie Stream, Aufnahme und virtuelle Kamera, um das Profil zu wechseln.",
     "profileActions": "Profilaktionen",
     "newProfile": "Neues Profil…",
     "newProfileTitle": "Neues Profil",
@@ -1529,14 +1782,14 @@
     "audioRestartHint": "Eine Änderung startet das Studio kurz neu.",
     "recordingTracks": "Aufzunehmende Audiospuren",
     "track": "Spur {number}",
-    "trackStream": "Spur 1 ist der Ton, den du streamst.",
+    "trackStream": "Spur 1 ist der Ton, den Sie streamen.",
     "sourceTracks": "Audiospuren",
     "import": {
       "title": "Szenen importieren",
       "description": "Übernimmt Szenen, Quellen, Filter und den Übergang. Stream-Schlüssel werden nie übernommen.",
       "searching": "Suche nach Szenensammlungen…",
       "none": "Auf diesem Computer wurden keine Szenensammlungen von OBS Studio oder Streamlabs gefunden.",
-      "searchFailed": "Szenensammlungen konnten nicht gesucht werden. Versuche es erneut.",
+      "searchFailed": "Szenensammlungen konnten nicht gesucht werden. Versuchen Sie es erneut.",
       "apps": {
         "obs": "OBS Studio",
         "streamlabs": "Streamlabs Desktop"
@@ -1547,10 +1800,11 @@
       "done": "„{name}“ importiert",
       "missing": "Quellen, die eine hier nicht verfügbare App oder Erweiterung brauchen: {count}.",
       "skippedFilters": "Filter ohne Entsprechung, ausgelassen: {count}.",
+      "blockedPages": "Browserquellen mit lokaler Datei, leer gelassen: {count}.",
       "setupFound": "Szenen aus OBS Studio oder Streamlabs gefunden.",
       "setupAction": "Importieren"
     },
-    "profileUnsaved": "Speichere oder verwirf deine Änderungen, um das Profil zu wechseln."
+    "profileUnsaved": "Speichern oder verwerfen Sie Ihre Änderungen, um das Profil zu wechseln."
   },
   "tooltips": {
     "projectors": "Projektor öffnen",
@@ -1576,9 +1830,50 @@
     "upToDate": "Sie haben die neueste Version.",
     "downloading": "Update wird geladen… {percent} %",
     "ready": "Version {version} ist bereit zur Installation.",
+    "installing": "Version {version} wird installiert. Die App startet von selbst neu.",
     "failed": "Updates konnten nicht geprüft werden. Prüfen Sie die Verbindung und versuchen Sie es erneut.",
     "unsupported": "In dieser Version sind keine Updates verfügbar.",
     "check": "Nach Updates suchen",
-    "restart": "Zum Aktualisieren neu starten"
+    "restart": "Zum Aktualisieren neu starten",
+    "available": "Version {version} ist verfügbar.",
+    "download": "Herunterladen",
+    "automatic": "Automatisch aktualisieren",
+    "automaticHint": "Lädt neue Versionen im Hintergrund herunter."
+  },
+  "releaseNotes": {
+    "title": "Neuigkeiten",
+    "done": "Fertig"
+  },
+  "links": {
+    "youtubeTerms": "YouTube-Nutzungsbedingungen",
+    "googlePrivacy": "Google-Datenschutzerklärung",
+    "googlePermissions": "Google-Kontoberechtigungen"
+  },
+  "session": {
+    "updateTitle": "Update erforderlich",
+    "updateDescription": "Diese Version wird nicht mehr unterstützt. Aktualisieren Sie, um Studio weiter zu nutzen. Szenen, Einstellungen und Aufnahmen bleiben erhalten.",
+    "download": "Neueste Version herunterladen",
+    "endedWhileLive": "Sie wurden von einem anderen Gerät aus abgemeldet. Melden Sie sich erneut an. Stream und Aufnahme laufen weiter, bis Sie sie beenden.",
+    "updateWhileLive": "Diese Version wird nicht mehr unterstützt. Aktualisieren Sie nach Stream und Aufnahme."
+  },
+  "menu": {
+    "about": "Über SEENALYZE STUDIO",
+    "whatsNew": "Neuigkeiten",
+    "checkForUpdates": "Nach Updates suchen…",
+    "edit": "Bearbeiten",
+    "view": "Darstellung",
+    "fullScreen": "Vollbild",
+    "window": "Fenster",
+    "help": "Hilfe",
+    "helpAndSupport": "Hilfe und Support",
+    "reportProblem": "Problem melden",
+    "manageAccount": "Konto verwalten",
+    "manageDevices": "Geräte verwalten",
+    "moreApps": "Weitere Seenalyze-Apps",
+    "notices": "Hinweise zu Drittanbietern",
+    "privacy": "Datenschutzerklärung",
+    "terms": "Nutzungsbedingungen",
+    "source": "Quellcode und Lizenzen",
+    "openLogs": "Protokollordner öffnen"
   }
 }

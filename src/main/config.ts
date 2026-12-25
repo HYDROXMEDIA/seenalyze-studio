@@ -6,7 +6,7 @@ import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { app } from "electron";
 
-export interface StudioConfig {
+interface StudioConfig {
   twitchClientId?: string;
   youtubeClientId?: string;
   /** Google "Desktop app" clients issue a non-confidential secret that the token endpoint still expects. */
@@ -24,6 +24,19 @@ export function studioConfig(): StudioConfig {
     path.join(app.isPackaged ? process.resourcesPath : app.getAppPath(), "config", "studio.config.json"),
   ];
   const file = candidates.find((candidate) => existsSync(candidate));
-  cached = file ? (JSON.parse(readFileSync(file, "utf8")) as StudioConfig) : {};
+  cached = file ? readConfig(file) : {};
   return cached;
+}
+
+/** A damaged file leaves the platforms "not set up", which the interface explains, instead of failing every call. */
+function readConfig(file: string): StudioConfig {
+  try {
+    const parsed: unknown = JSON.parse(readFileSync(file, "utf8"));
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) return parsed as StudioConfig;
+    console.error("[config] the app configuration is not an object", file);
+  } catch (error) {
+    // The parser's message can quote the file, which holds client credentials.
+    console.error("[config] could not read the app configuration", file, error instanceof Error ? error.name : "unknown error");
+  }
+  return {};
 }

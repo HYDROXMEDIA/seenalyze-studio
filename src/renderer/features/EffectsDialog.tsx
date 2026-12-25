@@ -21,6 +21,7 @@ import { useTranslations } from "use-intl";
 import type { PropertyDTO } from "../../shared/types";
 import { effectSuitsSource, type EffectDTO, type EffectKind, type EffectList } from "../../shared/video-effects";
 import { useStudio } from "@/store/studio";
+import { LoadFailed } from "@/components/LoadFailed";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/form";
 import {
@@ -43,6 +44,7 @@ import type { MoveDirection } from "@/lib/focus-target";
 import { useMoveFocus } from "@/lib/use-move-focus";
 import { cn } from "@/lib/utils";
 import { PropertyField } from "./SourcePropertiesDialog";
+import { Spinner } from "@/components/Spinner";
 
 const EFFECT_ICONS: Record<EffectKind, LucideIcon> = {
   chromaKey: PipetteIcon,
@@ -129,22 +131,16 @@ function EffectsPanel({ source, onClose }: { source: string; onClose: () => void
         <DialogTitle>{t("title", { name: source })}</DialogTitle>
       </DialogHeader>
       {list === null && loadFailed ? (
-        <div className="grid justify-items-center gap-3 py-6 text-center">
-          <p role="alert" className="text-sm text-destructive">{t("loadFailed")}</p>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              setLoadFailed(false);
-              setLoadAttempt((value) => value + 1);
-            }}
-          >
-            {tc("retry")}
-          </Button>
-        </div>
+        <LoadFailed
+          message={t("loadFailed")}
+          onRetry={() => {
+            setLoadFailed(false);
+            setLoadAttempt((value) => value + 1);
+          }}
+        />
       ) : list === null ? (
         <div className="flex h-40 items-center justify-center">
-          <span className="size-5 animate-spin rounded-full border-2 border-muted border-t-foreground" aria-label={tc("loading")} />
+          <Spinner label={tc("loading")} />
         </div>
       ) : available.length === 0 ? (
         <p className="py-6 text-center text-sm text-muted-foreground">{t("unavailable")}</p>
@@ -184,7 +180,7 @@ function EffectsPanel({ source, onClose }: { source: string; onClose: () => void
                   <li
                     key={effect.name}
                     className={cn(
-                      "flex h-9 items-center gap-2 rounded-md pr-1 pl-2 text-sm transition-colors",
+                      "flex h-9 items-center gap-2 rounded-md ps-2 pe-1 text-sm transition-colors",
                       effect.name === selected ? "bg-accent text-accent-foreground" : "hover:bg-accent/60",
                     )}
                   >
@@ -192,7 +188,7 @@ function EffectsPanel({ source, onClose }: { source: string; onClose: () => void
                       type="button"
                       aria-pressed={effect.name === selected}
                       onClick={() => setSelected(effect.name)}
-                      className="flex min-w-0 flex-1 items-center gap-2 self-stretch rounded-sm text-left outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+                      className="flex min-w-0 flex-1 items-center gap-2 self-stretch rounded-sm text-start outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
                     >
                       <Icon className={cn("size-4 shrink-0 text-muted-foreground", !effect.enabled && "opacity-40")} aria-hidden />
                       <span className={cn("truncate", !effect.enabled && "text-muted-foreground")}>{label}</span>
@@ -265,7 +261,7 @@ function EffectsPanel({ source, onClose }: { source: string; onClose: () => void
             </DialogHeader>
             <DialogFooter>
               <AlertDialogCancel>{tc("cancel")}</AlertDialogCancel>
-              <AlertDialogAction className="bg-red-600 text-white hover:bg-red-700" onClick={() => void apply(() => studio.removeEffect(source, removing.name))}>
+              <AlertDialogAction onClick={() => void apply(() => studio.removeEffect(source, removing.name))}>
                 {tc("remove")}
               </AlertDialogAction>
             </DialogFooter>
@@ -286,12 +282,17 @@ function EffectSettings({ source, effect }: { source: string; effect: string }) 
   const timer = useRef<number | null>(null);
   const updates = useRef<Promise<void>>(Promise.resolve());
   const mounted = useRef(true);
+  // A failed load is not "no settings": it says so and offers a retry.
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
 
   useEffect(() => {
     mounted.current = true;
     let cancelled = false;
     void run(() => studio.getEffectProperties(source, effect)).then((result) => {
-      if (!cancelled) setProperties(result ?? []);
+      if (cancelled) return;
+      if (result) setProperties(result);
+      else setLoadFailed(true);
     });
     return () => {
       cancelled = true;
@@ -302,7 +303,7 @@ function EffectSettings({ source, effect }: { source: string; effect: string }) 
       // Never drop the last change when the dialog closes or another effect is picked.
       if (Object.keys(settings).length > 0) void updates.current.then(() => run(() => studio.updateEffectSettings(source, effect, settings)));
     };
-  }, [source, effect, run]);
+  }, [source, effect, run, loadAttempt]);
 
   const flush = () => {
     if (timer.current !== null) window.clearTimeout(timer.current);
@@ -327,18 +328,29 @@ function EffectSettings({ source, effect }: { source: string; effect: string }) 
     else timer.current = window.setTimeout(flush, 120);
   };
 
+  if (properties === null && loadFailed) {
+    return (
+      <LoadFailed
+        message={t("settingsFailed")}
+        onRetry={() => {
+          setLoadFailed(false);
+          setLoadAttempt((value) => value + 1);
+        }}
+      />
+    );
+  }
   if (properties === null) {
     return (
       <div className="flex h-24 items-center justify-center">
-        <span className="size-5 animate-spin rounded-full border-2 border-muted border-t-foreground" aria-label={tc("loading")} />
+        <Spinner label={tc("loading")} />
       </div>
     );
   }
   if (properties.length === 0) return <p className="py-4 text-sm text-muted-foreground">{t("noSettings")}</p>;
   return (
-    <div className="-mr-2 grid max-h-[55vh] gap-4 overflow-y-auto py-1 pr-2">
+    <div className="-me-2 grid max-h-[55vh] gap-4 overflow-y-auto py-1 pe-2">
       {properties.map((property) => (
-        <PropertyField key={property.name} property={property} onChange={change} onButton={() => undefined} />
+        <PropertyField key={property.name} property={property} onChange={change} />
       ))}
     </div>
   );

@@ -31,6 +31,7 @@ bun test src                # planner + translation coverage tests
 bun run check:multistream      # shared-encoder multistream check against local RTMP receivers (see script header)
 bun run check:responsiveness   # hidden-window check: main thread never blocks, quit is fast, no leftover engine
 bun run check:presets          # renders all overlay presets with demo data; fails on script errors
+bun run check:editing          # hidden-window check of collections, scenes, sources, copy/paste, undo and rename
 bun run check:screen-recording # hidden-window editor check on a generated video: load, save, export (needs ffmpeg)
 bun run build:native           # macOS helpers + preview presenter into bin/ (dev and build run it; skips up-to-date ones)
 bun run dist:mac | dist:win
@@ -49,6 +50,13 @@ bun run dist:mac | dist:win
 - Overlays are untrusted (AI-generated) code. They run only inside the overlay CSP (no external scripts or network except images), and the editor previews them in a sandboxed frame. Insert user content as text (`SEENALYZE.renderSegments` / `textContent`); only `SEENALYZE.platformLogo()` output may use `innerHTML`.
 - To add a Windows engine build, pin its SHA-256 in `native-deps.json` after verifying the archive.
 - Screen recording: only the picker, camera bubble, and built-in recorder pages may use camera/microphone/screen in the renderer (`ScreenRecorder.allowsMedia`); the studio UI never does. Editor pages read files only through `recording-media:` URLs from `media-protocol.ts`. Every editor/recorder IPC handler checks the sender is its own window. Exports go to a temp file and are renamed into place; a failed export never replaces a file.
+
+## Release notes (mandatory)
+Follows the workspace `AGENTS.md` §11c. Every version bump adds release notes in the same change, without being asked.
+- Release list (newest first: version, date, optional `image`): `src/shared/releases.ts`.
+- Text (title and short items, every UI language): `src/renderer/features/releases/text.json` (banner in the same folder).
+- Picture: `default.png` beside the data is used when a release has no `image`. For a custom one, add a 16:9 file (1600×900, PNG, named `<version>.png`) in the same folder and set `image: "<version>.png"`.
+- Window: `ReleaseNotes.tsx` there, also reachable from the updates card. `bun test src` checks the current version has notes.
 
 ## Verification
 Run `bun run typecheck`, `bun run lint`, `bun test src` after changes. Engine/output changes: also `bun run check:multistream` and `bun run check:responsiveness`. Screen-recording changes: `bun run check:screen-recording`; live capture, camera, system audio, and caption model setup need a manual pass (device access or large downloads). Don't drive the user's screen to verify; use the headless checks. Windows behaviour is not yet verified on hardware; say so when reporting.

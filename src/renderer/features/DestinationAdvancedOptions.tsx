@@ -6,6 +6,7 @@ import { AUDIO_BITRATES, PLATFORM_SPECS } from "../../shared/platforms";
 import { ENCODER_PRESETS, type DestinationProfile, type Platform } from "../../shared/types";
 import { Field } from "@/components/ui/form";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/overlays";
+import { rovingKeys } from "@/lib/roving-keys";
 import { cn } from "@/lib/utils";
 import { useStudio } from "@/store/studio";
 
@@ -37,7 +38,7 @@ export function DestinationAdvancedOptions({
         onClick={() => setOpen(!open)}
         className="flex w-fit items-center gap-1 rounded-md text-sm font-medium outline-none hover:text-foreground/80 focus-visible:ring-[3px] focus-visible:ring-ring"
       >
-        <ChevronRightIcon aria-hidden className={cn("size-4 transition-transform", open && "rotate-90")} />
+        <ChevronRightIcon aria-hidden className={cn("size-4 transition-transform", open ? "rotate-90" : "rtl:rotate-180")} />
         {t("title")}
       </button>
       {open && (
@@ -84,13 +85,14 @@ export function DestinationAdvancedOptions({
             <span className="text-sm font-medium" id={`${panelId}-preset`}>
               {t("preset")}
             </span>
-            <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-labelledby={`${panelId}-preset`}>
+            <div className="grid grid-cols-3 gap-2" role="radiogroup" onKeyDown={rovingKeys} aria-labelledby={`${panelId}-preset`}>
               {ENCODER_PRESETS.map((option) => (
                 <button
                   key={option}
                   type="button"
                   role="radio"
                   aria-checked={preset === option}
+                  tabIndex={preset === option ? 0 : -1}
                   disabled={!presetSupported}
                   onClick={() => onChange({ ...profile, encoderPreset: option })}
                   className={cn(

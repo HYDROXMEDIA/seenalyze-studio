@@ -12,7 +12,7 @@ import { acquireInputHook, releaseInputHook, uIOhook } from "./input-hook";
 const IS_MAC = process.platform === "darwin";
 const MAC_ACCESSIBILITY_SETTINGS = "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility";
 
-export interface HotkeyTargets {
+interface HotkeyTargets {
   /** A one-shot action's combo was pressed. */
   trigger(action: string): void;
   /** A held action's key went down or up. */

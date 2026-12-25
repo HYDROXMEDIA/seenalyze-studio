@@ -64,7 +64,11 @@ function saveSettings(patch) {
   }
 }
 
-const init = await api.init();
+// A failure here must still close the picker: it covers the whole screen.
+const init = await api.init().catch((error) => {
+  console.error('[capture] picker could not start', error);
+  return null;
+});
 if (!init) {
   api.cancel();
   throw new Error('Recording picker unavailable');
@@ -132,8 +136,9 @@ async function unlockDeviceNames() {
   try {
     const stream = await navigator.mediaDevices.getUserMedia(request);
     stream.getTracks().forEach((track) => track.stop());
-  } catch {
+  } catch (error) {
     // Access was declined; the menus still offer Off and Default.
+    console.warn('Device access was not granted', error.name);
   }
   await Promise.all([loadMicrophones(), loadCameras()]);
 }

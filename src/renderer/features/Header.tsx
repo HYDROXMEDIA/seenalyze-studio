@@ -28,7 +28,7 @@ export function Header() {
     <header className="app-drag app-titlebar flex shrink-0 items-center gap-3 border-b px-4">
       <img src={appIcon} alt="" className="size-6 shrink-0 rounded-md" draggable={false} />
       <h1 className="truncate text-sm font-semibold max-[900px]:sr-only">{t("appName")}</h1>
-      <div className="ml-2 flex shrink-0 items-center gap-2">
+      <div className="ms-2 flex shrink-0 items-center gap-2">
         {live && (
           <span className="flex items-center gap-1.5 rounded-md bg-live px-2 py-0.5 text-xs font-semibold text-white">
             <span className="size-1.5 rounded-full bg-white" aria-hidden />
@@ -44,7 +44,7 @@ export function Header() {
         )}
       </div>
       {/* Narrow windows: header buttons drop their labels (kept for screen readers) and the stats get shorter. */}
-      <div className="ml-auto flex shrink-0 items-center gap-4 text-xs text-muted-foreground max-[1100px]:gap-2 tabular-nums">
+      <div className="ms-auto flex shrink-0 items-center gap-4 text-xs text-muted-foreground max-[1100px]:gap-2 tabular-nums">
         <StatsButton />
         {view === "studio" && <StudioModeControls />}
         {view === "studio" &&

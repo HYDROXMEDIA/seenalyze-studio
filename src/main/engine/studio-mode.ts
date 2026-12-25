@@ -9,7 +9,7 @@ import type { DisplayContent } from "./preview";
 import type { ITransition, OSN } from "./osn";
 import type { SceneGraph } from "./scenes";
 
-export const STUDIO_PREVIEW_SOURCE = "seenalyze-studio-preview";
+const STUDIO_PREVIEW_SOURCE = "seenalyze-studio-preview";
 
 export class StudioPreview {
   private transition: ITransition | null = null;

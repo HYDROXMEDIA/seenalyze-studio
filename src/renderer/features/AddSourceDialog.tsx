@@ -6,6 +6,7 @@ import { PermissionDialog } from "@/components/PermissionDialog";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/form";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/overlays";
+import { rovingKeys } from "@/lib/roving-keys";
 import { errorCode, studio } from "@/lib/studio";
 import { cn } from "@/lib/utils";
 import { useAction } from "@/lib/use-action";
@@ -96,15 +97,7 @@ function AddSourceForm({ scene, onClose, onAdded }: { scene: string; onClose: ()
         <Button variant={reuse ? "outline" : "secondary"} aria-pressed={!reuse} onClick={() => setReuse(false)}>{t("createNew")}</Button>
         <Button variant={reuse ? "secondary" : "outline"} aria-pressed={reuse} onClick={() => setReuse(true)}>{t("useExisting")}</Button>
       </div>
-      {!reuse && <div className="grid max-h-[42vh] grid-cols-2 gap-2 overflow-y-auto sm:grid-cols-5" role="radiogroup" aria-label={t("type")}
-        onKeyDown={(event) => {
-          const offset = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0;
-          if (!offset || !selectedKind) return;
-          event.preventDefault();
-          const next = (kinds.indexOf(selectedKind) + offset + kinds.length) % kinds.length;
-          setKind(kinds[next]);
-          (event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="radio"]')[next])?.focus();
-        }}>
+      {!reuse && <div className="grid max-h-[42vh] grid-cols-2 gap-2 overflow-y-auto sm:grid-cols-5" role="radiogroup" aria-label={t("type")} onKeyDown={rovingKeys}>
         {kinds.map((entry) => {
           const selected = entry === selectedKind;
           return (

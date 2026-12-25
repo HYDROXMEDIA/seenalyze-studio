@@ -8,13 +8,13 @@
 
 import type { DestinationConfig, DestinationProfile } from "./types";
 
-export interface EncoderGroup {
+interface EncoderGroup {
   index: number;
   profile: DestinationProfile;
   destinationIds: string[];
 }
 
-export interface EncoderPlan {
+interface EncoderPlan {
   groups: EncoderGroup[];
   /** Destination id -> group index. */
   assignment: Record<string, number>;

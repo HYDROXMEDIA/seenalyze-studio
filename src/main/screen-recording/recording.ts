@@ -36,9 +36,9 @@ export function cameraPath(videoPath: string): string {
 
 export type RecordingFailure = 'start' | 'stopped' | 'partial';
 // A recording that started, but differently than chosen; the user is told so it is no surprise later.
-export type RecordingNotice = 'savedToMovies' | 'noCamera' | 'noMicrophone';
+export type RecordingNotice = 'savedToMovies' | 'noCamera' | 'noMicrophone' | 'preferencesUnreadable';
 
-export type RecordingDependencies = {
+type RecordingDependencies = {
   log: (line: string) => void;
   onSaved: (filePath: string) => Promise<void>;
   onStateChange: (recording: boolean) => void;
@@ -82,6 +82,8 @@ const NATIVE_START_TIMEOUT_MS = 10000;
 const SHUTDOWN_TIMEOUT_MS = 8000;
 // How long the built-in recorder may take to hand over its last data after stop.
 const STOP_TIMEOUT_MS = 15000;
+// The Mac recorder also closes the video file, which takes longer for a long recording; ending it early loses the video.
+const NATIVE_STOP_TIMEOUT_MS = 90000;
 
 function completion(): { completion: Promise<void>; complete: () => void } {
   let complete!: () => void;
@@ -145,6 +147,12 @@ export class RecordingController {
     this.starting = starting;
     try {
       return await starting;
+    } catch (error) {
+      // The picker is already closed, so an unexpected failure is reported like any other failed start.
+      this.deps.log(`Screen recording could not start: ${error instanceof Error ? error.message : String(error)}`);
+      this.deps.facecam.close();
+      if (!this.shuttingDown) this.deps.onFailed('start');
+      return false;
     } finally {
       if (this.starting === starting) this.starting = null;
     }
@@ -286,6 +294,10 @@ export class RecordingController {
             // A late message must not close the bubble of a newer recording.
             if (this.native === session && !session.ended) this.deps.facecam.close();
           } else if (camera !== null && !session.ended) this.deps.facecam.open(camera, request.rect);
+        },
+        onMicrophoneFailed: () => {
+          this.deps.log('Microphone unavailable; recording without it');
+          this.deps.onNotice('noMicrophone');
         },
         onInputAccess: (clicks) => {
           if (!clicks) this.deps.log('Clicks and keys are not visible to the recorder; only pointer movement is saved');
@@ -464,6 +476,13 @@ export class RecordingController {
       if (native.stopping) return;
       native.stopping = true;
       native.capture.send('stop');
+      // A hung recorder never answers; end it rather than staying in the recording state for good. Once the video
+      // is written it is left alone: joining the sound tracks of a long recording takes its time.
+      setTimeout(() => {
+        if (this.native !== native || native.ended || native.capture.written) return;
+        this.deps.log('The recorder did not stop; ending it');
+        native.capture.kill();
+      }, NATIVE_STOP_TIMEOUT_MS);
       return;
     }
     const session = this.session;
@@ -490,7 +509,15 @@ export class RecordingController {
     // A write that failed is the reason we are here; it was already reported through `reason`.
     await session.writing.catch(() => undefined);
     // What the built-in recorder wrote so far plays on its own, so it is kept and opened instead of deleted.
-    const size = session.filePath === null ? 0 : (await fs.stat(session.filePath).catch(() => null))?.size ?? 0;
+    // Only a file that is missing or really empty is thrown away; one that cannot be checked is kept.
+    const size = session.filePath === null ? 0 : await fs.stat(session.filePath).then(
+      (stat) => stat.size,
+      (error: NodeJS.ErrnoException) => {
+        if (error.code === 'ENOENT') return 0;
+        this.deps.log(`The unfinished recording could not be checked: ${error.code ?? error.message}`);
+        return 1;
+      }
+    );
     if (session.filePath !== null && size > 0) {
       if (!this.shuttingDown) this.deps.onFailed('partial');
       const filePath = session.filePath;

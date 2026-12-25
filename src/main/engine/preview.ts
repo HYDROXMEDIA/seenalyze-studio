@@ -30,7 +30,7 @@ export interface PreviewResult {
 /** What a display shows: the program output, or one engine source by its engine name. */
 export type DisplayContent = { kind: "program" } | { kind: "source"; source: string };
 
-export class PreviewHost {
+class PreviewHost {
   private created = false;
   private size: { width: number; height: number } | null = null;
   private windowKey = "";

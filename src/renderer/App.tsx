@@ -13,10 +13,13 @@ import {
   DialogFooter,
   DialogHeader,
 } from "@/components/ui/overlays";
+import { ReleaseNotesAfterUpdate } from "@/features/releases/ReleaseNotes";
+import { InstallingUpdate } from "@/features/updates/InstallingUpdate";
 import { ChatPanel } from "@/features/ChatPanel";
 import { ControlsDock } from "@/features/ControlsDock";
 import { DestinationsDock } from "@/features/DestinationsDock";
 import { Header } from "@/features/Header";
+import { MenuCommands } from "@/features/MenuCommands";
 import { MixerDock } from "@/features/MixerDock";
 import { Preview } from "@/features/Preview";
 import { ScenesDock } from "@/features/ScenesDock";
@@ -31,10 +34,14 @@ import { useDarkMode } from "@/lib/theme";
 import { useCanvasUndo } from "@/lib/use-canvas-undo";
 import { useChat } from "@/store/chat";
 import { useStudio } from "@/store/studio";
+import { Spinner } from "@/components/Spinner";
 
 export function App() {
   const t = useTranslations();
-  const snapshot = useStudio((state) => state.snapshot);
+  // Only these values: while streaming the snapshot changes every second, and the whole app must not re-render with it.
+  const hasSnapshot = useStudio((state) => state.snapshot !== null);
+  const ready = useStudio((state) => state.snapshot?.ready ?? false);
+  const engineErrorKey = useStudio((state) => state.snapshot?.engineErrorKey);
   const view = useStudio((state) => state.view);
   const chatOpen = useChat((state) => state.open);
   const applyChat = useChat((state) => state.apply);
@@ -98,7 +105,7 @@ export function App() {
       <SignInGate>
         <StudioKeyboard />
         <Header />
-        {!snapshot && loadFailed ? (
+        {!hasSnapshot && loadFailed ? (
           <div role="alert" className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
             <UnplugIcon aria-hidden className="size-16 text-muted-foreground" strokeWidth={1.5} />
             <h2 className="text-xl font-bold">{t("engine.failedTitle")}</h2>
@@ -112,16 +119,16 @@ export function App() {
               {t("common.retry")}
             </Button>
           </div>
-        ) : !snapshot || (!snapshot.ready && !snapshot.engineErrorKey) ? (
+        ) : !hasSnapshot || (!ready && !engineErrorKey) ? (
           <div className="flex flex-1 items-center justify-center">
-            <span className="size-6 animate-spin rounded-full border-2 border-muted border-t-foreground" aria-label={t("common.loading")} />
+            <Spinner label={t("common.loading")} className="size-6" />
           </div>
-        ) : snapshot.engineErrorKey ? (
-          <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
+        ) : engineErrorKey ? (
+          <div role="alert" className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
             <UnplugIcon aria-hidden className="size-16 text-muted-foreground" strokeWidth={1.5} />
             <h2 className="text-xl font-bold">{t("engine.failedTitle")}</h2>
             <p className="max-w-md text-sm text-muted-foreground">
-              {t.has(snapshot.engineErrorKey) ? t(snapshot.engineErrorKey) : t("errors.codes.engine-init-failed")}
+              {t.has(engineErrorKey) ? t(engineErrorKey) : t("errors.codes.engine-init-failed")}
             </p>
             <Button
               disabled={restarting}
@@ -161,6 +168,7 @@ export function App() {
           </main>
         )}
         <SetupWizard />
+        <ReleaseNotesAfterUpdate />
       </SignInGate>
 
       <AlertDialog open={quitRequested} onOpenChange={setQuitRequested}>
@@ -186,6 +194,8 @@ export function App() {
           </AlertDialogContent>
         )}
       </AlertDialog>
+      <MenuCommands />
+      <InstallingUpdate />
       <Toaster position="bottom-right" theme={dark ? "dark" : "light"} richColors closeButton />
     </div>
   );

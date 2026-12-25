@@ -87,7 +87,7 @@ export function ScenesDock() {
               void run(() => studio.setActiveScene(scene.name));
             }}
           >
-            <span className="min-w-0 flex-1 truncate">{scene.name}</span>
+            <span dir="auto" className="min-w-0 flex-1 truncate text-start rtl:text-right" title={scene.name}>{scene.name}</span>
             {scene.name === programScene && (
               <span role="img" aria-label={t("onProgram")} title={t("onProgram")} className="size-2 shrink-0 rounded-full bg-live" />
             )}

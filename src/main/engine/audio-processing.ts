@@ -35,7 +35,7 @@ const CLEANUP_PREFIX = "seenalyze-cleanup-";
 const DEFAULT_DEVICE = "default";
 
 /** Result of a device lookup for a muted microphone whose device is closed. */
-export interface ClosedDevice {
+interface ClosedDevice {
   closed: true;
   current: string;
 }

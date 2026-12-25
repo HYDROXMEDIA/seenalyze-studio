@@ -21,9 +21,9 @@ export function Dock({
   useFocusRescue(sectionRef);
   return (
     <section ref={sectionRef} className={cn("flex min-h-0 min-w-0 flex-col rounded-xl border bg-card", className)} aria-label={title}>
-      <header className="flex h-10 shrink-0 items-center justify-between gap-2 border-b px-3">
-        <h2 className="min-w-0 truncate text-sm font-semibold">{title}</h2>
-        <div className="flex shrink-0 items-center gap-1">{actions}</div>
+      <header className="flex h-10 shrink-0 items-center justify-between gap-1 border-b ps-3 pe-1.5">
+        <h2 className="min-w-0 truncate text-sm font-semibold" title={title}>{title}</h2>
+        <div className="flex shrink-0 items-center">{actions}</div>
       </header>
       <div className={cn("min-h-0 flex-1 overflow-x-hidden overflow-y-auto", !fitContent && "[contain:size]")}>{children}</div>
     </section>

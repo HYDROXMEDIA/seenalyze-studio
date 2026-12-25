@@ -16,11 +16,16 @@ export type ChatAccount =
   | ({ platform: "twitch" } & TwitchAccount & { login?: string })
   | ({ platform: "youtube" } & YouTubeAccount);
 
+/** `replayed`: it happened before chat connected, so it counts but is not announced as new. */
+type StreamEventListener = (event: StreamEvent, replayed: boolean) => void;
+
 interface Deps {
   accounts: () => ChatAccount[];
   twitchLogin: (account: TwitchAccount) => Promise<string>;
   /** Chat of the YouTube broadcast the studio streams into for this account, if known. */
   youtubeChatId: (accountId: string) => string | undefined;
+  /** The studio is streaming to YouTube, or preparing to: chat looks for the broadcast often only then. */
+  youtubeStreaming: () => boolean;
   emit: (event: ChatEvent) => void;
 }
 
@@ -32,7 +37,7 @@ export class ChatHub {
   private flushTimer: NodeJS.Timeout | null = null;
   private panelActive = false;
   private readonly listeners = new Set<(event: ChatEvent) => void>();
-  private readonly streamListeners = new Set<(event: StreamEvent) => void>();
+  private readonly streamListeners = new Set<StreamEventListener>();
   private readonly seenEvents = new Set<string>();
 
   constructor(private readonly deps: Deps) {}
@@ -61,7 +66,7 @@ export class ChatHub {
   }
 
   /** Stream events (subs, cheers, Super Chats…) derived from chat. Does not keep chat connected by itself. */
-  onStreamEvent(listener: (event: StreamEvent) => void): () => void {
+  onStreamEvent(listener: StreamEventListener): () => void {
     this.streamListeners.add(listener);
     return () => this.streamListeners.delete(listener);
   }
@@ -79,7 +84,8 @@ export class ChatHub {
       source.stop();
       this.sources.delete(id);
       this.statuses.delete(id);
-      this.history = this.history.filter((message) => message.accountId !== id);
+      // Chat closes when nothing shows it; its messages go only from what is still on screen then.
+      this.clearAccount(id);
     }
     for (const account of accounts) {
       if (this.sources.has(account.id)) continue;
@@ -111,7 +117,7 @@ export class ChatHub {
     return new YouTubeChat(() => {
       const current = this.deps.accounts().find((entry) => entry.id === account.id);
       return current?.platform === "youtube" ? current : undefined;
-    }, sink, () => this.deps.youtubeChatId(account.id));
+    }, sink, () => this.deps.youtubeChatId(account.id), () => this.deps.youtubeStreaming());
   }
 
   private sinkFor(accountId: string, platform: Platform): ChatSink {
@@ -127,22 +133,16 @@ export class ChatHub {
         this.publish({ type: "remove", ids });
       },
       removeAuthor: (authorId) => {
-        const keep = (message: ChatMessage) => !(message.platform === platform && message.authorId === authorId);
-        this.history = this.history.filter(keep);
-        this.pending = this.pending.filter(keep);
-        this.publish({ type: "removeAuthor", platform, authorId });
+        const ids = this.dropMessages((message) => message.platform === platform && message.authorId === authorId);
+        this.publish({ type: "removeAuthor", platform, authorId, ids });
       },
-      clear: () => {
-        this.history = this.history.filter((message) => message.accountId !== accountId);
-        this.pending = this.pending.filter((message) => message.accountId !== accountId);
-        this.publish({ type: "clear", accountId });
-      },
-      event: (event) => {
+      clear: () => this.clearAccount(accountId),
+      event: (event, replayed = false) => {
         // Chat history replays after reconnects; announce each event once.
         if (this.seenEvents.has(event.id)) return;
         this.seenEvents.add(event.id);
         if (this.seenEvents.size > 2000) this.seenEvents.delete(this.seenEvents.values().next().value as string);
-        for (const listener of this.streamListeners) listener(event);
+        for (const listener of this.streamListeners) listener(event, replayed);
       },
       status: ({ state, errorKey }) => {
         const current = this.statuses.get(accountId);
@@ -151,6 +151,18 @@ export class ChatHub {
         this.emitSources();
       },
     };
+  }
+
+  private clearAccount(accountId: string): void {
+    this.publish({ type: "clear", accountId, ids: this.dropMessages((message) => message.accountId === accountId) });
+  }
+
+  /** Forgets matching messages; returns the ids of those that were already shown. */
+  private dropMessages(matches: (message: ChatMessage) => boolean): string[] {
+    const ids = this.history.filter(matches).map((message) => message.id);
+    this.history = this.history.filter((message) => !matches(message));
+    this.pending = this.pending.filter((message) => !matches(message));
+    return ids;
   }
 
   private scheduleFlush(): void {

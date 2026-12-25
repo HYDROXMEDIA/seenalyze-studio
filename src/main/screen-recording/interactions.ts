@@ -7,7 +7,7 @@ import { interactionLogPath, prepareRecordingData } from './recording-data';
 // editor can plan zooms and redraw the pointer afterwards. Only positions,
 // button presses, scrolling, the moments keys were typed, and shortcut combos
 // (like ⌘⇧S) are kept; never which keys were typed.
-export type InteractionLog = {
+type InteractionLog = {
   version: 2;
   // Captured area in global points; positions below are normalized to it (0..1).
   rect: { x: number; y: number; width: number; height: number };
@@ -79,20 +79,14 @@ export class InteractionRecorder {
     if (this.startedAt !== 0) return;
     this.startedAt = Date.now();
     this.external = external;
-    if (this.cameraLayout) {
+    // One timer for both: the camera bubble is followed on every path, the pointer only when this app samples it.
+    if (this.cameraLayout || !external) {
       this.timer = setInterval(() => {
-        if (this.pausedAt !== null) return;
-        const layout = this.cameraLayout?.();
-        if (!layout) return;
-        const rows = this.log.cameraLayouts ??= [];
-        const last = rows[rows.length - 1];
-        if (last && last[1] === layout.x && last[2] === layout.y && last[3] === layout.size) return;
-        rows.push([Date.now() - this.startedAt - this.pausedTotal, layout.x, layout.y, layout.size]);
+        this.sampleCamera();
+        if (!external) this.sample();
       }, SAMPLE_INTERVAL_MS);
     }
     if (external) return;
-    if (this.timer !== null) clearInterval(this.timer);
-    this.timer = setInterval(() => this.sample(), SAMPLE_INTERVAL_MS);
     this.sample();
     try {
       uIOhook.on('mousedown', this.onMouseDown);
@@ -177,6 +171,16 @@ export class InteractionRecorder {
     this.log.keys.sort((a, b) => a - b);
     await prepareRecordingData(videoPath);
     await fs.writeFile(interactionLogPath(videoPath), JSON.stringify(this.log));
+  }
+
+  private sampleCamera(): void {
+    if (this.pausedAt !== null) return;
+    const layout = this.cameraLayout?.();
+    if (!layout) return;
+    const rows = this.log.cameraLayouts ??= [];
+    const last = rows[rows.length - 1];
+    if (last && last[1] === layout.x && last[2] === layout.y && last[3] === layout.size) return;
+    rows.push([Date.now() - this.startedAt - this.pausedTotal, layout.x, layout.y, layout.size]);
   }
 
   private now(): number | null {

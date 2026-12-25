@@ -4,7 +4,7 @@ import { studio } from "@/lib/studio";
 import { shareUnchanged } from "./share-snapshot";
 import type { AudioLevel, EngineStats, StudioSnapshot } from "../../shared/types";
 
-export type View = "studio" | "settings" | "overlays";
+type View = "studio" | "settings" | "overlays";
 
 interface StudioStore {
   view: View;

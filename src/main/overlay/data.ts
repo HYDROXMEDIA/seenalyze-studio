@@ -7,7 +7,7 @@ import type { ChatMessage } from "../../shared/types";
 import type { ChatAccount, ChatHub } from "../chat/hub";
 import { TwitchEventSub, type EventSubState } from "../chat/twitch-eventsub";
 import { twitchLiveStats } from "../platforms/twitch";
-import { youtubeLiveStats, youtubeSubscriberCount } from "../platforms/youtube";
+import { youtubeLiveStats, youtubeSubscriberCount, type YouTubeAccount, type YouTubeLiveStats } from "../platforms/youtube";
 
 export type OverlayFeedMessage =
   | { type: "chat"; messages: ChatMessage[] }
@@ -17,8 +17,10 @@ export type OverlayFeedMessage =
 
 const STATS_INTERVAL_MS = 30_000;
 const CHANNEL_STATS_INTERVAL_MS = 5 * 60_000;
+/** YouTube requests count against a daily quota shared by all users: idle statistics are read this rarely. */
+const YOUTUBE_IDLE_INTERVAL_MS = 5 * 60_000;
 
-export interface DataSourceStatus {
+interface DataSourceStatus {
   twitchFollows: EventSubState | "unavailable";
 }
 
@@ -29,7 +31,9 @@ export class StreamDataHub {
   private readonly eventSubs = new Map<string, TwitchEventSub>();
   private eventSubState: EventSubState | "unavailable" = "unavailable";
   private statsTimer: NodeJS.Timeout | null = null;
-  private lastChannelStats = 0;
+  /** Last answer per YouTube account, reused between the slow idle reads. */
+  private readonly youtubeReads = new Map<string, { at: number; stats: YouTubeLiveStats }>();
+  private readonly subscriberReads = new Map<string, number>();
   private stats: StreamStats = { viewers: { total: 0 }, sessionFollows: 0, sessionSubs: 0, sessionBits: 0, live: false };
   private superChatTotals = new Map<string, number>();
 
@@ -37,6 +41,8 @@ export class StreamDataHub {
     private readonly chat: ChatHub,
     private readonly accounts: () => ChatAccount[],
     private readonly onStatus: (status: DataSourceStatus) => void,
+    /** The studio is streaming to YouTube, or preparing to. */
+    private readonly youtubeStreaming: () => boolean,
   ) {}
 
   get currentStats(): StreamStats {
@@ -79,9 +85,9 @@ export class StreamDataHub {
   private start(): void {
     this.releaseChat = this.chat.subscribe((event) => {
       if (event.type === "messages") this.broadcast({ type: "chat", messages: event.messages });
-      else if (event.type === "remove") this.broadcast({ type: "chatRemove", ids: event.ids });
+      else if (event.type !== "sources" && event.ids.length > 0) this.broadcast({ type: "chatRemove", ids: event.ids });
     });
-    this.releaseEvents = this.chat.onStreamEvent((event) => this.onEvent(event));
+    this.releaseEvents = this.chat.onStreamEvent((event, replayed) => this.onEvent(event, replayed));
     this.startSources();
   }
 
@@ -94,6 +100,10 @@ export class StreamDataHub {
   }
 
   private startSources(): void {
+    // Counts of a disconnected channel must not stay on screen.
+    const platforms = new Set(this.accounts().map((account) => account.platform));
+    if (!platforms.has("twitch")) this.stats = { ...this.stats, followers: undefined };
+    if (!platforms.has("youtube")) this.stats = { ...this.stats, subscribers: undefined };
     for (const account of this.accounts()) {
       if (account.platform !== "twitch") continue;
       const eventSub = new TwitchEventSub(account, (event) => this.onEvent(event), (state) => {
@@ -104,7 +114,8 @@ export class StreamDataHub {
       eventSub.start();
     }
     if (this.eventSubs.size === 0) this.eventSubState = "unavailable";
-    this.lastChannelStats = 0;
+    this.youtubeReads.clear();
+    this.subscriberReads.clear();
     void this.pollStats();
     this.statsTimer = setInterval(() => void this.pollStats(), STATS_INTERVAL_MS);
   }
@@ -116,7 +127,7 @@ export class StreamDataHub {
     this.statsTimer = null;
   }
 
-  private onEvent(event: StreamEvent): void {
+  private onEvent(event: StreamEvent, replayed = false): void {
     const stats = { ...this.stats };
     switch (event.type) {
       case "follow":
@@ -143,7 +154,7 @@ export class StreamDataHub {
         break;
     }
     this.stats = stats;
-    this.broadcast({ type: "event", event });
+    if (!replayed) this.broadcast({ type: "event", event });
     this.broadcast({ type: "stats", stats });
   }
 
@@ -152,13 +163,11 @@ export class StreamDataHub {
     if (!event.amount || !event.amountLabel) return this.stats.sessionSuperChatTotalLabel;
     const symbol = event.amountLabel.replace(/[\d.,\s]/gu, "") || "$";
     this.superChatTotals.set(symbol, (this.superChatTotals.get(symbol) ?? 0) + event.amount);
-    return [...this.superChatTotals.entries()].map(([currency, total]) => `${currency}${total.toFixed(2)}`).join(" · ");
+    return [...this.superChatTotals.entries()].map(([currency, total]) => `${currency}${/\p{L}$/u.test(currency) ? " " : ""}${total.toFixed(2)}`).join(" · ");
   }
 
   private async pollStats(): Promise<void> {
     const accounts = this.accounts();
-    const includeChannel = Date.now() - this.lastChannelStats > CHANNEL_STATS_INTERVAL_MS;
-    if (includeChannel) this.lastChannelStats = Date.now();
     const viewers: StreamStats["viewers"] = { total: 0 };
     let live = false;
     let startedAt: number | undefined;
@@ -175,11 +184,14 @@ export class StreamDataHub {
             if (result.live) live = true;
             if (result.startedAt) startedAt = Math.min(startedAt ?? Infinity, Date.parse(result.startedAt));
           } else {
-            const result = await youtubeLiveStats(account);
+            const result = await this.youtubeStats(account);
             viewers.youtube = (viewers.youtube ?? 0) + result.viewers;
             if (result.live) live = true;
             if (result.startedAt) startedAt = Math.min(startedAt ?? Infinity, Date.parse(result.startedAt));
-            if (includeChannel) subscribers = (await youtubeSubscriberCount(account)) ?? subscribers;
+            if (Date.now() - (this.subscriberReads.get(account.id) ?? 0) >= CHANNEL_STATS_INTERVAL_MS) {
+              this.subscriberReads.set(account.id, Date.now());
+              subscribers = (await youtubeSubscriberCount(account)) ?? subscribers;
+            }
           }
         } catch (error) {
           console.warn(`[overlay-data] ${account.platform} stats unavailable`, error instanceof Error ? error.message : error);
@@ -196,6 +208,16 @@ export class StreamDataHub {
       uptimeSeconds: startedAt !== undefined && Number.isFinite(startedAt) ? Math.max(0, Math.round((Date.now() - startedAt) / 1000)) : undefined,
     };
     this.broadcast({ type: "stats", stats: this.stats });
+  }
+
+  private async youtubeStats(account: YouTubeAccount): Promise<YouTubeLiveStats> {
+    const last = this.youtubeReads.get(account.id);
+    if (last && !this.youtubeStreaming() && Date.now() - last.at < YOUTUBE_IDLE_INTERVAL_MS) return last.stats;
+    // Recorded before the request, so a failing channel is not asked again at every tick while idle.
+    this.youtubeReads.set(account.id, { at: Date.now(), stats: last?.stats ?? { live: false, viewers: 0 } });
+    const stats = await youtubeLiveStats(account);
+    this.youtubeReads.set(account.id, { at: Date.now(), stats });
+    return stats;
   }
 
   private broadcast(message: OverlayFeedMessage): void {

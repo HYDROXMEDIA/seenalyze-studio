@@ -19,7 +19,7 @@ const MAX_CELLS = 10;
 const FULLSCREEN_SWITCH_TIMEOUT_MS = 1500;
 const TEARDOWN_TIMEOUT_MS = 2000;
 
-export interface ProjectorContext {
+interface ProjectorContext {
   /** The engine runs and its state is known. */
   ready: boolean;
   studioMode: boolean;

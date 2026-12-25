@@ -68,7 +68,7 @@ const SCREEN_JS = `${ANIMATION_SCRIPT}
   sync(S.settings); S.onSettings(sync);
   const chat = document.getElementById("chat");
   S.onChat((m) => {
-    const row = document.createElement("div"); row.className = "msg sz-in";
+    const row = document.createElement("div"); row.className = "msg sz-in"; row.dataset.id = m.id;
     const logo = document.createElement("span"); logo.innerHTML = S.platformLogo(m.platform);
     const body = document.createElement("span");
     const name = document.createElement("b"); name.textContent = m.authorName;
@@ -76,6 +76,7 @@ const SCREEN_JS = `${ANIMATION_SCRIPT}
     row.append(logo, body); chat.append(row);
     while (chat.children.length > 4) chat.firstElementChild.remove();
   });
+  S.onChatRemove((ids) => { for (const row of [...chat.children]) if (ids.includes(row.dataset.id)) row.remove(); });
 })();
 `;
 
@@ -161,14 +162,14 @@ body{font-family:var(--s-font);color:var(--s-textColor)}
 .hidden .card{animation:unwipe calc(var(--s-duration) * .7) ease-in both}.hidden .bar{animation:shrink calc(var(--s-duration) * .7) ease-in calc(var(--s-duration) * .5) both}
 @keyframes grow{from{transform:scaleY(0)}}@keyframes shrink{to{transform:scaleY(0)}}
 @keyframes wipe{to{clip-path:inset(0 0 0 0)}}@keyframes unwipe{from{clip-path:inset(0 0 0 0)}to{clip-path:inset(0 100% 0 0)}}
-</style><div class="wrap" id="wrap"><div class="bar"></div><div class="card"><div class="name" id="name"></div><div class="role" id="role"></div></div></div>
+</style><div class="wrap sz-in" id="wrap"><div class="bar"></div><div class="card"><div class="name" id="name"></div><div class="role" id="role"></div></div></div>
 <script>${ANIMATION_SCRIPT}
 (() => {
   const S = SEENALYZE;
   const wrap = document.getElementById("wrap");
   const sync = (s) => { document.getElementById("name").textContent = s.name; document.getElementById("role").textContent = s.role; };
   sync(S.settings); S.onSettings(sync);
-  const replay = () => { wrap.classList.remove("hidden"); for (const el of wrap.children) { el.style.animation = "none"; void el.offsetWidth; el.style.animation = ""; } };
+  const replay = () => { wrap.classList.remove("hidden"); for (const el of [wrap, ...wrap.children]) { el.style.animation = "none"; void el.offsetWidth; el.style.animation = ""; } };
   let timer = null;
   const schedule = () => {
     clearTimeout(timer);
@@ -264,8 +265,11 @@ body{font-family:var(--s-font);font-size:var(--s-fontSize);color:var(--s-textCol
   const build = () => {
     document.getElementById("badge").textContent = S.settings.badge;
     track.replaceChildren();
-    for (let i = 0; i < 2; i += 1) { const span = document.createElement("span"); span.textContent = S.settings.message; track.append(span); }
+    const append = () => { const span = document.createElement("span"); span.textContent = S.settings.message; track.append(span); };
+    append();
     const width = track.firstElementChild.getBoundingClientRect().width;
+    // Enough copies to cover the band while one scrolls out, so a short message leaves no blank stretch.
+    for (let i = width > 0 ? Math.ceil(window.innerWidth / width) : 1; i > 0; i -= 1) append();
     if (animation) animation.cancel();
     animation = track.animate([{ transform: "translateX(0)" }, { transform: "translateX(" + -width + "px)" }],
       { duration: (width / Math.max(10, Number(S.settings.speed) || 90)) * 1000, iterations: Infinity });

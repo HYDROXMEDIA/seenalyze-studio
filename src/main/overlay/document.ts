@@ -4,7 +4,11 @@
 import { resolveValues, settingsToCss, type OverlayDefinition } from "../../shared/overlays";
 import { overlayRuntime } from "./runtime";
 
-const BASE_CSS = "html,body{margin:0;padding:0;background:transparent;overflow:hidden;width:100%;height:100%}";
+// The last rule keeps the exit animation when "Entrance: None" is chosen: overlays saved earlier carry CSS
+// that switched it off too, so their first alert never ended and no later one showed.
+const BASE_CSS =
+  "html,body{margin:0;padding:0;background:transparent;overflow:hidden;width:100%;height:100%}" +
+  'body[data-enter="none"] .sz-in.sz-out{animation:sz-out calc(var(--s-duration,450ms) * .8) ease-in both}';
 
 /** Content policy for overlay documents: no external code, no external requests except images. */
 export const OVERLAY_CSP =

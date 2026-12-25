@@ -53,6 +53,16 @@ describe("overlay library loading", () => {
     expect(library.replaceDesign(ID_A, { name: "New", html: "<b></b>", fields }).values).toEqual({ label: "Hello" });
   });
 
+  test("a preset overlay takes the preset's current code and keeps the user's settings", () => {
+    const stored = { id: ID_A, html: "<p>old</p>", fields, values: { label: "Mine" }, origin: "preset", presetId: "timer-uptime" };
+    writeOverlay(`${ID_A}.json`, stored);
+    writeOverlay(`${ID_B}.json`, { ...stored, id: ID_B, origin: "ai" });
+    const library = new OverlayLibrary(dir);
+    expect(library.require(ID_A).html).not.toBe("<p>old</p>");
+    expect(library.require(ID_A).values).toEqual({ label: "Mine" });
+    expect(library.require(ID_B).html).toBe("<p>old</p>");
+  });
+
   test("rejects lookups that are not overlay ids", () => {
     const library = new OverlayLibrary(dir);
     expect(library.get("../secrets")).toBeUndefined();

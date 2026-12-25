@@ -271,10 +271,10 @@ export interface StudioApi {
   listOverlays(): Promise<OverlaySummary[]>;
   listOverlayPresets(): Promise<PresetSummary[]>;
   getOverlay(id: string): Promise<OverlayDefinition>;
-  createOverlayFromPreset(presetId: string): Promise<OverlaySummary>;
+  createOverlayFromPreset(presetId: string, name: string): Promise<OverlaySummary>;
   updateOverlay(id: string, patch: OverlayPatch): Promise<OverlayDefinition>;
   resetOverlay(id: string): Promise<OverlayDefinition>;
-  duplicateOverlay(id: string): Promise<OverlaySummary>;
+  duplicateOverlay(id: string, name: string): Promise<OverlaySummary>;
   deleteOverlay(id: string): Promise<void>;
   /** Adds the overlay to a scene as a source; resolves with the source name. */
   addOverlayToScene(id: string, scene: string): Promise<string>;
@@ -290,8 +290,10 @@ export interface StudioApi {
   /** Stops waiting for the Twitch activation code to be entered. */
   cancelTwitchSignIn(): Promise<void>;
   cancelSeenalyzeSignIn(): Promise<void>;
-  /** Opens the SEENALYZE website in the browser, for account and plan changes. */
-  openSeenalyzeDashboard(): Promise<void>;
+  /** Opens the third-party notices file shipped with the app. */
+  openThirdPartyNotices(): Promise<void>;
+  /** Opens the help page and the log folder, and copies the version details. Nothing is sent. */
+  reportProblem(): Promise<void>;
   signOutSeenalyze(): Promise<void>;
   /** Saves the interface language to the signed-in account. */
   setSeenalyzeLanguage(language: string): Promise<void>;
@@ -318,12 +320,14 @@ export interface StudioApi {
   onNotice(listener: (notice: Notice) => void): () => void;
   /** Fired when the user tries to close the window while live or recording. */
   onQuitRequest(listener: () => void): () => void;
+  /** An application menu item the window carries out. */
+  onMenuCommand(listener: (command: MenuCommand) => void): () => void;
   onChat(listener: (event: ChatEvent) => void): () => void;
   /** A source's menu was asked for from the preview (see openSourceMenu). */
   onSourceMenu(listener: (request: SourceMenuRequest) => void): () => void;
 }
 
-export interface SourceMenuRequest {
+interface SourceMenuRequest {
   itemId: number;
   /** CSS pixels from the canvas's top-left. */
   x: number;
@@ -346,6 +350,8 @@ export interface Notice {
   values?: Record<string, string | number>;
 }
 
+export type MenuCommand = "whatsNew" | "updates";
+
 export const IPC = {
   invoke: "studio:invoke",
   snapshot: "studio:snapshot",
@@ -355,6 +361,7 @@ export const IPC = {
   quitRequest: "studio:quit-request",
   chat: "studio:chat",
   sourceMenu: "studio:source-menu",
+  menu: "studio:menu",
 } as const;
 
 export type StudioMethod = Exclude<keyof StudioApi, `on${string}`>;
@@ -494,7 +501,8 @@ export const STUDIO_METHODS: readonly StudioMethod[] = [
   "signInSeenalyze",
   "cancelTwitchSignIn",
   "cancelSeenalyzeSignIn",
-  "openSeenalyzeDashboard",
+  "openThirdPartyNotices",
+  "reportProblem",
   "signOutSeenalyze",
   "setSeenalyzeLanguage",
   "getAppInfo",
@@ -506,12 +514,5 @@ export const STUDIO_METHODS: readonly StudioMethod[] = [
   "eraseLocalData",
 ];
 
-/** Errors crossing IPC carry a translation key instead of English text. */
-export class StudioError extends Error {
-  constructor(public readonly key: string) {
-    super(key);
-    this.name = "StudioError";
-  }
-}
-
+/** Errors crossing IPC carry a translation key instead of English text, marked by this prefix. */
 export const STUDIO_ERROR_PREFIX = "studio-error:";

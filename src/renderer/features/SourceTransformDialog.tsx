@@ -4,11 +4,14 @@ import { useTranslations } from "use-intl";
 import { TRANSFORM_ANCHORS } from "../../shared/transforms";
 import type { SourceTransform, SourceTransformDTO, TransformAnchor } from "../../shared/types";
 import { LivePreview } from "@/components/LivePreview";
+import { LoadFailed } from "@/components/LoadFailed";
 import { Button } from "@/components/ui/button";
-import { Field, Input } from "@/components/ui/form";
+import { Field } from "@/components/ui/form";
+import { NumberInput } from "@/components/ui/number-input";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/overlays";
 import { studio } from "@/lib/studio";
 import { useAction } from "@/lib/use-action";
+import { Spinner } from "@/components/Spinner";
 
 export function SourceTransformDialog({ target, onClose }: { target: { scene: string; itemId: number } | null; onClose: () => void }) {
   return target ? <TransformForm key={target.scene + ":" + target.itemId} {...target} onClose={onClose} /> : null;
@@ -21,6 +24,7 @@ function TransformForm({ scene, itemId, onClose }: { scene: string; itemId: numb
   const [original, setOriginal] = useState<SourceTransformDTO | null>(null);
   const [draft, setDraft] = useState<SourceTransformDTO | null>(null);
   const [failed, setFailed] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
   const [pending, setPending] = useState(false);
   const [discard, setDiscard] = useState(false);
   const dirty = original && draft && JSON.stringify(original) !== JSON.stringify(draft);
@@ -59,7 +63,7 @@ function TransformForm({ scene, itemId, onClose }: { scene: string; itemId: numb
       if (value) { setOriginal(value); setDraft(value); }
     });
     return () => { cancelled = true; };
-  }, [scene, itemId, run]);
+  }, [scene, itemId, run, loadAttempt]);
   const close = () => {
     if (pending) return;
     if (dirty) setDiscard(true);
@@ -67,8 +71,8 @@ function TransformForm({ scene, itemId, onClose }: { scene: string; itemId: numb
   };
   const numberField = (key: "x" | "y" | "width" | "height" | "rotation", min: number, max: number) => (
     <Field key={key} label={t(key)} htmlFor={"transform-" + key}>
-      <Input id={"transform-" + key} type="number" min={min} max={max} step={0.1} value={draft?.[key] ?? 0} disabled={pending || draft?.locked}
-        onChange={(event) => { const n = Number(event.target.value); if (Number.isFinite(n)) setDraft((current) => current ? { ...current, [key]: n } : current); }} />
+      <NumberInput id={"transform-" + key} live min={min} max={max} step={0.1} value={draft?.[key] ?? 0} disabled={pending || draft?.locked}
+        onCommit={(n) => setDraft((current) => current ? { ...current, [key]: n } : current)} />
     </Field>
   );
   return (
@@ -77,7 +81,7 @@ function TransformForm({ scene, itemId, onClose }: { scene: string; itemId: numb
         <DialogHeader><DialogTitle>{draft ? t("title", { name: draft.sourceName }) : t("loadingTitle")}</DialogTitle></DialogHeader>
         {!draft ? (
           <div className="flex h-32 items-center justify-center">
-            {failed ? <p role="alert" className="text-sm text-destructive">{t("loadFailed")}</p> : <span aria-label={tc("loading")} className="size-5 animate-spin rounded-full border-2 border-muted border-t-foreground" />}
+            {failed ? <LoadFailed message={t("loadFailed")} onRetry={() => { setFailed(false); setLoadAttempt((count) => count + 1); }} /> : <Spinner label={tc("loading")} />}
           </div>
         ) : (
           <div className="grid max-h-[65vh] gap-4 overflow-y-auto">
@@ -103,8 +107,8 @@ function TransformForm({ scene, itemId, onClose }: { scene: string; itemId: numb
               <legend className="mb-2 text-sm font-medium">{t("crop")}</legend>
               {(["left", "top", "right", "bottom"] as const).map((edge) => (
                 <Field key={edge} label={t(`cropEdges.${edge}`)} htmlFor={"crop-" + edge}>
-                  <Input id={"crop-" + edge} type="number" min={0} max={32768} step={1} value={draft.crop[edge]}
-                    onChange={(event) => { const n = Number(event.target.value); if (Number.isInteger(n)) setDraft({ ...draft, crop: { ...draft.crop, [edge]: n } }); }} />
+                  <NumberInput id={"crop-" + edge} live integer min={0} max={32768} step={1} value={draft.crop[edge]}
+                    onCommit={(n) => setDraft((current) => current ? { ...current, crop: { ...current.crop, [edge]: n } } : current)} />
                 </Field>
               ))}
             </fieldset>

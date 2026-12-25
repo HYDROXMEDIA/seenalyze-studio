@@ -1,11 +1,11 @@
-import { writeAtomic, writeAtomicSync, readRecoverableJson } from './atomic-file';
+import { writeAtomic, writeAtomicSync, readRecoverableJson, statIfPresent } from './atomic-file';
 import { t } from './i18n';
 import { app, BrowserWindow, dialog, ipcMain, nativeImage, screen, shell, type IpcMainEvent, type IpcMainInvokeEvent } from 'electron';
 import { spawn, type ChildProcess } from 'node:child_process';
 import { promises as fs, readFileSync } from 'node:fs';
 import { basename, dirname, extname, join } from 'node:path';
 import { randomUUID } from 'node:crypto';
-import { ensureRecordingDataSync, interactionLogPath, prepareRecordingData, removeRecordingData, editorProjectPath, editorProjectPaths } from './recording-data';
+import { ensureRecordingDataSync, interactionLogPath, prepareRecordingData, removeRecordingData, editorProjectPath, editorProjectPaths, isGone } from './recording-data';
 import { cameraPath } from './recording';
 import { JsMuxer, type ExportAudioCodec } from './js-muxer';
 import { forgetMedia, mediaUrl } from './media-protocol';
@@ -13,7 +13,7 @@ import { loadPage, preloadPath } from './pages';
 import { RECORDING_EDITOR_TITLE_BAR, trafficLightPosition } from '../../shared/window-chrome';
 import { releaseTrafficLightRoomInFullScreen } from '../window-chrome';
 
-export type EditorDependencies = {
+type EditorDependencies = {
   log: (line: string) => void;
   theme: () => 'light' | 'dark';
   openAfterRecording: () => boolean;
@@ -249,7 +249,7 @@ export class EditorWindows {
     for (const name of stored) {
       if (!BACKGROUND_ID.test(name) || used.has(name)) continue;
       // Leave images added moments ago; their edit may not be saved yet.
-      const stat = await fs.stat(join(backgroundDirectory(), name)).catch(() => null);
+      const stat = await statIfPresent(join(backgroundDirectory(), name));
       if (stat === null || Date.now() - stat.mtimeMs < PRUNE_GRACE_MS) continue;
       await removeBackground(name).then(() => { removed += 1; }, (error: unknown) => this.deps.log(`Unused background image could not be removed: ${errorText(error)}`));
     }
@@ -346,14 +346,14 @@ export class EditorWindows {
     ipcMain.handle('editor:init', async (event) => {
       const entry = this.entryFor(event);
       if (entry === null) return null;
-      const stat = await fs.stat(entry.videoPath).catch(() => null);
-      const cameraStat = await fs.stat(cameraPath(entry.videoPath)).catch(() => null);
+      const stat = await statIfPresent(entry.videoPath);
+      const cameraStat = await statIfPresent(cameraPath(entry.videoPath));
       const saved = await readRecoverableJson(editorProjectPath(entry.videoPath));
       const presets = await readJson(join(app.getPath('userData'), 'recording-presets.json'));
       const defaultPreset = Array.isArray(presets) ? presets.find(x => x?.isDefault) : null;
       const project = saved.value ?? (defaultPreset ? { version: 2, look: defaultPreset.look } : null);
       const imageId = projectImageId(project);
-      const imageExists = imageId !== null && (await fs.stat(join(backgroundDirectory(), imageId)).catch(() => null)) !== null;
+      const imageExists = imageId !== null && (await statIfPresent(join(backgroundDirectory(), imageId))) !== null;
       return {
         name: basename(entry.videoPath, extname(entry.videoPath)),
         videoUrl: mediaUrl(entry.videoPath, Math.round(stat?.mtimeMs ?? 0)),
@@ -431,8 +431,8 @@ export class EditorWindows {
         await entry.pendingSave;
         // The camera track goes first and a video already in the Trash counts as done, so a retry after a
         // partial failure can finish instead of failing on the missing video every time.
-        if (await fs.stat(cameraPath(entry.videoPath)).catch(() => null)) await shell.trashItem(cameraPath(entry.videoPath));
-        if (await fs.stat(entry.videoPath).catch(() => null)) await shell.trashItem(entry.videoPath);
+        if (!(await isGone(cameraPath(entry.videoPath)))) await shell.trashItem(cameraPath(entry.videoPath));
+        if (!(await isGone(entry.videoPath))) await shell.trashItem(entry.videoPath);
         await removeRecordingData(entry.videoPath);
         forgetMedia(entry.videoPath);
         forgetMedia(cameraPath(entry.videoPath));
@@ -506,7 +506,7 @@ export class EditorWindows {
       const source = result.filePaths[0];
       if (result.canceled || source === undefined) return { ok: false, canceled: true };
       const extension = extname(source).slice(1).toLowerCase();
-      const stat = await fs.stat(source).catch(() => null);
+      const stat = await statIfPresent(source);
       // The name alone is not trusted: the file must also decode as an image.
       if (!BACKGROUND_EXTENSIONS.includes(extension) || stat === null || !stat.isFile() || stat.size > MAX_BACKGROUND_BYTES
         || nativeImage.createFromPath(source).isEmpty()) {

@@ -232,7 +232,7 @@ const handlers = {
   moveScene: (name: string, direction: "up" | "down") => need(scenes).moveScene(name, direction),
   reorderScene: (name: string, index: number) => need(scenes).reorderScene(name, index),
   duplicateScene: (name: string): string => withScenes((graph) => graph.duplicateScene(name)),
-  duplicateSceneItem: (scene: string, itemId: number) => withScenes((graph) => graph.duplicateSceneItem(scene, itemId)),
+  duplicateSceneItem: (scene: string, itemId: number) => withScenes((graph) => graph.duplicateSceneItem(scene, itemId, (name) => audio?.volumeOf(name))),
 
   // Video effects
   listEffects: (source: string) => need(scenes).effects.list(need(scenes).effectTarget(source)),

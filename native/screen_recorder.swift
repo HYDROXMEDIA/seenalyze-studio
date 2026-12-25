@@ -557,7 +557,7 @@ final class Recorder: NSObject, SCStreamOutput, SCStreamDelegate, AVCaptureAudio
         configuration.queueDepth = 6
         configuration.scalesToFit = true
 
-        if let name = options.mic { setUpMicrophone(name) }
+        if let name = options.mic, !setUpMicrophone(name) { emit(["type": "microphone", "ok": false]) }
         if let name = options.camera, let output = options.cameraOutput {
             cameraRecorder = CameraRecorder(name: name, output: output, clock: clock)
             emit(["type": "camera", "ok": cameraRecorder != nil])
@@ -591,11 +591,12 @@ final class Recorder: NSObject, SCStreamOutput, SCStreamDelegate, AVCaptureAudio
         cameraRecorder?.start()
     }
 
-    private func setUpMicrophone(_ name: String) {
-        guard let device = microphone(named: name), let input = try? AVCaptureDeviceInput(device: device) else { return }
+    /// False when the chosen microphone cannot be recorded; the recording goes on without it.
+    private func setUpMicrophone(_ name: String) -> Bool {
+        guard let device = microphone(named: name), let input = try? AVCaptureDeviceInput(device: device) else { return false }
         let session = AVCaptureSession()
         let output = AVCaptureAudioDataOutput()
-        guard session.canAddInput(input), session.canAddOutput(output) else { return }
+        guard session.canAddInput(input), session.canAddOutput(output) else { return false }
         session.addInput(input)
         session.addOutput(output)
         output.setSampleBufferDelegate(self, queue: queue)
@@ -606,10 +607,11 @@ final class Recorder: NSObject, SCStreamOutput, SCStreamDelegate, AVCaptureAudio
             AVEncoderBitRateKey: 160_000
         ])
         audio.expectsMediaDataInRealTime = true
-        guard writer.canAdd(audio) else { return }
+        guard writer.canAdd(audio) else { return false }
         writer.add(audio)
         audioInput = audio
         audioSession = session
+        return true
     }
 
     private func retimed(_ buffer: CMSampleBuffer, deviceClock: CMClock? = nil) -> CMSampleBuffer? {

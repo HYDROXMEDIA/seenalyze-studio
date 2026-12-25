@@ -3,7 +3,7 @@
 
 import { RECORDING_BITRATE_RANGE, REPLAY_SECONDS_RANGE, type DestinationConfig, type StudioPreferences } from "./types";
 
-export type CapturePreferences = Pick<
+type CapturePreferences = Pick<
   StudioPreferences,
   "recordingMatchStream" | "autoRecord" | "keepRecordingAfterStream" | "replayBufferEnabled" | "replayBufferSeconds"
 >;

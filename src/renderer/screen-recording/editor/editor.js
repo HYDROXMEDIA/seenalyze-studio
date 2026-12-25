@@ -276,13 +276,22 @@ function saveProject() {
   }, 400);
 }
 
-// Closing the window never loses the last change.
-window.addEventListener('beforeunload', () => {
+// Closing the window never loses the last change. When it cannot be written the window stays open with a
+// warning once; closing again then discards it, so a disk that keeps failing cannot trap the window.
+let closeWarned = false;
+window.addEventListener('beforeunload', (event) => {
   if (dragStart !== null) endDrag();
   if (!savePending) return;
   window.clearTimeout(saveTimer);
-  savePending = false;
-  api.saveProjectNow(projectData());
+  if (api.saveProjectNow(projectData())) {
+    savePending = false;
+    return;
+  }
+  if (closeWarned) return;
+  closeWarned = true;
+  event.preventDefault();
+  event.returnValue = false;
+  showToast(t('editor.saveFailed'));
 });
 
 // Applies an edit as one undoable step.
@@ -795,7 +804,10 @@ function buildBackgrounds() {
 }
 
 async function addBackgroundImage() {
-  const result = await api.pickBackground();
+  const result = await api.pickBackground().catch((error) => {
+    console.error('[editor] background image could not be picked', error);
+    return { ok: false };
+  });
   if (!result.ok) {
     if (!result.canceled) showToast(t(result.invalid ? 'editor.background.invalidImage' : 'editor.background.imageFailed'));
     return;
@@ -849,14 +861,10 @@ async function removeBackgroundImage() {
   // The file is gone, so this change is not undoable into the image.
   project.look.backgroundImage = null;
   if (project.look.background === 'image') project.look.background = DEFAULT_BACKGROUND;
-  for (const saved of [...past, ...future]) {
-    const index = past.indexOf(saved);
-    const data = JSON.parse(saved);
-    data.look.backgroundImage = null;
-    if (data.look.background === 'image') data.look.background = DEFAULT_BACKGROUND;
-    if (index !== -1) past[index] = JSON.stringify(data);
-    else future[future.indexOf(saved)] = JSON.stringify(data);
-  }
+  rewriteHistory((look) => {
+    look.backgroundImage = null;
+    if (look.background === 'image') look.background = DEFAULT_BACKGROUND;
+  });
   buildBackgrounds();
   afterChange({ camera: false, cursor: false });
 }
@@ -1366,7 +1374,12 @@ function renderCaptions() {
     showTiming(caption.start, caption.end);
     const change = () => {
       const first = Number(start.value), last = Number(end.value);
-      if (first < 0 || last > duration || last <= first || first < (project.captions[index - 1]?.end ?? 0) || last > (project.captions[index + 1]?.start ?? duration)) { showToast(t('editor.captions.invalidTiming')); return; }
+      if (first < 0 || last > duration || last <= first || first < (project.captions[index - 1]?.end ?? 0) || last > (project.captions[index + 1]?.start ?? duration)) {
+        showToast(t('editor.captions.invalidTiming'));
+        // The fields go back to the times in use, so they never show ones that were not saved.
+        start.value = String(project.captions[index].start); end.value = String(project.captions[index].end);
+        return;
+      }
       const next = { start: first, end: last, text: text.value };
       // This row already shows the new value; the other rows are unchanged.
       showTiming(first, last);
@@ -1432,18 +1445,39 @@ $('save-preset').addEventListener('click', async () => {
   $('preset-name').value = '';
   await loadPresets();
 });
-presets.addEventListener('change', async () => { const preset = savedPresets.find(x => x.id === presets.value); if (!preset) return; commit(draft => { draft.look = normalizeLook(preset.look); }); if (preset.exportChoice) applyExportChoice(preset.exportChoice); if (preset.look.backgroundImage) {
-    try {
-      const url = await api.backgroundUrl(preset.look.backgroundImage);
-      if (!url) throw new Error('Background image unavailable');
-      await loadBackground(url);
-    } catch (error) {
-      console.error('Preset background could not be loaded', error);
-      showToast(t('editor.background.invalidImage'));
-      commit(draft => { draft.look.background = DEFAULT_BACKGROUND; });
-    }
-    showAt(playhead);
-  } });
+presets.addEventListener('change', async () => {
+  const preset = savedPresets.find((entry) => entry.id === presets.value);
+  if (!preset) return;
+  const previous = project.look.backgroundImage;
+  commit((draft) => {
+    draft.look = normalizeLook(preset.look);
+    // A preset without its own picture keeps this recording's one available.
+    draft.look.backgroundImage ??= previous;
+  });
+  if (preset.exportChoice) applyExportChoice(preset.exportChoice);
+  const next = project.look.backgroundImage;
+  if (next === null || next === previous) return;
+  try {
+    const url = await api.backgroundUrl(next);
+    if (!url) throw new Error('Background image unavailable');
+    await loadBackground(url);
+  } catch (error) {
+    console.error('Preset background could not be loaded', error);
+    showToast(t('editor.background.invalidImage'));
+    commit((draft) => {
+      if (draft.look.background === 'image') draft.look.background = DEFAULT_BACKGROUND;
+      draft.look.backgroundImage = previous;
+    });
+    return;
+  }
+  buildBackgrounds();
+  // The replaced image may be removed once this is saved, so undo keeps the new one.
+  if (previous !== null) rewriteHistory((look) => {
+    if (look.backgroundImage === previous) look.backgroundImage = next;
+  });
+  renderControls();
+  showAt(playhead);
+});
 // Removing a preset cannot be undone, so it is confirmed first.
 $('delete-preset').addEventListener('click', () => {
   const chosen = savedPresets.find((preset) => preset.id === presets.value);

@@ -7,7 +7,7 @@ import { promisify } from "node:util";
 
 const execFileAsync = promisify(execFile);
 
-export const PIPE_PREFIX = "seenalyze-studio-";
+const PIPE_PREFIX = "seenalyze-studio-";
 
 export function pipeName(id: string): string {
   return `${PIPE_PREFIX}${process.pid}-${id}`;

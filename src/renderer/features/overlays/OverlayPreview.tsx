@@ -63,7 +63,7 @@ export function OverlayPreview({
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-2">
       <div className="flex flex-wrap items-center gap-1">
-        <span className="mr-1 text-xs text-muted-foreground">{t("test")}</span>
+        <span className="me-1 text-xs text-muted-foreground">{t("test")}</span>
         {TESTS.map(({ key, icon: Icon, message }) => (
           <Button key={key} size="sm" variant="outline" onClick={() => post(message)}>
             <Icon />
@@ -74,7 +74,7 @@ export function OverlayPreview({
           <Button
             size="icon-sm"
             variant="ghost"
-            className="ml-auto"
+            className="ms-auto"
             aria-label={dark ? t("lightBackground") : t("darkBackground")}
             onClick={() => setDark(!dark)}
           >
@@ -103,7 +103,10 @@ export function OverlayPreview({
           <div className="pointer-events-none absolute inset-0 rounded-sm outline outline-1 outline-dashed outline-white/25" />
         </div>
       </div>
-      <p className="text-xs text-muted-foreground tabular-nums">{t("size", { width, height, scale: Math.round(scale * 100) })}</p>
+      <p className="text-xs text-muted-foreground tabular-nums">
+        {/* Sizes read width first in every language. */}
+        <bdi dir="ltr">{t("size", { width, height, scale: Math.round(scale * 100) })}</bdi>
+      </p>
     </div>
   );
 }

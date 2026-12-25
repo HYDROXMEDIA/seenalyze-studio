@@ -10,7 +10,7 @@ mock.module("../secrets", () => ({
   secretNames: { token: (accountId: string) => `oauth:${accountId}` },
 }));
 
-const { refreshToken } = await import("./twitch");
+const { beginTwitchSignIn, refreshToken } = await import("./twitch");
 const { readToken, storeToken, validAccessToken } = await import("./tokens");
 
 const realFetch = globalThis.fetch;
@@ -88,5 +88,49 @@ describe("twitch token refresh", () => {
     } finally {
       console.warn = warn;
     }
+  });
+});
+
+describe("twitch sign-in with a code", () => {
+  const realSetTimeout = globalThis.setTimeout;
+  const realWarn = console.warn;
+  afterEach(() => {
+    globalThis.setTimeout = realSetTimeout;
+    console.warn = realWarn;
+  });
+
+  /** Answers the sign-in checks in order; the wait between them is skipped. */
+  function signIn(checks: (() => Response)[]) {
+    globalThis.setTimeout = Object.assign((run: () => void) => realSetTimeout(run, 0), realSetTimeout) as typeof setTimeout;
+    console.warn = () => undefined;
+    let asked = 0;
+    globalThis.fetch = Object.assign(
+      async (input: unknown) => {
+        const url = String(input);
+        if (url.endsWith("/device")) return Response.json({ device_code: "d", user_code: "ABCD", verification_uri: "https://www.twitch.tv/activate", expires_in: 1800, interval: 1 });
+        if (url.endsWith("/users")) return Response.json({ data: [{ id: "7", display_name: "Streamer" }] });
+        return checks[asked++]();
+      },
+      { preconnect: realFetch.preconnect },
+    );
+    return beginTwitchSignIn(new AbortController().signal);
+  }
+
+  const pending = () => Response.json({ message: "authorization_pending" }, { status: 400 });
+  const approved = () => Response.json({ access_token: "a", refresh_token: "r", expires_in: 3600 });
+
+  test("keeps waiting through a dropped connection and an outage", async () => {
+    const dropped = () => {
+      throw new TypeError("fetch failed");
+    };
+    const { done } = await signIn([pending, dropped, () => Response.json({ message: "down" }, { status: 503 }), approved]);
+    expect(await done).toEqual({ id: "twitch:7", displayName: "Streamer", channelId: "7" });
+    expect(readToken("twitch:7")?.accessToken).toBe("a");
+  });
+
+  test("an answer that refuses the code ends the sign-in", async () => {
+    const { done } = await signIn([pending, () => Response.json({ message: "invalid device code" }, { status: 400 })]);
+    await expect(done).rejects.toThrow();
+    expect(secrets.size).toBe(0);
   });
 });

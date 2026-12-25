@@ -69,4 +69,31 @@ describe("Twitch EventSub lifecycle", () => {
     expect(first.closed).toBe(true);
     feed.stop();
   });
+
+  test("a silent connection is replaced even when its close is never reported", () => {
+    const realSetTimeout = globalThis.setTimeout;
+    const realWarn = console.warn;
+    const timers: { run: () => void; ms: number }[] = [];
+    globalThis.setTimeout = ((run: () => void, ms: number) => {
+      timers.push({ run, ms });
+      return timers.length;
+    }) as unknown as typeof setTimeout;
+    console.warn = () => undefined;
+    try {
+      const states: string[] = [];
+      const feed = new TwitchEventSub(account, () => undefined, (state) => states.push(state));
+      feed.start();
+      const silent = FakeSocket.all[0];
+      silent.close = () => void (silent.closed = true);
+      timers.at(-1)?.run();
+      expect(states.at(-1)).toBe("connecting");
+      expect(silent.closed).toBe(true);
+      timers.at(-1)?.run();
+      expect(FakeSocket.all).toHaveLength(2);
+      feed.stop();
+    } finally {
+      globalThis.setTimeout = realSetTimeout;
+      console.warn = realWarn;
+    }
+  });
 });

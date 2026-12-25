@@ -12,6 +12,7 @@ import { app, BrowserWindow, ipcMain } from "electron";
 import type { AbstractIntlMessages } from "use-intl";
 import { IPC, STUDIO_METHODS, type StudioMethod } from "../src/shared/ipc";
 import { Studio } from "../src/main/studio";
+import type { SeenalyzeAccount } from "../src/shared/overlays";
 import { loadMessages } from "../src/renderer/i18n";
 
 const dataDir = mkdtempSync(path.join(os.tmpdir(), "seenalyze-remove-check-"));
@@ -28,6 +29,8 @@ function commonLabel(messages: AbstractIntlMessages, key: string): string {
   if (typeof value !== "string") throw new Error(`missing translation: common.${key}`);
   return value;
 }
+
+const ACCOUNT: SeenalyzeAccount = { email: "check@example.invalid", displayName: "Check", avatarUrl: null, canUseDesigner: false };
 
 app.whenReady().then(async () => {
   let failed = false;
@@ -49,6 +52,8 @@ app.whenReady().then(async () => {
   ipcMain.handle(IPC.invoke, async (_event, method: StudioMethod, args: unknown[]) => {
     if (!STUDIO_METHODS.includes(method)) throw new Error("invalid-request");
     if (method !== "setPreviewBounds") calls.push(method);
+    // The studio opens only for a signed-in account; the throwaway profile has none, so one is made up here.
+    if (method === "getSeenalyzeAccount") return ACCOUNT;
     const handler = studio.api[method] as (...params: unknown[]) => Promise<unknown>;
     return handler(...args);
   });
@@ -106,7 +111,7 @@ app.whenReady().then(async () => {
     if (!(await waitFor("source row", rowExists))) throw new Error("source row not shown");
 
     // Labels follow the renderer's language, which a fresh profile takes from the system.
-    const { locale, messages } = loadMessages(await js<string>("document.documentElement.lang"));
+    const { locale, messages } = await loadMessages(await js<string>("document.documentElement.lang"));
     const more = commonLabel(messages, "more");
     const remove = commonLabel(messages, "remove");
     log(`renderer language: ${locale}`);
@@ -126,7 +131,7 @@ app.whenReady().then(async () => {
     const before = await js<string>(`document.body.style.pointerEvents || "auto"`);
     log(`body pointer-events while dialog open: ${before} | menu still open: ${menuOpenWithDialog}`);
     if (menuOpenWithDialog) failed = true;
-    await click("confirm Remove", `[...document.querySelectorAll('[role="alertdialog"] button')].find((el) => el.textContent.trim() === ${JSON.stringify(remove)})`);
+    await click("confirm Remove", `[...document.querySelectorAll('[role="alertdialog"] button')].find((el) => { const copy = el.cloneNode(true); copy.querySelectorAll('[aria-hidden="true"]').forEach((node) => node.remove()); return copy.textContent.trim() === ${JSON.stringify(remove)}; })`);
 
     // Wait for the row to leave and every overlay (and the pointer lock it holds) to finish closing.
     const settled = await waitFor(
@@ -151,7 +156,7 @@ app.whenReady().then(async () => {
 
   await studio.shutdown();
   window.destroy();
-  rmSync(dataDir, { recursive: true, force: true });
+  rmSync(dataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   console.log(failed ? "[check] RESULT: FAIL" : "[check] RESULT: PASS");
   app.exit(failed ? 1 : 0);
 });

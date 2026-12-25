@@ -36,7 +36,7 @@ public class StudioWindows {
       if (pid == excludedPid || !IsWindowVisible(hwnd) || IsIconic(hwnd) || !FrameRect(hwnd, out rect) || GetWindowText(hwnd, title, title.Capacity) == 0) return true;
       if (rect.right <= rect.left || rect.bottom <= rect.top) return true;
       string name = "";
-      try { name = System.Diagnostics.Process.GetProcessById((int)pid).ProcessName; } catch {}
+      try { name = System.Diagnostics.Process.GetProcessById((int)pid).ProcessName; } catch { /* the process may already have exited; the window is listed without its name */ }
       result.Add(new Window { id=hwnd.ToInt64(), pid=(int)pid, app=name, title=title.ToString(), x=rect.left, y=rect.top, width=rect.right-rect.left, height=rect.bottom-rect.top });
       return true;
     }, IntPtr.Zero);

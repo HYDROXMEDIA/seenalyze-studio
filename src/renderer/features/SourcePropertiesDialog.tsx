@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Tooltip } from "@/components/ui/tooltip";
 import { ColorPicker } from "@/components/ui/color-picker";
 import { Input, Label, Slider, Switch, Textarea } from "@/components/ui/form";
+import { NumberInput } from "@/components/ui/number-input";
 import {
   Dialog,
   DialogContent,
@@ -24,6 +25,7 @@ import { formatColor, packSourceColor, parseColor, toHex, unpackSourceColor } fr
 import { isWebUrl, WEB_PAGE_KINDS, WEB_PAGE_URL_SETTING } from "@/lib/limits";
 import { useAction } from "@/lib/use-action";
 import { useStudio } from "@/store/studio";
+import { Spinner } from "@/components/Spinner";
 
 /** Sources that make sound only; they have no picture to preview. */
 export const PICTURELESS_KINDS: ReadonlySet<string> = new Set(["microphone", "desktopAudio", "applicationAudio"]);
@@ -125,7 +127,7 @@ function PropertiesForm({ source, onClose }: { source: string; onClose: () => vo
       <div className="-mx-6 max-h-[60vh] overflow-y-auto px-6">
         {properties === null ? (
           <div className="flex h-24 items-center justify-center">
-            <span className="size-5 animate-spin rounded-full border-2 border-muted border-t-foreground" aria-label={tc("loading")} />
+            <Spinner label={tc("loading")} />
           </div>
         ) : loadFailed ? (
           <p role="alert" className="py-6 text-center text-sm text-destructive">{t("loadFailed")}</p>
@@ -187,7 +189,8 @@ export function PropertyField({
   /** Shown under a text field whose value was not applied. */
   error?: string;
   onChange: (name: string, value: unknown, immediate?: boolean) => void;
-  onButton: () => void;
+  /** Runs a button setting; without it buttons are left out. */
+  onButton?: () => void;
 }) {
   const t = useTranslations("properties");
   const run = useAction();
@@ -221,19 +224,17 @@ export function PropertyField({
                 aria-label={property.label}
               />
             )}
-            <Input
+            <NumberInput
               id={id}
-              type="number"
+              live
+              integer={property.kind === "int"}
               disabled={disabled}
               className={bounded ? "w-24" : undefined}
               min={property.min}
               max={property.max}
               step={property.step || 1}
               value={Number.isFinite(value) ? value : 0}
-              onChange={(event) => {
-                const next = property.kind === "int" ? parseInt(event.target.value, 10) : parseFloat(event.target.value);
-                if (Number.isFinite(next)) onChange(property.name, next);
-              }}
+              onCommit={(next) => onChange(property.name, next)}
             />
           </div>
         </div>
@@ -339,10 +340,7 @@ export function PropertyField({
         <fieldset disabled={disabled} aria-label={property.label} className="grid gap-3">
           <div className="grid grid-cols-[1fr_6rem] gap-3">
             <div className="grid gap-2"><Label htmlFor={id}>{t("fontFamily")}</Label><Input id={id} value={String(value.face ?? "")} onChange={(event) => change({ face: event.target.value })} /></div>
-            <div className="grid gap-2"><Label htmlFor={`${id}-size`}>{t("fontSize")}</Label><Input id={`${id}-size`} type="number" min={1} max={1000} value={Number(value.size) || 72} onChange={(event) => {
-              const size = Number(event.target.value);
-              if (size >= 1 && size <= 1000) change({ size });
-            }} /></div>
+            <div className="grid gap-2"><Label htmlFor={`${id}-size`}>{t("fontSize")}</Label><NumberInput id={`${id}-size`} live integer min={1} max={1000} value={Number(value.size) || 72} onCommit={(size) => change({ size })} /></div>
           </div>
           <div className="flex gap-4">
             {([1, 2] as const).map((flag) => <label key={flag} className="flex items-center gap-2 text-sm"><input type="checkbox" checked={(flags & flag) !== 0} onChange={(event) => {
@@ -373,6 +371,7 @@ export function PropertyField({
       );
     }
     case "button":
+      if (!onButton) return null;
       return (
         <Button variant="outline" disabled={disabled} onClick={onButton} className="justify-self-start">
           {property.label}

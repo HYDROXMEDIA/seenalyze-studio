@@ -83,7 +83,7 @@ app.whenReady().then(() => {
     failed = true;
   } finally {
     if (started) engine.shutdown();
-    rmSync(dataDir, { recursive: true, force: true });
+    rmSync(dataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   }
   app.exit(failed ? 1 : 0);
 });

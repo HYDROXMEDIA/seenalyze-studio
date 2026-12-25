@@ -16,6 +16,7 @@ import {
   SelectValue,
 } from "@/components/ui/overlays";
 import { Tooltip } from "@/components/ui/tooltip";
+import { listKeys } from "@/lib/roving-keys";
 import { studio } from "@/lib/studio";
 import { useAction } from "@/lib/use-action";
 import { cn } from "@/lib/utils";
@@ -49,7 +50,7 @@ function fileName(file: string): string {
 }
 
 /** Looping thumbnail: scene B replaces scene A the way the transition does. */
-export function TransitionThumb({ preset, className, playing = false }: { preset: TransitionPreset; className?: string; playing?: boolean }) {
+function TransitionThumb({ preset, className, playing = false }: { preset: TransitionPreset; className?: string; playing?: boolean }) {
   return (
     <span aria-hidden className={cn("transition-thumb block aspect-video", playing && "tt-play", className)} data-kind={preset.id} data-dir={direction(preset)}>
       <span className="tt-a bg-gradient-to-br from-sky-500 to-indigo-600" />
@@ -122,8 +123,8 @@ function TransitionsPanel({ initialScene }: { initialScene: string | null }) {
           <>
             <div className="flex min-w-0 items-center gap-1">
               <Tooltip label={t("back")}>
-                <Button variant="ghost" size="icon-sm" className="-ml-1.5" aria-label={t("back")} onClick={() => setTarget(null)}>
-                  <ChevronLeftIcon />
+                <Button variant="ghost" size="icon-sm" className="-ms-1.5" aria-label={t("back")} onClick={() => setTarget(null)}>
+                  <ChevronLeftIcon className="rtl:rotate-180" />
                 </Button>
               </Tooltip>
               <DialogTitle className="truncate">{t("sceneTitle", { name: target })}</DialogTitle>
@@ -135,7 +136,7 @@ function TransitionsPanel({ initialScene }: { initialScene: string | null }) {
 
       {/* One list and a large preview of the selected transition: a single animation keeps the dialog smooth. */}
       <div className="grid gap-4 sm:grid-cols-[minmax(0,14rem)_minmax(0,1fr)]">
-        <ul role="listbox" aria-label={t("title")} className="-mx-1 grid max-h-72 content-start gap-0.5 overflow-y-auto px-1 sm:max-h-80">
+        <ul role="listbox" aria-label={t("title")} onKeyDown={listKeys} className="-mx-1 grid max-h-72 content-start gap-0.5 overflow-y-auto px-1 sm:max-h-80">
           {target !== null && (
             <li>
               <PresetRow
@@ -175,10 +176,10 @@ function TransitionsPanel({ initialScene }: { initialScene: string | null }) {
                   <li key={entry.name} className="flex items-center gap-2 rounded-md border px-2 py-1">
                     <button
                       type="button"
-                      className="min-w-0 flex-1 truncate rounded-sm py-1 text-left text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
+                      className="min-w-0 flex-1 truncate rounded-sm py-1 text-start text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring"
                       onClick={() => setTarget(entry.name)}
                     >
-                      <span className="font-medium">{entry.name}</span>
+                      <bdi className="font-medium">{entry.name}</bdi>
                       <span className="text-muted-foreground"> · {t(`presets.${choice.id}`)}</span>
                       {preset && !preset.instant && !preset.file && <span className="text-muted-foreground tabular-nums"> · {t("durationValue", { ms: choice.durationMs })}</span>}
                     </button>
@@ -220,7 +221,7 @@ function PresetRow({ label, selected, onClick }: { label: string; selected: bool
       aria-selected={selected}
       onClick={onClick}
       className={cn(
-        "flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-sm outline-none transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring",
+        "flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-start text-sm outline-none transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring",
         selected && "bg-accent font-medium",
       )}
     >
@@ -255,7 +256,7 @@ function DurationField({ choice, onCommit }: { choice: TransitionChoice; onCommi
             }}
             aria-label={t("duration")}
           />
-          <span className="w-16 shrink-0 text-right text-sm tabular-nums">{t("durationValue", { ms: duration })}</span>
+          <span className="w-16 shrink-0 text-end text-sm tabular-nums">{t("durationValue", { ms: duration })}</span>
         </div>
       )}
     </div>
@@ -323,7 +324,7 @@ function StingerOptionsPanel({ options, onChange, onPickFile }: { options: Sting
             }}
             aria-label={t("point")}
           />
-          <span className="w-16 shrink-0 text-right text-sm tabular-nums">{percent ? t("percentValue", { value }) : t("msValue", { value })}</span>
+          <span className="w-16 shrink-0 text-end text-sm tabular-nums">{percent ? t("percentValue", { value }) : t("msValue", { value })}</span>
         </div>
       </div>
 

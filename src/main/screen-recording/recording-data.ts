@@ -54,7 +54,6 @@ export async function editorProjectPaths(): Promise<string[]> {
   return names.map((name) => join(rootDirectory(), name, PROJECT_FILE));
 }
 
-// Removes the data of recordings whose video no longer exists. Returns how many were removed.
 // Folders of saved recording data. Only a missing root means "none": any other read error is thrown, because
 // callers decide what to delete from this list and an empty one would make everything look unused.
 async function recordingDataNames(): Promise<string[]> {
@@ -66,6 +65,20 @@ async function recordingDataNames(): Promise<string[]> {
   }
 }
 
+/** True only when nothing is at the path; a permission or drive error says nothing about whether it was deleted. */
+export async function isGone(path: string): Promise<boolean> {
+  try {
+    await fs.stat(path);
+    return false;
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code;
+    if (code === 'ENOENT') return true;
+    console.warn(`[screen-recording] A file could not be checked and is treated as present: ${code ?? 'unknown error'}`);
+    return false;
+  }
+}
+
+// Removes the data of recordings whose video no longer exists. Returns how many were removed.
 export async function pruneRecordingData(): Promise<number> {
   const names = await recordingDataNames();
   let removed = 0;
@@ -74,14 +87,17 @@ export async function pruneRecordingData(): Promise<number> {
     let video: unknown;
     try {
       video = (JSON.parse(await fs.readFile(join(directory, SOURCE_FILE), 'utf8')) as { video?: unknown }).video;
-    } catch {
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      // A folder without the file has nothing to say which video it belongs to; it is left alone.
+      if (code !== 'ENOENT') console.warn(`[screen-recording] Recording data could not be read: ${code ?? (error as Error).message}`);
       video = null;
     }
     if (typeof video !== 'string') continue;
     // Only a video gone from a folder that is still there counts as deleted;
     // a disconnected drive keeps its recordings' data.
-    const [videoStat, folderStat] = await Promise.all([fs.stat(video).catch(() => null), fs.stat(dirname(video)).catch(() => null)]);
-    if (videoStat === null && folderStat !== null) {
+    const [videoGone, folderGone] = await Promise.all([isGone(video), isGone(dirname(video))]);
+    if (videoGone && !folderGone) {
       await fs.rm(directory, { recursive: true, force: true }).then(
         () => { removed += 1; },
         (error: unknown) => console.warn(`[screen-recording] Old recording data could not be removed: ${error instanceof Error ? error.message : String(error)}`)

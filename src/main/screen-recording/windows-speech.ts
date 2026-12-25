@@ -2,6 +2,7 @@ import { app } from 'electron';
 import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createWriteStream, promises as fs } from 'node:fs';
+import { statIfPresent } from './atomic-file';
 import { cpus } from 'node:os';
 import { dirname, join } from 'node:path';
 import { Readable, Transform } from 'node:stream';
@@ -28,9 +29,9 @@ const VARIANTS: Record<Variant, { archive: string; hash: string; libraries: stri
 };
 const root = (variant: Variant) => join(app.getPath('userData'), 'tools', 'windows-speech', `${VERSION}-${variant}`);
 const installedMarker = (variant: Variant) => join(root(variant), 'verified-runtime');
-export const windowsModelPath = () => join(app.getPath('userData'), 'models', MODEL_NAME);
+const windowsModelPath = () => join(app.getPath('userData'), 'models', MODEL_NAME);
 
-export class WindowsRuntimeUnavailable extends Error {
+class WindowsRuntimeUnavailable extends Error {
   // A stable code the editor shows as its own message.
   constructor() { super('caption-runtime-missing'); }
 }
@@ -40,7 +41,7 @@ async function runtimeInstalled(variant: Variant): Promise<string | null> {
   const server = await findServer(root(variant));
   if (server === null) return null;
   for (const file of ['ggml.dll', 'ggml-base.dll', 'ggml-cpu.dll', 'whisper.dll', ...VARIANTS[variant].libraries]) {
-    if (!(await fs.stat(join(dirname(server), file)).catch(() => null))?.isFile()) return null;
+    if (!(await statIfPresent(join(dirname(server), file)))?.isFile()) return null;
   }
   return server;
 }
@@ -82,7 +83,7 @@ function variantOf(server: string): Variant {
 export async function resolveWindowsSpeech(): Promise<string | null> {
   const server = await runtimeInstalled('cuda') ?? await runtimeInstalled('cpu');
   if (server === null) return null;
-  const model = await fs.stat(windowsModelPath()).catch(() => null);
+  const model = await statIfPresent(windowsModelPath());
   if (model?.size !== 574041195) return null;
   return server;
 }
@@ -147,7 +148,7 @@ export async function installWindowsSpeech(signal: AbortSignal): Promise<string>
     });
   }
   if (!installed) await installRuntime('cpu', signal);
-  if ((await fs.stat(windowsModelPath()).catch(() => null))?.size !== 574041195) {
+  if ((await statIfPresent(windowsModelPath()))?.size !== 574041195) {
     await downloadVerified(`https://huggingface.co/ggerganov/whisper.cpp/resolve/main/${MODEL_NAME}`, windowsModelPath(), MODEL_HASH, signal);
   }
   const server = await resolveWindowsSpeech();

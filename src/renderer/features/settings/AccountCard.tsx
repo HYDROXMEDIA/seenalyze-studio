@@ -1,7 +1,8 @@
-import { Loader2Icon, LogInIcon, LogOutIcon, TriangleAlertIcon } from "lucide-react";
+import { LogInIcon, TriangleAlertIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslations } from "use-intl";
 import type { SeenalyzeAccount } from "../../../shared/overlays";
+import { AppLinkButton } from "@/components/AppLinkButton";
 import { Button } from "@/components/ui/button";
 import {
   AlertDialog,
@@ -13,12 +14,14 @@ import {
   DialogFooter,
   DialogHeader,
 } from "@/components/ui/overlays";
-import { Tooltip } from "@/components/ui/tooltip";
 import { studio } from "@/lib/studio";
+import { useStudio } from "@/store/studio";
 import { useAction } from "@/lib/use-action";
 import type { useSeenalyzeAccount } from "@/lib/use-seenalyze-account";
 import { cn } from "@/lib/utils";
 import { SettingRow, SettingsCard } from "./parts";
+import { SignOutButton } from "./SignOutButton";
+import { Spinner } from "@/components/Spinner";
 
 function initialsOf(account: SeenalyzeAccount): string {
   const source = (account.displayName ?? account.email ?? "").trim();
@@ -26,10 +29,10 @@ function initialsOf(account: SeenalyzeAccount): string {
 }
 
 /** The account state and actions, read once by the settings page and shared by everything that shows the account. */
-export type AccountApi = ReturnType<typeof useSeenalyzeAccount>;
+type AccountApi = ReturnType<typeof useSeenalyzeAccount>;
 
 /** The account picture, or the first letter of the name when there is none or it cannot be loaded. */
-export function AccountAvatar({ account, className }: { account: SeenalyzeAccount; className?: string }) {
+function AccountAvatar({ account, className }: { account: SeenalyzeAccount; className?: string }) {
   const [failedUrl, setFailedUrl] = useState<string | null>(null);
   const url = account.avatarUrl && account.avatarUrl !== failedUrl ? account.avatarUrl : null;
   return (
@@ -58,9 +61,10 @@ export function AccountCard({ api }: { api: AccountApi }) {
   const t = useTranslations("settings");
   const ta = useTranslations("settings.accountCard");
   const tc = useTranslations("common");
-  const run = useAction();
   const { state, retry, signIn, cancelSignIn, signingIn, signOut } = api;
   const account = state.status === "ready" ? state.account : null;
+  const live = useStudio((store) => store.snapshot?.live ?? false);
+  const offline = useStudio((store) => store.snapshot?.session.offline ?? false);
 
   return (
     <SettingsCard title={t("account")}>
@@ -87,16 +91,13 @@ export function AccountCard({ api }: { api: AccountApi }) {
           </span>
         </div>
         {state.status === "loading" ? (
-          <Loader2Icon className="size-4 animate-spin text-muted-foreground" aria-label={tc("loading")} />
+          <Spinner label={tc("loading")} className="size-4" />
         ) : state.status === "failed" ? (
           <Button variant="outline" size="sm" onClick={retry}>
             {tc("retry")}
           </Button>
         ) : account ? (
-          <Button variant="outline" size="sm" onClick={() => void signOut()}>
-            <LogOutIcon />
-            {t("signOut")}
-          </Button>
+          <SignOutButton onConfirm={() => void signOut()} />
         ) : signingIn ? (
           <Button variant="ghost" size="sm" onClick={cancelSignIn}>
             {tc("cancel")}
@@ -109,11 +110,26 @@ export function AccountCard({ api }: { api: AccountApi }) {
         )}
       </div>
       {account && (
-        <SettingRow title={ta("designer")} detail={account.canUseDesigner ? ta("designerIncluded") : ta("designerNotIncluded")}>
-          <Button variant="outline" size="sm" onClick={() => void run(() => studio.openSeenalyzeDashboard())}>
-            {ta("managePlan")}
-          </Button>
-        </SettingRow>
+        <>
+          {live && <p className="text-sm text-muted-foreground">{ta("signOutLocked")}</p>}
+          {offline && (
+            <p role="status" className="text-sm text-muted-foreground">
+              {ta("offline")}
+            </p>
+          )}
+          {account.plan && (
+            <SettingRow title={ta("plan")} detail={ta(`plans.${account.plan}`)}>
+              <AppLinkButton link="plan">{ta("managePlan")}</AppLinkButton>
+            </SettingRow>
+          )}
+          <SettingRow title={ta("designer")} detail={account.canUseDesigner ? ta("designerIncluded") : ta("designerNotIncluded")}>
+            {!account.plan && <AppLinkButton link="plan">{ta("managePlan")}</AppLinkButton>}
+          </SettingRow>
+          <div className="flex flex-wrap gap-2">
+            <AppLinkButton link="account">{ta("manageAccount")}</AppLinkButton>
+            <AppLinkButton link="devices">{ta("manageDevices")}</AppLinkButton>
+          </div>
+        </>
       )}
     </SettingsCard>
   );
@@ -126,7 +142,7 @@ export function NavAccount({ api, active, onOpen }: { api: AccountApi; active: b
   const { state, retry, signOut } = api;
   const account = state.status === "ready" ? state.account : null;
 
-  if (state.status === "loading") return <Loader2Icon className="m-3 size-4 animate-spin text-muted-foreground" aria-label={tc("loading")} />;
+  if (state.status === "loading") return <Spinner label={tc("loading")} className="m-3 size-4" />;
   if (state.status === "failed") {
     return (
       <Button variant="ghost" size="sm" className="w-full justify-start text-destructive" onClick={retry}>
@@ -141,7 +157,7 @@ export function NavAccount({ api, active, onOpen }: { api: AccountApi; active: b
         type="button"
         onClick={onOpen}
         aria-current={active ? "page" : undefined}
-        className={cn("flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-sm outline-none transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring", active && "bg-accent font-medium")}
+        className={cn("flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-start text-sm outline-none transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring", active && "bg-accent font-medium")}
       >
         <LogInIcon aria-hidden className="size-4 shrink-0" />
         {t("signIn")}
@@ -154,7 +170,7 @@ export function NavAccount({ api, active, onOpen }: { api: AccountApi; active: b
         type="button"
         onClick={onOpen}
         aria-current={active ? "page" : undefined}
-        className={cn("flex min-w-0 flex-1 items-center gap-2.5 rounded-md px-2 py-2 text-left outline-none transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring", active && "bg-accent")}
+        className={cn("flex min-w-0 flex-1 items-center gap-2.5 rounded-md px-2 py-2 text-start outline-none transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring", active && "bg-accent")}
       >
         <AccountAvatar account={account} className="size-8 text-sm" />
         <span className="grid min-w-0 flex-1">
@@ -162,11 +178,7 @@ export function NavAccount({ api, active, onOpen }: { api: AccountApi; active: b
           {account.displayName && account.email && <span className="truncate text-xs text-muted-foreground">{account.email}</span>}
         </span>
       </button>
-      <Tooltip label={t("signOut")}>
-        <Button variant="ghost" size="icon-sm" aria-label={t("signOut")} onClick={() => void signOut()}>
-          <LogOutIcon />
-        </Button>
-      </Tooltip>
+      <SignOutButton iconOnly onConfirm={() => void signOut()} />
     </div>
   );
 }
@@ -225,7 +237,7 @@ export function DangerZone({ signedIn }: { signedIn: boolean }) {
     setConfirming(false);
     setWorking(true);
     try {
-      await run(() => studio.openSeenalyzeDashboard());
+      await run(() => studio.openAppLink("deleteAccount"));
     } finally {
       setWorking(false);
     }

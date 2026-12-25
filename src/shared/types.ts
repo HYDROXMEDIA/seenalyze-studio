@@ -8,7 +8,7 @@ import type { WorkspaceSnapshot } from "./workspace";
 
 export type Platform = "youtube" | "twitch";
 
-export type VideoCodec = "h264";
+type VideoCodec = "h264";
 
 export interface VideoSettings {
   baseWidth: number;
@@ -172,7 +172,7 @@ export interface HotkeyStatus {
   inputAccess: "granted" | "needed" | "unused";
 }
 
-export interface ScreenRecordingStatus {
+interface ScreenRecordingStatus {
   active: boolean;
   paused: boolean;
 }
@@ -324,6 +324,9 @@ export interface PropertyDTO {
 }
 
 export interface StudioSnapshot {
+  session: SessionStatus;
+  /** Streaming or recording (stream or screen) right now. */
+  live: boolean;
   ready: boolean;
   engineErrorKey?: string;
   scenes: SceneDTO[];
@@ -410,8 +413,9 @@ export interface ChatSourceStatus {
 export type ChatEvent =
   | { type: "messages"; messages: ChatMessage[] }
   | { type: "remove"; ids: string[] }
-  | { type: "removeAuthor"; platform: Platform; authorId: string }
-  | { type: "clear"; accountId: string }
+  /** `ids`: the author's messages still in the history, for overlays that only know message ids. */
+  | { type: "removeAuthor"; platform: Platform; authorId: string; ids: string[] }
+  | { type: "clear"; accountId: string; ids: string[] }
   | { type: "sources"; sources: ChatSourceStatus[] };
 
 export interface ChatState {
@@ -500,7 +504,7 @@ export interface StreamCheck {
 
 // ----- studio mode and projectors ----------------------------------------------
 
-export interface StudioModeState {
+interface StudioModeState {
   enabled: boolean;
   /** Scene on the program output (in studio mode, activeScene is the preview scene). */
   programScene: string | null;
@@ -528,7 +532,7 @@ export interface ScreenChoice {
 export const STORAGE_CATEGORIES = ["editorData", "captionModels", "logs"] as const;
 export type StorageCategoryId = (typeof STORAGE_CATEGORIES)[number];
 
-export interface StorageCategoryUsage {
+interface StorageCategoryUsage {
   id: StorageCategoryId;
   /** Bytes used; null when the folder could not be read (the failure is logged). */
   bytes: number | null;
@@ -547,8 +551,32 @@ export interface StorageUsage {
 }
 
 /** Pages of the SEENALYZE website and the public source repository that Settings can open. */
-export const APP_LINKS = ["privacy", "terms", "source"] as const;
+export const APP_LINKS = [
+  "privacy",
+  "terms",
+  "source",
+  "help",
+  "apps",
+  "account",
+  "devices",
+  "plan",
+  "deleteAccount",
+  "youtubeTerms",
+  "googlePrivacy",
+  "googlePermissions",
+] as const;
 export type AppLink = (typeof APP_LINKS)[number];
+
+/** The SEENALYZE session as the whole window needs to know it. */
+export interface SessionStatus {
+  signedIn: boolean;
+  /** The dashboard ended the session; the user did not sign out here. */
+  ended: boolean;
+  /** The dashboard no longer accepts this version. */
+  updateRequired: { minVersion: string } | null;
+  /** The last request did not reach the dashboard; the saved account is shown. */
+  offline: boolean;
+}
 
 export interface AppInfo {
   version: string;

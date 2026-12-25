@@ -17,6 +17,8 @@ let file: string | null = null;
 export function redact(text: string): string {
   return text
     .replace(/"(stream_?key|streamKey|key|token|access_?token|accessToken|refresh_?token|refreshToken|client_?secret|password|secret)"\s*:\s*"[^"]*"/giu, '"$1":"[redacted]"')
+    // The same fields as a logged object prints them: `accessToken: '…'`. A bare `key` stays, it names messages.
+    .replace(/\b(stream_?key|streamKey|access_?token|accessToken|refresh_?token|refreshToken|client_?secret|clientSecret|password|secret|token)(\s*:\s*)'[^']*'/giu, "$1$2'[redacted]'")
     .replace(/\b(rtmps?|srt):\/\/[^\s"'<>]+/giu, "$1://[redacted]")
     .replace(/\b(Bearer)\s+[\w.~+/=-]+/giu, "$1 [redacted]")
     .replace(/\b(access_token|refresh_token|client_secret|code|key|token)=[^\s&"']+/giu, "$1=[redacted]");

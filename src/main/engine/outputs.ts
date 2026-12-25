@@ -28,6 +28,8 @@ interface ActiveOutput {
   stream: IAdvancedStreaming;
   group: EncoderGroupState;
   status: DestinationStatus;
+  /** Seconds of video held back before it is sent. */
+  delaySec: number;
   /** Forces the stop when the destination does not confirm it in time. */
   stopTimer?: NodeJS.Timeout;
 }
@@ -54,6 +56,11 @@ export interface RecordingOptions {
   shareStreamEncoder?: boolean;
   /** Bitmask of the audio tracks to record (bit 0 = track 1); absent records track 1. */
   tracks?: number;
+}
+
+/** How long a stream may take to stop. A delayed stream first sends what is still held back, so viewers see its end. */
+export function stopDeadlineMs(delaySec: number): number {
+  return STOP_DEADLINE_MS + delaySec * 1000;
 }
 
 /** Maps libobs output stop codes to translation keys. */
@@ -167,6 +174,11 @@ export class OutputManager extends EventEmitter {
     for (const id of destinationIds) {
       const output = this.outputs.get(id);
       if (!output) continue;
+      if (output.stopTimer && output.delaySec > 0) {
+        // Ending again while a delayed stream still sends its last part ends it now.
+        this.forceStop(output);
+        continue;
+      }
       this.setState(output, "stopping");
       try {
         output.stream.stop();
@@ -180,14 +192,18 @@ export class OutputManager extends EventEmitter {
         output.stopTimer = undefined;
         if (this.outputs.get(id) !== output) return;
         console.warn(`[outputs] ${id} did not confirm the stop; forcing it`);
-        try {
-          output.stream.stop(true);
-        } catch (error) {
-          console.error(`[outputs] forced stop failed for ${id}`, error);
-        }
-        this.teardown(output);
-      }, STOP_DEADLINE_MS);
+        this.forceStop(output);
+      }, stopDeadlineMs(output.delaySec));
     }
+  }
+
+  private forceStop(output: ActiveOutput): void {
+    try {
+      output.stream.stop(true);
+    } catch (error) {
+      console.error(`[outputs] forced stop failed for ${output.destinationId}`, error);
+    }
+    this.teardown(output);
   }
 
   stopAll(force = false): void {
@@ -387,6 +403,7 @@ export class OutputManager extends EventEmitter {
         destinationId: config.id,
         stream,
         group,
+        delaySec: options.streamDelaySec,
         status: {
           id: config.id,
           state: "preparing",
@@ -483,10 +500,19 @@ export class OutputManager extends EventEmitter {
     } catch (error) {
       console.error("[outputs] could not read the recording file name", error);
     }
-    this.engine.osn.AdvancedRecordingFactory.destroy(output);
-    if (group) this.releaseUser(group, RECORDING_USER);
-    else encoder.release();
+    // The recording is over whatever the cleanup does: a failure here must not leave it shown as running.
     this.recording = null;
+    try {
+      this.engine.osn.AdvancedRecordingFactory.destroy(output);
+    } catch (error) {
+      console.error("[outputs] failed to release the recording", error);
+    }
+    try {
+      if (group) this.releaseUser(group, RECORDING_USER);
+      else encoder.release();
+    } catch (error) {
+      console.error("[outputs] failed to release the recording encoder", error);
+    }
     this.recordingStatus = { active: false, lastFile, errorKey };
     this.emit("recording", this.recordingState());
   }

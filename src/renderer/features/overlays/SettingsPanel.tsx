@@ -10,9 +10,11 @@ import {
   type OverlayValue,
 } from "../../../shared/overlays";
 import { Input, Label, Slider, Switch, Textarea } from "@/components/ui/form";
+import { NumberInput } from "@/components/ui/number-input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/overlays";
 import { cn } from "@/lib/utils";
 import { ColorField } from "./ColorField";
+import { useOverlayTexts } from "./overlay-texts";
 
 /** Every editable setting of an overlay, grouped and collapsible. */
 export function SettingsPanel({
@@ -62,21 +64,23 @@ function Group({ title, defaultOpen, children }: { title: string; defaultOpen: b
 
 function FieldControl({ field, value, onChange }: { field: OverlayField; value: OverlayValue; onChange: (value: OverlayValue) => void }) {
   const t = useTranslations("overlays.editor");
+  const texts = useOverlayTexts();
+  const label = texts.fieldLabel(field.label);
   const id = `overlay-field-${field.key}`;
 
   switch (field.type) {
     case "toggle":
       return (
         <div className="flex items-center justify-between gap-4">
-          <Label htmlFor={id}>{field.label}</Label>
+          <Label htmlFor={id}>{label}</Label>
           <Switch id={id} checked={Boolean(value)} onCheckedChange={(checked) => onChange(checked)} />
         </div>
       );
     case "color":
       return (
         <div className="grid gap-2">
-          <Label htmlFor={id}>{field.label}</Label>
-          <ColorField id={id} label={field.label} value={String(value)} onChange={onChange} />
+          <Label htmlFor={id}>{label}</Label>
+          <ColorField id={id} label={label} value={String(value)} onChange={onChange} />
         </div>
       );
     case "range":
@@ -87,27 +91,15 @@ function FieldControl({ field, value, onChange }: { field: OverlayField; value: 
       return (
         <div className="grid gap-2">
           <div className="flex items-center justify-between gap-2">
-            <Label htmlFor={id}>{field.label}</Label>
+            <Label htmlFor={id}>{label}</Label>
             <span className="text-xs text-muted-foreground tabular-nums">
               {n}
               {field.unit && field.unit !== "px" ? field.unit : field.unit === "px" ? " px" : ""}
             </span>
           </div>
           <div className="flex items-center gap-3">
-            <Slider min={min} max={max} step={field.step ?? 1} value={[n]} aria-label={field.label} onValueChange={([next]) => onChange(next)} />
-            <Input
-              id={id}
-              type="number"
-              className="w-20"
-              min={min}
-              max={max}
-              step={field.step ?? 1}
-              value={Number.isFinite(n) ? n : 0}
-              onChange={(event) => {
-                const next = Number(event.target.value);
-                if (Number.isFinite(next)) onChange(next);
-              }}
-            />
+            <Slider min={min} max={max} step={field.step ?? 1} value={[n]} aria-label={label} onValueChange={([next]) => onChange(next)} />
+            <NumberInput id={id} live className="w-20" min={min} max={max} step={field.step ?? 1} value={Number.isFinite(n) ? n : 0} onCommit={onChange} />
           </div>
         </div>
       );
@@ -117,7 +109,7 @@ function FieldControl({ field, value, onChange }: { field: OverlayField; value: 
       const options = field.type === "font" ? FONT_CHOICES : (field.options ?? []);
       return (
         <div className="grid gap-2">
-          <Label htmlFor={id}>{field.label}</Label>
+          <Label htmlFor={id}>{label}</Label>
           <Select value={String(value)} onValueChange={onChange}>
             <SelectTrigger id={id}>
               <SelectValue placeholder={t("choose")} />
@@ -125,7 +117,7 @@ function FieldControl({ field, value, onChange }: { field: OverlayField; value: 
             <SelectContent>
               {options.map((option) => (
                 <SelectItem key={option.value} value={option.value}>
-                  {option.label}
+                  {texts.optionLabel(option.label)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -136,14 +128,14 @@ function FieldControl({ field, value, onChange }: { field: OverlayField; value: 
     case "textarea":
       return (
         <div className="grid gap-2">
-          <Label htmlFor={id}>{field.label}</Label>
+          <Label htmlFor={id}>{label}</Label>
           <Textarea id={id} value={String(value)} maxLength={2000} onChange={(event) => onChange(event.target.value)} />
         </div>
       );
     default:
       return (
         <div className="grid gap-2">
-          <Label htmlFor={id}>{field.label}</Label>
+          <Label htmlFor={id}>{label}</Label>
           <Input id={id} value={String(value)} maxLength={500} onChange={(event) => onChange(event.target.value)} />
         </div>
       );

@@ -3,13 +3,13 @@
 
 import { ENCODER_PRESETS, type DestinationProfile, type Platform } from "./types";
 
-export interface BitrateRange {
+interface BitrateRange {
   min: number;
   max: number;
   recommended: number;
 }
 
-export interface PlatformSpec {
+interface PlatformSpec {
   platform: Platform;
   defaultServer: string;
   maxVideoBitrateKbps: number;
@@ -95,6 +95,9 @@ export function bitrateFit(range: BitrateRange, kbps: number): "low" | "ok" | "h
 function nearest(options: readonly number[], value: number): number {
   return options.reduce((best, option) => (Math.abs(option - value) < Math.abs(best - value) ? option : best), options[0]);
 }
+
+/** Longest stream title each platform accepts; a longer one is refused when going live. */
+export const BROADCAST_TITLE_MAX: Record<Platform, number> = { youtube: 100, twitch: 140 };
 
 export function clampProfile(platform: Platform, profile: DestinationProfile): DestinationProfile {
   const spec = PLATFORM_SPECS[platform];

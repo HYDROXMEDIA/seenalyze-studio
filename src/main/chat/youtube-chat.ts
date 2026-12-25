@@ -3,14 +3,21 @@
 // even before it goes live. Otherwise the source waits for an active
 // broadcast. Either way it polls at the interval YouTube asks for.
 // Every request counts against the app's daily YouTube API quota, which is
-// why idle checks are slow and polling never runs faster than YouTube allows.
+// shared by all users: while the studio is not streaming to YouTube it looks
+// for a broadcast only every few minutes, polling never runs faster than
+// YouTube allows, and a spent quota stops all requests until it resets.
 
 import type { ChatMessage } from "../../shared/types";
-import { activeLiveChatId, listChatMessages, type YouTubeAccount, type YouTubeChatItem } from "../platforms/youtube";
+import { activeLiveChatId, listChatMessages, youtubeQuotaRetryMs, type YouTubeAccount, type YouTubeChatItem } from "../platforms/youtube";
 import { youtubeItemToEvent, youtubeItemToMessage } from "./youtube-map";
 import type { ChatSink, ChatSource } from "./types";
 
-const IDLE_CHECK_MS = 30_000;
+/** Looking for a broadcast while the studio streams to YouTube. */
+const STREAMING_CHECK_MS = 30_000;
+/** The same while it does not (a stream started elsewhere is found within this time). */
+const IDLE_CHECK_MS = 5 * 60_000;
+/** A scheduled broadcast's chat before going live. */
+const WAITING_ROOM_POLL_MS = 30_000;
 const MIN_POLL_MS = 3_000;
 const ERROR_RETRY_MS = 60_000;
 
@@ -19,6 +26,8 @@ export class YouTubeChat implements ChatSource {
   private stopped = true;
   private liveChatId: string | null = null;
   private pageToken: string | undefined;
+  /** Chats read at least once: the first page of any other chat is its history, not news. */
+  private readonly opened = new Set<string>();
   /** Bumped on every start, stop and retarget; a request from an older round must not change state. */
   private generation = 0;
   /** Chats that ended; never reconnected to, so a finished broadcast doesn't block the active one. */
@@ -29,6 +38,8 @@ export class YouTubeChat implements ChatSource {
     private readonly sink: ChatSink,
     /** Chat of the broadcast the studio is about to stream or is streaming into. */
     private readonly preferredChatId: () => string | undefined = () => undefined,
+    /** The studio is streaming to YouTube, or preparing to. */
+    private readonly streaming: () => boolean = () => false,
   ) {}
 
   /** The studio's broadcast changed: look up the chat again right away. */
@@ -67,6 +78,10 @@ export class YouTubeChat implements ChatSource {
     this.timer = setTimeout(() => void this.tick(), ms);
   }
 
+  private checkDelay(): number {
+    return this.streaming() ? STREAMING_CHECK_MS : IDLE_CHECK_MS;
+  }
+
   private async tick(): Promise<void> {
     if (this.stopped) return;
     const account = this.account();
@@ -87,7 +102,7 @@ export class YouTubeChat implements ChatSource {
         this.liveChatId = found && !this.ended.has(found) ? found : null;
         if (!this.liveChatId) {
           this.sink.status({ state: "waiting" });
-          this.schedule(IDLE_CHECK_MS);
+          this.schedule(this.checkDelay());
           return;
         }
         this.pageToken = undefined;
@@ -96,14 +111,17 @@ export class YouTubeChat implements ChatSource {
       if (!current()) return;
       this.pageToken = page.nextPageToken;
       this.sink.status({ state: "connected" });
-      this.dispatch(page.items, account.id);
+      const history = !this.opened.has(this.liveChatId);
+      this.opened.add(this.liveChatId);
+      this.dispatch(page.items, account.id, history);
       if (page.offlineAt) {
         this.ended.add(this.liveChatId);
         this.liveChatId = null;
-        this.schedule(IDLE_CHECK_MS);
+        this.schedule(this.checkDelay());
         return;
       }
-      this.schedule(Math.max(MIN_POLL_MS, page.pollingIntervalMillis ?? MIN_POLL_MS));
+      const waitingRoom = !this.streaming() && this.liveChatId === this.preferredChatId();
+      this.schedule(Math.max(waitingRoom ? WAITING_ROOM_POLL_MS : MIN_POLL_MS, page.pollingIntervalMillis ?? MIN_POLL_MS));
     } catch (error) {
       // A request from a chat that was replaced meanwhile says nothing about the current one.
       if (!current()) return;
@@ -112,7 +130,7 @@ export class YouTubeChat implements ChatSource {
         if (this.liveChatId) this.ended.add(this.liveChatId);
         this.liveChatId = null;
         this.sink.status({ state: "waiting" });
-        this.schedule(IDLE_CHECK_MS);
+        this.schedule(this.checkDelay());
         return;
       }
       console.error("[chat] YouTube chat request failed", error);
@@ -121,11 +139,11 @@ export class YouTubeChat implements ChatSource {
       this.sink.status({ state: "error", errorKey });
       // The next attempt starts from the newest messages, in case the saved page position is what failed.
       this.pageToken = undefined;
-      this.schedule(ERROR_RETRY_MS);
+      this.schedule(code === "youtube-quota-exceeded" ? Math.max(ERROR_RETRY_MS, youtubeQuotaRetryMs()) : ERROR_RETRY_MS);
     }
   }
 
-  private dispatch(items: YouTubeChatItem[], accountId: string): void {
+  private dispatch(items: YouTubeChatItem[], accountId: string, history: boolean): void {
     const messages: ChatMessage[] = [];
     const removed: string[] = [];
     for (const item of items) {
@@ -140,7 +158,7 @@ export class YouTubeChat implements ChatSource {
       const message = youtubeItemToMessage(item, accountId);
       if (message) messages.push(message);
       const event = youtubeItemToEvent(item);
-      if (event) this.sink.event(event);
+      if (event) this.sink.event(event, history);
     }
     if (messages.length) this.sink.messages(messages);
     if (removed.length) this.sink.remove(removed);

@@ -12,14 +12,14 @@ export const SWAP_TOTAL_MS = 420;
 const SHAPED_SCRIPT =
   /[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}\p{Script=Devanagari}\p{Script=Bengali}\p{Script=Gurmukhi}\p{Script=Gujarati}\p{Script=Oriya}\p{Script=Tamil}\p{Script=Telugu}\p{Script=Kannada}\p{Script=Malayalam}\p{Script=Sinhala}\p{Script=Thai}\p{Script=Lao}\p{Script=Tibetan}\p{Script=Myanmar}\p{Script=Khmer}\p{Script=Mongolian}]/u;
 
-export interface SwapWord {
+interface SwapWord {
   /** Pieces that move on their own: user-perceived characters, or the whole word for joined scripts. */
   pieces: string[];
   /** Position of the word's first piece in the whole label (sets its delay). */
   start: number;
 }
 
-export interface SwapLayout {
+interface SwapLayout {
   words: SwapWord[];
   stepMs: number;
 }
@@ -42,7 +42,7 @@ export function swapLabelLayout(text: string): SwapLayout {
 }
 
 /** A button's children after grouping: a label that swaps, or any other node left as it is. */
-export type LabelRun<T> = { kind: "label"; text: string } | { kind: "node"; node: T };
+type LabelRun<T> = { kind: "label"; text: string } | { kind: "node"; node: T };
 
 /**
  * Groups a button's children into the labels that swap and the nodes that stay (icons, spinners,

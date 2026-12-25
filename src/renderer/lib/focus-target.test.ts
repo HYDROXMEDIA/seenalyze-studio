@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { moveButtonAfterMove, rescueTarget } from "./focus-target";
+import { arrowStep, moveButtonAfterMove, rescueTarget } from "./focus-target";
 
 describe("focus rescue target", () => {
   test("takes the control now in the lost one's place", () => {
@@ -33,5 +33,22 @@ describe("move button after a move", () => {
   test("has no button when the item is alone or gone", () => {
     expect(moveButtonAfterMove("up", 0, 1)).toBeUndefined();
     expect(moveButtonAfterMove("down", -1, 3)).toBeUndefined();
+  });
+});
+
+describe("arrow keys in a group of choices", () => {
+  test("follow the reading direction", () => {
+    expect(arrowStep("ArrowRight", false)).toBe(1);
+    expect(arrowStep("ArrowLeft", false)).toBe(-1);
+    expect(arrowStep("ArrowRight", true)).toBe(-1);
+    expect(arrowStep("ArrowLeft", true)).toBe(1);
+  });
+
+  test("up and down are the same in every language; other keys do nothing", () => {
+    for (const rtl of [false, true]) {
+      expect(arrowStep("ArrowDown", rtl)).toBe(1);
+      expect(arrowStep("ArrowUp", rtl)).toBe(-1);
+      expect(arrowStep("Enter", rtl)).toBe(0);
+    }
   });
 });

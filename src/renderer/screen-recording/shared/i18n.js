@@ -7,7 +7,7 @@
 //   <button data-i18n-attr="aria-label:editor.play;title:editor.play"> -> attributes
 
 import { createTranslator } from 'use-intl/core';
-import { directionFor, loadMessages } from '../../i18n';
+import { directionFor, formattingLocale, loadMessages } from '../../i18n';
 
 // The studio stores the chosen interface language on this device; these windows use the same one.
 const LANGUAGE_KEY = 'seenalyze-studio-language';
@@ -25,18 +25,25 @@ let LOCALE = 'en';
 let translate = null;
 let numberFormat = null;
 
-function useLanguage(language) {
-  const { locale, messages } = loadMessages(language);
+let request = 0;
+
+/** Resolves to false when a newer language was chosen while this one was loading. */
+async function useLanguage(language) {
+  const current = ++request;
+  const { locale, messages } = await loadMessages(language);
+  if (current !== request) return false;
   LOCALE = locale;
   translate = createTranslator({
-    locale,
+    locale: formattingLocale(locale),
     messages,
     namespace: 'screenRecording',
     onError: (error) => console.error(error)
   });
-  numberFormat = new Intl.NumberFormat(locale);
+  numberFormat = new Intl.NumberFormat(formattingLocale(locale));
+  return true;
 }
-useLanguage(chosenLanguage());
+// Modules that import this one start only once the texts are there.
+await useLanguage(chosenLanguage());
 
 /** @param {string} key @param {Record<string, string | number>} [values] */
 export function t(key, values) {
@@ -44,7 +51,7 @@ export function t(key, values) {
 }
 
 export function intlLocale() {
-  return LOCALE;
+  return formattingLocale(LOCALE);
 }
 
 /** @param {number} value */
@@ -56,7 +63,7 @@ export function formatNumber(value) {
  * Translates `[data-i18n]` and `[data-i18n-attr]` elements inside `root`.
  * @param {ParentNode} [root]
  */
-export function applyTranslations(root = document) {
+function applyTranslations(root = document) {
   for (const element of root.querySelectorAll('[data-i18n]')) {
     element.textContent = t(element.getAttribute('data-i18n'));
   }
@@ -79,9 +86,11 @@ const localeListeners = new Set();
 // A language picked in the studio while this window is open applies right away.
 window.addEventListener('storage', (event) => {
   if (event.key !== LANGUAGE_KEY) return;
-  useLanguage(chosenLanguage());
-  initI18n();
-  for (const listener of localeListeners) listener(LOCALE);
+  void useLanguage(chosenLanguage()).then((applied) => {
+    if (!applied) return;
+    initI18n();
+    for (const listener of localeListeners) listener(LOCALE);
+  });
 });
 
 /**
@@ -92,17 +101,4 @@ window.addEventListener('storage', (event) => {
 export function onLocaleChange(callback) {
   localeListeners.add(callback);
   return () => localeListeners.delete(callback);
-}
-
-/** The appearance chosen in the studio (stored on this device), as 'dark' or 'light'. */
-export function appTheme() {
-  let preference = 'dark';
-  try {
-    const stored = window.localStorage.getItem('seenalyze-studio-theme');
-    if (stored === 'light' || stored === 'system') preference = stored;
-  } catch {
-    // Storage is unavailable; the studio's default appearance applies.
-  }
-  if (preference === 'system') return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-  return preference;
 }

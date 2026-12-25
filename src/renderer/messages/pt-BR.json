@@ -40,12 +40,16 @@
     },
     "continue": "Continuar com SEENALYZE",
     "openBrowserAgain": "Abrir o navegador novamente",
-    "waiting": "Aguardando o navegador…",
+    "waiting": "Conclua o login no navegador e depois volte aqui.",
     "checkFailed": "Não foi possível verificar sua conta SEENALYZE. Verifique sua conexão e tente novamente.",
     "footer": {
-      "studio": "Monte sua cena e entre ao vivo em um só app.",
-      "privacy": "Seu vídeo vai direto do seu computador para cada plataforma."
-    }
+      "studio": "Monte sua cena e entre ao vivo em um só app."
+    },
+    "ended": "Você foi desconectado por outro dispositivo. Entre novamente.",
+    "anotherAccount": "Sair e usar outra conta",
+    "help": "Ajuda e suporte",
+    "terms": "Termos",
+    "privacy": "Privacidade"
   },
   "engine": {
     "failedTitle": "Não foi possível iniciar o estúdio",
@@ -232,7 +236,8 @@
       "scale": "Escala / proporção",
       "scroll": "Rolagem",
       "renderDelay": "Atraso de renderização"
-    }
+    },
+    "settingsFailed": "Não foi possível carregar essas configurações."
   },
   "transformEditor": {
     "title": "Layout de {name}",
@@ -450,7 +455,8 @@
     "broadcast": "Transmissão",
     "newBroadcast": "Nova transmissão",
     "scheduledBroadcast": "{title} · {start, date, short} {start, time, short}",
-    "loadFailed": "Não foi possível carregar os dados da transmissão. Verifique sua conexão e tente novamente."
+    "loadFailed": "Não foi possível carregar os dados da transmissão. Verifique sua conexão e tente novamente.",
+    "noCategories": "Nenhuma categoria correspondente."
   },
   "controls": {
     "title": "Controles",
@@ -641,7 +647,19 @@
       "designer": "Designer de overlays com IA",
       "designerIncluded": "Incluído no seu plano",
       "designerNotIncluded": "Não incluído no seu plano",
-      "managePlan": "Gerenciar plano"
+      "managePlan": "Gerenciar plano",
+      "signOutTitle": "Sair da conta?",
+      "signOutDescription": "O YouTube e a Twitch são desconectados e as chaves de transmissão salvas são removidas deste computador.",
+      "signOutLocked": "Encerre a transmissão e a gravação para sair.",
+      "offline": "Não foi possível conectar ao Seenalyze. Você continua conectado.",
+      "plan": "Plano",
+      "plans": {
+        "hobby": "Hobby",
+        "pro": "Pro",
+        "agency": "Agency"
+      },
+      "manageAccount": "Gerenciar conta",
+      "manageDevices": "Gerenciar dispositivos"
     },
     "dangerZone": {
       "title": "Zona de perigo",
@@ -705,8 +723,13 @@
       "links": {
         "privacy": "Política de privacidade",
         "terms": "Termos de serviço",
-        "source": "Código-fonte e licenças"
-      }
+        "source": "Código-fonte e licenças",
+        "help": "Ajuda e suporte",
+        "apps": "Mais apps Seenalyze"
+      },
+      "notices": "Avisos de terceiros",
+      "reportProblem": "Relatar um problema",
+      "reportProblemDetail": "Copia os dados da versão e abre a pasta de registros. Nada é enviado automaticamente."
     }
   },
   "quit": {
@@ -726,13 +749,17 @@
     "screenRecordingPartial": "A gravação de tela parou inesperadamente. O que foi gravado até então foi mantido.",
     "screenRecording": {
       "savedToMovies": "Sua pasta de gravações não está disponível, então esta gravação será salva em Filmes.",
+      "preferencesUnreadable": "Não foi possível ler as configurações de gravação. Os padrões são usados e as alterações não são salvas até você reiniciar.",
       "noCamera": "A câmera não está disponível, então esta gravação não tem vídeo da câmera.",
       "noMicrophone": "O microfone escolhido não está disponível, então esta gravação não tem som do microfone."
     },
     "youtubeCleanupFailed": "Não foi possível remover uma transmissão do YouTube não usada. Você pode excluí-la no YouTube Studio.",
     "dataReset": "Algumas configurações salvas não puderam ser lidas e foram redefinidas. O arquivo antigo foi mantido como {file}.",
     "localDataErased": "Os dados locais foram apagados.",
-    "localDataEraseFailed": "Alguns dados locais não puderam ser apagados. Será feita nova tentativa na próxima inicialização."
+    "localDataEraseFailed": "Alguns dados locais não puderam ser apagados. Será feita nova tentativa na próxima inicialização.",
+    "sessionSaveFailed": "O Studio não conseguiu salvar seu login. Desbloqueie o chaveiro e tente novamente.",
+    "channelsRemoved": "Outra conta entrou, então as conexões anteriores do YouTube e da Twitch e as chaves de transmissão foram removidas.",
+    "problemDetailsCopied": "Dados da versão copiados. Anexe o arquivo de registro à sua mensagem."
   },
   "errors": {
     "output": {
@@ -847,7 +874,11 @@
       "screen-recording-unavailable": "Não foi possível preparar a gravação de tela. Reinicie o app para tentar novamente.",
       "overlay-server-unavailable": "As fontes de chat e overlays não podem ser exibidas agora. Reinicie o app para tentar novamente.",
       "recording-stop-failed": "Não foi possível parar a gravação automaticamente. Pare-a pelos controles.",
-      "recording-start-failed": "Não foi possível iniciar a gravação. Tente novamente."
+      "recording-start-failed": "Não foi possível iniciar a gravação. Tente novamente.",
+      "sign-out-live": "Encerre a transmissão e a gravação antes de sair.",
+      "sign-in-other-account-live": "Essa é outra conta. Encerre a transmissão e a gravação antes de trocar.",
+      "app-update-required": "Atualize o Studio para continuar.",
+      "file-open-failed": "Não foi possível abrir o arquivo."
     }
   },
   "permissions": {
@@ -978,7 +1009,6 @@
       "noSettings": "Este overlay não tem configurações.",
       "choose": "Escolher…",
       "pickColor": "Escolher uma cor",
-      "colorValue": "Valor da cor",
       "opacity": "Opacidade",
       "deleteTitle": "Excluir \"{name}\"?",
       "deleteDescription": "As fontes que o usam nas suas cenas ficarão em branco.",
@@ -990,7 +1020,7 @@
     "ai": {
       "title": "Criar com IA",
       "kind": "Tipo de overlay",
-      "placeholder": "Descreva o overlay que você quer, por exemplo, um alerta neon com efeito glitch…",
+      "placeholder": "ex.: alerta neon com efeito glitch…",
       "changePlaceholder": "Descreva o que mudar…",
       "modes": {
         "new": "Novo overlay",
@@ -1011,7 +1041,230 @@
       "checkAgain": "Verificar novamente"
     },
     "loadFailed": "Não foi possível carregar seus overlays.",
-    "previewFailed": "Não foi possível carregar esta prévia."
+    "previewFailed": "Não foi possível carregar esta prévia.",
+    "presetTexts": {
+      "chat-glass": {
+        "name": "Chat de vidro",
+        "description": "Cartões foscos com avatares e logos das plataformas."
+      },
+      "chat-neon": {
+        "name": "Chat de linhas neon",
+        "description": "Linhas minimalistas com uma barra de destaque brilhante por plataforma."
+      },
+      "chat-bubbles": {
+        "name": "Chat em balões",
+        "description": "Balões arredondados que aparecem, ótimos para streams verticais."
+      },
+      "chat-compact": {
+        "name": "Chat compacto",
+        "description": "Chat denso de uma linha para os cantos de jogo."
+      },
+      "alert-spotlight": {
+        "name": "Alerta em destaque",
+        "description": "Cartão grande centralizado com um ícone brilhante e entrada animada."
+      },
+      "alert-banner": {
+        "name": "Alerta de banner deslizante",
+        "description": "Banner largo que desliza com um brilho."
+      },
+      "alert-burst": {
+        "name": "Alerta de confete",
+        "description": "Explosão de confete comemorativa ao redor de um rótulo limpo."
+      },
+      "goal-bar": {
+        "name": "Barra de meta",
+        "description": "Barra de progresso animada até uma meta de seguidores, inscrições ou bits."
+      },
+      "goal-ring": {
+        "name": "Anel de meta",
+        "description": "Anel de progresso circular com o número no centro."
+      },
+      "events-recent": {
+        "name": "Eventos recentes",
+        "description": "Lista dos últimos seguidores, inscrições, Super Chats e raids."
+      },
+      "events-supporters": {
+        "name": "Maiores apoiadores",
+        "description": "Ranking dos maiores apoiadores desta live em todas as plataformas."
+      },
+      "viewers-pill": {
+        "name": "Contador de espectadores ao vivo",
+        "description": "Bolinha ao vivo com o total de espectadores e a divisão por plataforma."
+      },
+      "timer-uptime": {
+        "name": "Tempo de live",
+        "description": "Há quanto tempo você está ao vivo, atualizado a cada segundo."
+      },
+      "scene-starting": {
+        "name": "Começando em breve",
+        "description": "Abertura em tela cheia com contagem regressiva, chat ao vivo e aurora em movimento."
+      },
+      "scene-brb": {
+        "name": "Já volto",
+        "description": "Tela de pausa que mantém o chat visível enquanto você está fora."
+      },
+      "scene-ending": {
+        "name": "Fim da live",
+        "description": "Encerramento de agradecimento com redes sociais e as últimas mensagens do chat."
+      },
+      "label-lower-third": {
+        "name": "Terço inferior",
+        "description": "Cartão com nome e cargo, com uma barra de destaque que entra deslizando."
+      },
+      "ticker-socials": {
+        "name": "Rotação de redes sociais",
+        "description": "Alterna entre seus perfis com uma transição suave."
+      },
+      "ticker-announcement": {
+        "name": "Letreiro em rolagem",
+        "description": "Faixa estilo notícia com uma mensagem em rolagem contínua."
+      },
+      "countdown-simple": {
+        "name": "Contagem regressiva",
+        "description": "Contagem regressiva independente com rótulo e mensagem final."
+      }
+    },
+    "fieldLabels": {
+      "show-chat-from": "Mostrar chat de",
+      "platform-logos": "Logos das plataformas",
+      "avatars": "Avatares",
+      "badges": "Selos",
+      "super-chats-subs-and-memberships": "Super Chats, inscrições e membros",
+      "messages-on-screen": "Mensagens na tela",
+      "hide-messages-after-0-never": "Ocultar mensagens após (0 = nunca)",
+      "newest-message": "Mensagem mais recente",
+      "spacing": "Espaçamento",
+      "font": "Fonte",
+      "text-size": "Tamanho do texto",
+      "name-weight": "Espessura do nome",
+      "entrance": "Entrada",
+      "animation-speed": "Velocidade da animação",
+      "easing": "Suavização",
+      "card": "Cartão",
+      "text": "Texto",
+      "border": "Borda",
+      "corner-radius": "Raio dos cantos",
+      "background-blur": "Desfoque do fundo",
+      "youtube-accent": "Destaque do YouTube",
+      "twitch-accent": "Destaque da Twitch",
+      "glow": "Brilho",
+      "text-shadow": "Sombra do texto",
+      "bubble": "Balão",
+      "name-color-empty-viewer-s": "Cor do nome (vazio = cor do espectador)",
+      "bubble-roundness": "Arredondamento do balão",
+      "panel": "Painel",
+      "panel-padding": "Espaçamento interno do painel",
+      "panel-corners": "Cantos do painel",
+      "follows": "Seguidores",
+      "subscriptions-and-resubs": "Inscrições e renovações",
+      "gifted-subs-and-memberships": "Inscrições e membros presenteados",
+      "bits": "Bits",
+      "raids": "Raids",
+      "super-chats-and-stickers": "Super Chats e Stickers",
+      "new-members-and-milestones": "Novos membros e marcos",
+      "channel-point-rewards": "Recompensas de pontos do canal",
+      "follow-text": "Texto de seguidor",
+      "sub-text": "Texto de inscrição",
+      "resub-text": "Texto de renovação",
+      "gift-text": "Texto de presente",
+      "bits-text": "Texto de bits",
+      "raid-text": "Texto de raid",
+      "super-chat-text": "Texto de Super Chat",
+      "member-text": "Texto de membro",
+      "milestone-text": "Texto de marco",
+      "reward-text": "Texto de recompensa",
+      "show-viewer-s-message": "Mostrar a mensagem do espectador",
+      "show-each-alert-for": "Mostrar cada alerta por",
+      "accent": "Destaque",
+      "banner-start": "Início do banner",
+      "banner-end": "Fim do banner",
+      "name-highlight": "Destaque do nome",
+      "slant": "Inclinação",
+      "label": "Rótulo",
+      "confetti-pieces": "Quantidade de confetes",
+      "goal-title": "Título da meta",
+      "track": "Trilha",
+      "goal": "Meta",
+      "show-numbers": "Mostrar números",
+      "celebrate-when-reached": "Comemorar ao atingir",
+      "fill-start": "Início do preenchimento",
+      "fill-end": "Fim do preenchimento",
+      "bar-height": "Altura da barra",
+      "ring": "Anel",
+      "center": "Centro",
+      "ring-thickness": "Espessura do anel",
+      "items-shown": "Itens exibidos",
+      "include-follows": "Incluir seguidores",
+      "row": "Linha",
+      "title": "Título",
+      "places": "Posições",
+      "first-place": "Primeiro lugar",
+      "per-platform-numbers": "Números por plataforma",
+      "pill": "Pílula",
+      "live-dot": "Bolinha ao vivo",
+      "always-show-hours": "Sempre mostrar as horas",
+      "subtitle": "Subtítulo",
+      "countdown-minutes-0-off": "Contagem (minutos, 0 = desligada)",
+      "when-the-countdown-ends": "Quando a contagem terminar",
+      "show-live-chat": "Mostrar chat ao vivo",
+      "show-socials-line": "Mostrar linha de redes sociais",
+      "socials-line": "Linha de redes sociais",
+      "background": "Fundo",
+      "color-1": "Cor 1",
+      "color-2": "Cor 2",
+      "title-size": "Tamanho do título",
+      "name": "Nome",
+      "hide-and-show-again": "Ocultar e mostrar de novo",
+      "repeat-every": "Repetir a cada",
+      "accent-bar": "Barra de destaque",
+      "title-text": "Texto do título",
+      "name-size": "Tamanho do nome",
+      "handles-one-per-line-platform-handle": "Perfis (um por linha: Plataforma | perfil)",
+      "seconds-per-handle": "Segundos por perfil",
+      "platform-label": "Rótulo da plataforma",
+      "badge": "Selo",
+      "message": "Mensagem",
+      "scroll-speed": "Velocidade de rolagem",
+      "band": "Faixa",
+      "minutes": "Minutos",
+      "finish-text": "Texto final",
+      "clock-size": "Tamanho do relógio",
+      "what-counts": "O que conta"
+    },
+    "optionLabels": {
+      "youtube-twitch": "YouTube + Twitch",
+      "youtube-only": "Somente YouTube",
+      "twitch-only": "Somente Twitch",
+      "at-the-bottom": "Embaixo",
+      "at-the-top": "Em cima",
+      "inter-system": "Inter / Sistema",
+      "rounded": "Arredondada",
+      "serif": "Serifada",
+      "monospace": "Monoespaçada",
+      "condensed": "Condensada",
+      "display": "Display",
+      "slide-up": "Deslizar para cima",
+      "slide-from-left": "Deslizar da esquerda",
+      "slide-from-right": "Deslizar da direita",
+      "pop": "Pop",
+      "fade": "Fade",
+      "flip": "Virar",
+      "blur-in": "Entrar com desfoque",
+      "none": "Nenhum",
+      "spring": "Mola",
+      "smooth": "Suave",
+      "snappy": "Rápido",
+      "linear": "Linear",
+      "new-followers-this-stream": "Novos seguidores nesta live",
+      "new-subs-and-members-this-stream": "Novas inscrições e membros nesta live",
+      "bits-this-stream": "Bits nesta live",
+      "total-followers": "Total de seguidores",
+      "total-subscribers": "Total de inscritos",
+      "current-viewers": "Espectadores atuais",
+      "moving-aurora": "Aurora em movimento",
+      "gradient": "Gradiente",
+      "transparent-use-your-own": "Transparente (use o seu)"
+    }
   },
   "screenRecording": {
     "capture": {
@@ -1547,6 +1800,7 @@
       "done": "\"{name}\" importada",
       "missing": "Fontes que precisam de um app ou plugin indisponível aqui: {count}.",
       "skippedFilters": "Filtros sem equivalente, deixados de fora: {count}.",
+      "blockedPages": "Fontes de navegador com um arquivo local, deixadas em branco: {count}.",
       "setupFound": "Encontramos cenas do OBS Studio ou do Streamlabs.",
       "setupAction": "Importar"
     },
@@ -1576,9 +1830,50 @@
     "upToDate": "Você tem a versão mais recente.",
     "downloading": "Baixando atualização… {percent}%",
     "ready": "A versão {version} está pronta para instalar.",
+    "installing": "Instalando a versão {version}. O app reinicia sozinho.",
     "failed": "Não foi possível verificar a atualização. Verifique a conexão e tente novamente.",
     "unsupported": "As atualizações não estão disponíveis nesta versão.",
     "check": "Procurar atualizações",
-    "restart": "Reiniciar para atualizar"
+    "restart": "Reiniciar para atualizar",
+    "available": "A versão {version} está disponível.",
+    "download": "Baixar",
+    "automatic": "Atualizar automaticamente",
+    "automaticHint": "Baixa as novas versões em segundo plano."
+  },
+  "releaseNotes": {
+    "title": "Novidades",
+    "done": "Concluído"
+  },
+  "links": {
+    "youtubeTerms": "Termos de Serviço do YouTube",
+    "googlePrivacy": "Política de Privacidade do Google",
+    "googlePermissions": "Permissões da Conta do Google"
+  },
+  "session": {
+    "updateTitle": "Atualização necessária",
+    "updateDescription": "Esta versão não é mais compatível. Atualize para continuar usando o Studio. Suas cenas, ajustes e gravações são mantidos.",
+    "download": "Baixar a versão mais recente",
+    "endedWhileLive": "Você foi desconectado por outro dispositivo. Entre novamente. A transmissão e a gravação continuam até você encerrá-las.",
+    "updateWhileLive": "Esta versão não é mais compatível. Atualize depois que a transmissão e a gravação terminarem."
+  },
+  "menu": {
+    "about": "Sobre o SEENALYZE STUDIO",
+    "whatsNew": "Novidades",
+    "checkForUpdates": "Verificar atualizações…",
+    "edit": "Editar",
+    "view": "Visualizar",
+    "fullScreen": "Tela cheia",
+    "window": "Janela",
+    "help": "Ajuda",
+    "helpAndSupport": "Ajuda e suporte",
+    "reportProblem": "Relatar um problema",
+    "manageAccount": "Gerenciar conta",
+    "manageDevices": "Gerenciar dispositivos",
+    "moreApps": "Mais apps Seenalyze",
+    "notices": "Avisos de terceiros",
+    "privacy": "Política de Privacidade",
+    "terms": "Termos de serviço",
+    "source": "Código-fonte e licenças",
+    "openLogs": "Abrir pasta de registros"
   }
 }

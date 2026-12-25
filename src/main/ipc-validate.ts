@@ -7,7 +7,7 @@ import type { BroadcastInfo, DestinationDraft, SourceKind } from "../shared/type
 const INVALID = "invalid-request";
 
 /** Longest scene, source, effect or destination name/ID accepted from the renderer. */
-export const MAX_NAME_LENGTH = 512;
+const MAX_NAME_LENGTH = 512;
 const MAX_SETTINGS_KEYS = 256;
 const MAX_SETTINGS_BYTES = 1_000_000;
 const MAX_ID_LIST = 64;

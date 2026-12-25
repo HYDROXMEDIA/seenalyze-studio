@@ -19,3 +19,12 @@ export function moveButtonAfterMove(pressed: MoveDirection, index: number, count
   const other: MoveDirection = pressed === "up" ? "down" : "up";
   return enabled[pressed] ? pressed : enabled[other] ? other : undefined;
 }
+
+/** Which way an arrow key moves in a group of choices: 1 forward, -1 back, 0 for other keys. */
+export function arrowStep(key: string, rightToLeft: boolean): -1 | 0 | 1 {
+  if (key === "ArrowDown") return 1;
+  if (key === "ArrowUp") return -1;
+  if (key === "ArrowRight") return rightToLeft ? -1 : 1;
+  if (key === "ArrowLeft") return rightToLeft ? 1 : -1;
+  return 0;
+}

@@ -7,7 +7,7 @@
 export const TRAFFIC_LIGHT_SIZE = 14;
 
 /** Space between two macOS window buttons: 9 pt from macOS 26, 6 pt before. */
-export function trafficLightGap(macOSMajor: number): number {
+function trafficLightGap(macOSMajor: number): number {
   return macOSMajor >= 26 ? 9 : 6;
 }
 
@@ -23,7 +23,7 @@ export function macOSMajorVersion(systemVersion: string): number {
 }
 
 /** A custom title bar: its height (without a bottom border) and the window buttons' leading inset. */
-export interface TitleBar {
+interface TitleBar {
   height: number;
   inset: number;
   /** Space between the window buttons and the first item after them. */

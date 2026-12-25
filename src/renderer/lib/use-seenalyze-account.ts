@@ -30,6 +30,11 @@ function setAccount(account: SeenalyzeAccount | null): void {
   useAccountStore.setState({ state: { status: "ready", account } });
 }
 
+/** The main process reported that the session ended: the window drops the account at once. */
+export function forgetSeenalyzeAccount(): void {
+  setAccount(null);
+}
+
 /** Looks the account up with the spinner showing: the first lookup, and Retry after a failed one. */
 export function loadSeenalyzeAccount(): void {
   started = true;

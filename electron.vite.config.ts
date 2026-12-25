@@ -1,7 +1,7 @@
 import path from "node:path";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
-import { defineConfig, externalizeDepsPlugin } from "electron-vite";
+import { defineConfig } from "electron-vite";
 
 const RENDERER_ROOT = path.resolve(__dirname, "src/renderer");
 // Screen recording runs in its own small windows next to the studio.
@@ -9,7 +9,6 @@ const RECORDING_PAGES = ["capture", "recorder", "facecam", "controls", "editor"]
 
 export default defineConfig({
   main: {
-    plugins: [externalizeDepsPlugin()],
     build: {
       rollupOptions: {
         input: {
@@ -21,8 +20,12 @@ export default defineConfig({
     },
   },
   preload: {
-    plugins: [externalizeDepsPlugin()],
     build: {
+      // Sandboxed preloads cannot require a shared chunk (only "electron" and a few built-ins), so each one is built
+      // on its own. A chunk here leaves the window without its API.
+      isolatedEntries: true,
+      externalizeDeps: false,
+      minify: true,
       rollupOptions: {
         input: {
           index: path.resolve(__dirname, "src/preload/index.ts"),
@@ -40,6 +43,7 @@ export default defineConfig({
       alias: { "@": RENDERER_ROOT },
     },
     build: {
+      minify: true,
       rollupOptions: {
         input: {
           index: path.join(RENDERER_ROOT, "index.html"),

@@ -31,7 +31,7 @@ function normalize(status: string): PermissionState {
   }
 }
 
-export function permissionStatus(kind: PermissionKind): PermissionState {
+function permissionStatus(kind: PermissionKind): PermissionState {
   if (IS_MAC) return normalize(systemPreferences.getMediaAccessStatus(kind));
   // Windows has per-app privacy switches for camera and microphone only;
   // screen capture needs no permission there.

@@ -8,7 +8,7 @@
  * Color formats offered. 10-bit formats (P010) and HDR color spaces need a
  * HEVC/AV1 encoder; outputs here are H.264, so they are not offered.
  */
-export const COLOR_FORMATS = ["nv12", "i420", "i444"] as const;
+const COLOR_FORMATS = ["nv12", "i420", "i444"] as const;
 export type ColorFormat = (typeof COLOR_FORMATS)[number];
 
 export const COLOR_SPACES = ["709", "601", "srgb"] as const;
@@ -46,7 +46,7 @@ export const FRAME_RATE_PRESETS: readonly FrameRate[] = [
   { num: 60, den: 1 },
 ];
 
-export const FRAME_RATE_LIMITS = { min: 1, max: 240, maxTerm: 1_000_000 } as const;
+const FRAME_RATE_LIMITS = { min: 1, max: 240, maxTerm: 1_000_000 } as const;
 
 function isWhole(value: unknown, min: number, max: number): value is number {
   return typeof value === "number" && Number.isInteger(value) && value >= min && value <= max;
@@ -58,30 +58,6 @@ export function validFrameRate(num: unknown, den: unknown): FrameRate | null {
   const rate = num / den;
   if (rate < FRAME_RATE_LIMITS.min || rate > FRAME_RATE_LIMITS.max) return null;
   return { num, den };
-}
-
-/**
- * Reads a frame rate typed by the user: "30", "29.97", "59.94", "30000/1001".
- * NTSC decimals (x.97, x.94, 23.976) map to their exact x000/1001 fraction.
- */
-export function parseFrameRate(input: string): FrameRate | null {
-  const text = input.trim().replace(",", ".");
-  const fraction = /^(\d+)\s*\/\s*(\d+)$/u.exec(text);
-  if (fraction) return validFrameRate(Number(fraction[1]), Number(fraction[2]));
-  if (!/^\d+(\.\d+)?$/u.test(text)) return null;
-  const value = Number(text);
-  if (!Number.isFinite(value)) return null;
-  if (Number.isInteger(value)) return validFrameRate(value, 1);
-  // A rate just under a whole number is the 1000/1001 variant of it.
-  const whole = Math.round(value);
-  const ntsc = (whole * 1000) / 1001;
-  if (Math.abs(value - ntsc) < 0.01) return validFrameRate(whole * 1000, 1001);
-  // Other decimals become an exact fraction over a power of ten.
-  const decimals = text.split(".")[1]?.length ?? 0;
-  const den = 10 ** Math.min(decimals, 3);
-  const num = Math.round(value * den);
-  const divisor = gcd(num, den);
-  return validFrameRate(num / divisor, den / divisor);
 }
 
 function gcd(a: number, b: number): number {
@@ -165,11 +141,6 @@ export const AUDIO_TRACK_COUNT = 6;
 export const ALL_TRACKS = (1 << AUDIO_TRACK_COUNT) - 1;
 /** Recordings keep track 1 only unless the user picks more. */
 export const DEFAULT_RECORDING_TRACKS = 1;
-
-/** Track numbers (1-based) contained in a bitmask. */
-export function tracksOf(mask: number): number[] {
-  return Array.from({ length: AUDIO_TRACK_COUNT }, (_, index) => index + 1).filter((track) => (mask & (1 << (track - 1))) !== 0);
-}
 
 export function toggleTrack(mask: number, track: number, on: boolean): number {
   if (!Number.isInteger(track) || track < 1 || track > AUDIO_TRACK_COUNT) return mask;

@@ -52,7 +52,7 @@ export interface ProfileData {
   destinationProfiles: Record<string, DestinationProfile>;
 }
 
-export const MAX_ENTRY_NAME = 60;
+const MAX_ENTRY_NAME = 60;
 export const MAX_ENTRIES = 100;
 
 /** A trimmed, length-limited name; null when nothing is left. */
@@ -109,8 +109,7 @@ export function sanitizeNamedList(value: unknown, fallbackId: string): NamedList
 
 // ----- import from other apps --------------------------------------------------
 
-export const IMPORT_APPS = ["obs", "streamlabs"] as const;
-export type ImportApp = (typeof IMPORT_APPS)[number];
+export type ImportApp = "obs" | "streamlabs";
 
 /** A scene collection found in another streaming app on this computer. */
 export interface ImportCandidate {
@@ -131,6 +130,8 @@ export interface ImportResult {
   unavailableSources: number;
   /** Filters with no equivalent here; not imported. */
   skippedFilters: number;
+  /** Browser sources that opened a local file; imported blank. */
+  blockedPages: number;
   /** The studio switched to the imported collection. */
   switched: boolean;
 }

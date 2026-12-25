@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { DestinationConfig, DestinationStatus } from "../../shared/types";
 import type { EngineSession } from "./engine";
-import { OutputManager, type LiveDestination } from "./outputs";
+import { OutputManager, stopDeadlineMs, type LiveDestination } from "./outputs";
 
 function target(id: string): LiveDestination {
   const config: DestinationConfig = {
@@ -68,4 +68,9 @@ describe("destination failure isolation", () => {
       expect(destroyed).toHaveLength(2);
     });
   }
+});
+
+test("a delayed stream gets its delay on top of the time to stop", () => {
+  expect(stopDeadlineMs(0)).toBe(15_000);
+  expect(stopDeadlineMs(60)).toBe(75_000);
 });

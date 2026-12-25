@@ -194,7 +194,6 @@ class ElementFrames {
   close() {}
 }
 
-// The whole recording's sound as planar samples, or null when it has none.
 // The whole recording's sound as planar samples (at most two channels), or
 // null when it has none. Each decoded piece is placed at its own time, so gaps
 // and delayed tracks stay in sync with the picture, and encoder start-up

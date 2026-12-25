@@ -2,19 +2,23 @@
 // from the same catalogs as the app UI (`screenRecording.main`), in the
 // interface language chosen in the studio.
 
-import { loadMessages } from '../../renderer/i18n';
+import { DEFAULT_MESSAGES, loadMessages } from '../../renderer/i18n';
 
 type Tree = { [key: string]: string | Tree };
 
-let catalog = catalogFor(null);
+let catalog = dialogTexts(DEFAULT_MESSAGES);
+let request = 0;
 
-function catalogFor(language: string | null): Tree {
-  return (loadMessages(language).messages as unknown as { screenRecording: { main: Tree } }).screenRecording.main;
+function dialogTexts(messages: unknown): Tree {
+  return (messages as { screenRecording: { main: Tree } }).screenRecording.main;
 }
 
 /** Follows the studio's interface language; unsupported tags fall back to English. */
-export function setLanguage(language: string): void {
-  catalog = catalogFor(language);
+export async function setLanguage(language: string): Promise<void> {
+  const current = ++request;
+  const { messages } = await loadMessages(language);
+  // A language chosen while this one was loading wins.
+  if (current === request) catalog = dialogTexts(messages);
 }
 
 export function t(key: string, values: Record<string, string | number> = {}): string {

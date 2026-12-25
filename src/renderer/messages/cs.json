@@ -40,12 +40,16 @@
     },
     "continue": "Pokračovat přes SEENALYZE",
     "openBrowserAgain": "Znovu otevřít prohlížeč",
-    "waiting": "Čeká se na prohlížeč…",
+    "waiting": "Dokončete přihlášení v prohlížeči a pak se vraťte sem.",
     "checkFailed": "Účet SEENALYZE se nepodařilo ověřit. Zkontrolujte připojení a zkuste to znovu.",
     "footer": {
-      "studio": "Sestavte scénu a vysílejte živě z jedné aplikace.",
-      "privacy": "Vaše video jde z počítače přímo na každou platformu."
-    }
+      "studio": "Sestavte scénu a vysílejte živě z jedné aplikace."
+    },
+    "ended": "Byli jste odhlášeni z jiného zařízení. Přihlaste se znovu.",
+    "anotherAccount": "Odhlásit se a použít jiný účet",
+    "help": "Nápověda a podpora",
+    "terms": "Podmínky",
+    "privacy": "Soukromí"
   },
   "engine": {
     "failedTitle": "Studio se nepodařilo spustit",
@@ -232,7 +236,8 @@
       "scale": "Škálování / poměr stran",
       "scroll": "Posouvání",
       "renderDelay": "Zpoždění vykreslování"
-    }
+    },
+    "settingsFailed": "Tato nastavení se nepodařilo načíst."
   },
   "transformEditor": {
     "title": "Rozvržení: {name}",
@@ -450,7 +455,8 @@
     "broadcast": "Přenos",
     "newBroadcast": "Nový přenos",
     "scheduledBroadcast": "{title} · {start, date, short} {start, time, short}",
-    "loadFailed": "Údaje o streamu se nepodařilo načíst. Zkontrolujte připojení a zkuste to znovu."
+    "loadFailed": "Údaje o streamu se nepodařilo načíst. Zkontrolujte připojení a zkuste to znovu.",
+    "noCategories": "Žádné odpovídající kategorie."
   },
   "controls": {
     "title": "Ovládání",
@@ -641,7 +647,19 @@
       "designer": "AI návrhář překryvů",
       "designerIncluded": "Součást vašeho tarifu",
       "designerNotIncluded": "Není součástí vašeho tarifu",
-      "managePlan": "Spravovat tarif"
+      "managePlan": "Spravovat tarif",
+      "signOutTitle": "Odhlásit se?",
+      "signOutDescription": "YouTube a Twitch se odpojí a uložené klíče streamu se z tohoto počítače odstraní.",
+      "signOutLocked": "Před odhlášením ukončete vysílání i nahrávání.",
+      "offline": "Seenalyze není dostupný. Zůstáváte přihlášeni.",
+      "plan": "Tarif",
+      "plans": {
+        "hobby": "Hobby",
+        "pro": "Pro",
+        "agency": "Agency"
+      },
+      "manageAccount": "Spravovat účet",
+      "manageDevices": "Spravovat zařízení"
     },
     "dangerZone": {
       "title": "Nebezpečná zóna",
@@ -705,8 +723,13 @@
       "links": {
         "privacy": "Zásady ochrany osobních údajů",
         "terms": "Podmínky služby",
-        "source": "Zdrojový kód a licence"
-      }
+        "source": "Zdrojový kód a licence",
+        "help": "Nápověda a podpora",
+        "apps": "Další aplikace Seenalyze"
+      },
+      "notices": "Licence třetích stran",
+      "reportProblem": "Nahlásit problém",
+      "reportProblemDetail": "Zkopíruje údaje o verzi a otevře složku s protokoly. Nic se neodesílá automaticky."
     }
   },
   "quit": {
@@ -726,13 +749,17 @@
     "screenRecordingPartial": "Nahrávání obrazovky se nečekaně zastavilo. To, co se dosud nahrálo, zůstalo zachováno.",
     "screenRecording": {
       "savedToMovies": "Složka pro nahrávky není dostupná, proto se tato nahrávka ukládá do složky Filmy.",
+      "preferencesUnreadable": "Nastavení nahrávání se nepodařilo načíst. Používají se výchozí hodnoty a změny se do restartu neukládají.",
       "noCamera": "Kamera není dostupná, proto tato nahrávka nemá obraz z kamery.",
       "noMicrophone": "Vybraný mikrofon není dostupný, proto tato nahrávka nemá zvuk z mikrofonu."
     },
     "youtubeCleanupFailed": "Nepoužitý přenos na YouTube se nepodařilo odstranit. Můžete ho smazat v YouTube Studiu.",
     "dataReset": "Některá uložená nastavení se nepodařilo načíst, a byla proto obnovena. Původní soubor byl zachován jako {file}.",
     "localDataErased": "Místní data byla smazána.",
-    "localDataEraseFailed": "Některá místní data se nepodařilo smazat. Při dalším spuštění se to zkusí znovu."
+    "localDataEraseFailed": "Některá místní data se nepodařilo smazat. Při dalším spuštění se to zkusí znovu.",
+    "sessionSaveFailed": "Studio nemohlo uložit vaše přihlášení. Odemkněte klíčenku a zkuste to znovu.",
+    "channelsRemoved": "Přihlásil se jiný účet, proto byla odstraněna předchozí propojení s YouTube a Twitch i klíče streamu.",
+    "problemDetailsCopied": "Údaje o verzi zkopírovány. Ke zprávě přiložte soubor protokolu."
   },
   "errors": {
     "output": {
@@ -847,7 +874,11 @@
       "screen-recording-unavailable": "Nahrávání obrazovky se nepodařilo připravit. Restartujte aplikaci a zkuste to znovu.",
       "overlay-server-unavailable": "Zdroje chatu a překryvů teď nelze zobrazit. Restartujte aplikaci a zkuste to znovu.",
       "recording-stop-failed": "Nahrávání se nepodařilo zastavit automaticky. Zastavte ho v ovládání.",
-      "recording-start-failed": "Nahrávání se nepodařilo spustit. Zkuste to znovu."
+      "recording-start-failed": "Nahrávání se nepodařilo spustit. Zkuste to znovu.",
+      "sign-out-live": "Před odhlášením ukončete vysílání i nahrávání.",
+      "sign-in-other-account-live": "To je jiný účet. Před přepnutím ukončete vysílání i nahrávání.",
+      "app-update-required": "Pro pokračování aktualizujte Studio.",
+      "file-open-failed": "Soubor se nepodařilo otevřít."
     }
   },
   "permissions": {
@@ -978,7 +1009,6 @@
       "noSettings": "Tento překryv nemá žádná nastavení.",
       "choose": "Vybrat…",
       "pickColor": "Vybrat barvu",
-      "colorValue": "Hodnota barvy",
       "opacity": "Krytí",
       "deleteTitle": "Smazat „{name}“?",
       "deleteDescription": "Zdroje, které ho ve scénách používají, zůstanou prázdné.",
@@ -990,7 +1020,7 @@
     "ai": {
       "title": "Navrhnout s AI",
       "kind": "Typ překryvu",
-      "placeholder": "Popište překryv, který chcete, např. neonové upozornění s glitch efektem…",
+      "placeholder": "např. neonové upozornění s glitch efektem…",
       "changePlaceholder": "Popište, co změnit…",
       "modes": {
         "new": "Nový překryv",
@@ -1011,7 +1041,230 @@
       "checkAgain": "Zkontrolovat znovu"
     },
     "loadFailed": "Překryvy se nepodařilo načíst.",
-    "previewFailed": "Tento náhled se nepodařilo načíst."
+    "previewFailed": "Tento náhled se nepodařilo načíst.",
+    "presetTexts": {
+      "chat-glass": {
+        "name": "Skleněný chat",
+        "description": "Matné karty s avatary a logy platforem."
+      },
+      "chat-neon": {
+        "name": "Neonový chat s linkami",
+        "description": "Minimalistické linky se zářícím zvýrazněním u každé platformy."
+      },
+      "chat-bubbles": {
+        "name": "Chat v bublinách",
+        "description": "Zaoblené bubliny, které naskakují, ideální pro vertikální streamy."
+      },
+      "chat-compact": {
+        "name": "Kompaktní chat",
+        "description": "Hustý jednořádkový chat pro rohy s hrou."
+      },
+      "alert-spotlight": {
+        "name": "Upozornění se světlem",
+        "description": "Velká karta uprostřed se zářící ikonou a odskakujícím vstupem."
+      },
+      "alert-banner": {
+        "name": "Upozornění v posuvném banneru",
+        "description": "Široký banner, který vjíždí s přejetím lesku."
+      },
+      "alert-burst": {
+        "name": "Upozornění s konfetami",
+        "description": "Oslavný výbuch konfet kolem čistého popisku."
+      },
+      "goal-bar": {
+        "name": "Lišta cíle",
+        "description": "Animovaný ukazatel postupu k cíli sledujících, odběrů nebo bitů."
+      },
+      "goal-ring": {
+        "name": "Kruhový cíl",
+        "description": "Kruhový ukazatel postupu s počtem uprostřed."
+      },
+      "events-recent": {
+        "name": "Nedávné události",
+        "description": "Seznam posledních sledování, odběrů, Super Chatů a raidů."
+      },
+      "events-supporters": {
+        "name": "Nejvěrnější podporovatelé",
+        "description": "Žebříček největších podporovatelů tohoto streamu napříč platformami."
+      },
+      "viewers-pill": {
+        "name": "Živý počítadlo diváků",
+        "description": "Živá tečka s celkovým počtem diváků a rozpisem podle platforem."
+      },
+      "timer-uptime": {
+        "name": "Doba vysílání",
+        "description": "Jak dlouho jste živě, každou sekundu se aktualizuje."
+      },
+      "scene-starting": {
+        "name": "Začínáme brzy",
+        "description": "Úvodní obrazovka na celou plochu s odpočtem, živým chatem a pohybující se polární září."
+      },
+      "scene-brb": {
+        "name": "Hned jsem zpátky",
+        "description": "Obrazovka přestávky, která nechá chat viditelný, zatímco jste pryč."
+      },
+      "scene-ending": {
+        "name": "Konec streamu",
+        "description": "Závěrečné poděkování s odkazy na sítě a posledními zprávami v chatu."
+      },
+      "label-lower-third": {
+        "name": "Spodní popisek",
+        "description": "Karta se jménem a titulem s pruhem zvýraznění, který se vysouvá."
+      },
+      "ticker-socials": {
+        "name": "Střídání sociálních sítí",
+        "description": "Střídá vaše profily plynulým otočením."
+      },
+      "ticker-announcement": {
+        "name": "Běžící text",
+        "description": "Pás ve stylu zpráv s nekonečně se posouvající zprávou."
+      },
+      "countdown-simple": {
+        "name": "Odpočet",
+        "description": "Samostatný odpočet s popiskem a zprávou na konci."
+      }
+    },
+    "fieldLabels": {
+      "show-chat-from": "Zobrazit chat z",
+      "platform-logos": "Loga platforem",
+      "avatars": "Avatary",
+      "badges": "Odznaky",
+      "super-chats-subs-and-memberships": "Super Chaty, odběry a členství",
+      "messages-on-screen": "Zprávy na obrazovce",
+      "hide-messages-after-0-never": "Skrýt zprávy po (0 = nikdy)",
+      "newest-message": "Nejnovější zpráva",
+      "spacing": "Rozestup",
+      "font": "Písmo",
+      "text-size": "Velikost textu",
+      "name-weight": "Tloušťka jména",
+      "entrance": "Vstup",
+      "animation-speed": "Rychlost animace",
+      "easing": "Průběh pohybu",
+      "card": "Karta",
+      "text": "Text",
+      "border": "Ohraničení",
+      "corner-radius": "Zaoblení rohů",
+      "background-blur": "Rozostření pozadí",
+      "youtube-accent": "Zvýraznění YouTube",
+      "twitch-accent": "Zvýraznění Twitch",
+      "glow": "Záře",
+      "text-shadow": "Stín textu",
+      "bubble": "Bublina",
+      "name-color-empty-viewer-s": "Barva jména (prázdné = barva diváka)",
+      "bubble-roundness": "Zaoblení bubliny",
+      "panel": "Panel",
+      "panel-padding": "Vnitřní odsazení panelu",
+      "panel-corners": "Rohy panelu",
+      "follows": "Sledování",
+      "subscriptions-and-resubs": "Odběry a znovuobnovení",
+      "gifted-subs-and-memberships": "Darované odběry a členství",
+      "bits": "Bits",
+      "raids": "Raidy",
+      "super-chats-and-stickers": "Super Chaty a Stickery",
+      "new-members-and-milestones": "Noví členové a milníky",
+      "channel-point-rewards": "Odměny za body kanálu",
+      "follow-text": "Text sledování",
+      "sub-text": "Text odběru",
+      "resub-text": "Text znovuobnovení",
+      "gift-text": "Text daru",
+      "bits-text": "Text bitů",
+      "raid-text": "Text raidu",
+      "super-chat-text": "Text Super Chatu",
+      "member-text": "Text členství",
+      "milestone-text": "Text milníku",
+      "reward-text": "Text odměny",
+      "show-viewer-s-message": "Zobrazit zprávu diváka",
+      "show-each-alert-for": "Zobrazit každé upozornění po dobu",
+      "accent": "Zvýraznění",
+      "banner-start": "Začátek banneru",
+      "banner-end": "Konec banneru",
+      "name-highlight": "Zvýraznění jména",
+      "slant": "Sklon",
+      "label": "Popisek",
+      "confetti-pieces": "Počet konfet",
+      "goal-title": "Název cíle",
+      "track": "Dráha",
+      "goal": "Cíl",
+      "show-numbers": "Zobrazit čísla",
+      "celebrate-when-reached": "Oslavit po dosažení",
+      "fill-start": "Začátek výplně",
+      "fill-end": "Konec výplně",
+      "bar-height": "Výška lišty",
+      "ring": "Kruh",
+      "center": "Střed",
+      "ring-thickness": "Tloušťka kruhu",
+      "items-shown": "Počet zobrazených položek",
+      "include-follows": "Zahrnout sledování",
+      "row": "Řádek",
+      "title": "Titulek",
+      "places": "Místa",
+      "first-place": "První místo",
+      "per-platform-numbers": "Čísla podle platforem",
+      "pill": "Pilulka",
+      "live-dot": "Tečka živě",
+      "always-show-hours": "Vždy zobrazit hodiny",
+      "subtitle": "Podtitulek",
+      "countdown-minutes-0-off": "Odpočet (minuty, 0 = vypnuto)",
+      "when-the-countdown-ends": "Až odpočet skončí",
+      "show-live-chat": "Zobrazit živý chat",
+      "show-socials-line": "Zobrazit řádek sociálních sítí",
+      "socials-line": "Řádek sociálních sítí",
+      "background": "Pozadí",
+      "color-1": "Barva 1",
+      "color-2": "Barva 2",
+      "title-size": "Velikost titulku",
+      "name": "Jméno",
+      "hide-and-show-again": "Skrýt a znovu zobrazit",
+      "repeat-every": "Opakovat každých",
+      "accent-bar": "Pruh zvýraznění",
+      "title-text": "Text titulku",
+      "name-size": "Velikost jména",
+      "handles-one-per-line-platform-handle": "Profily (jeden na řádek: Platforma | profil)",
+      "seconds-per-handle": "Sekund na profil",
+      "platform-label": "Popisek platformy",
+      "badge": "Odznak",
+      "message": "Zpráva",
+      "scroll-speed": "Rychlost posunu",
+      "band": "Pás",
+      "minutes": "Minuty",
+      "finish-text": "Text na konci",
+      "clock-size": "Velikost hodin",
+      "what-counts": "Co se počítá"
+    },
+    "optionLabels": {
+      "youtube-twitch": "YouTube + Twitch",
+      "youtube-only": "Pouze YouTube",
+      "twitch-only": "Pouze Twitch",
+      "at-the-bottom": "Dole",
+      "at-the-top": "Nahoře",
+      "inter-system": "Inter / systémové",
+      "rounded": "Zaoblené",
+      "serif": "Patkové",
+      "monospace": "Neproporcionální",
+      "condensed": "Úzké",
+      "display": "Dekorativní",
+      "slide-up": "Vysunout nahoru",
+      "slide-from-left": "Vjet zleva",
+      "slide-from-right": "Vjet zprava",
+      "pop": "Vyskočit",
+      "fade": "Zesvětlit",
+      "flip": "Otočit",
+      "blur-in": "Vynořit z rozostření",
+      "none": "Žádná",
+      "spring": "Pružina",
+      "smooth": "Plynulé",
+      "snappy": "Rychlé",
+      "linear": "Lineární",
+      "new-followers-this-stream": "Noví sledující v tomto streamu",
+      "new-subs-and-members-this-stream": "Noví odběratelé a členové v tomto streamu",
+      "bits-this-stream": "Bits v tomto streamu",
+      "total-followers": "Celkem sledujících",
+      "total-subscribers": "Celkem odběratelů",
+      "current-viewers": "Aktuální diváci",
+      "moving-aurora": "Pohybující se polární záře",
+      "gradient": "Přechod",
+      "transparent-use-your-own": "Průhledné (použít vlastní)"
+    }
   },
   "screenRecording": {
     "capture": {
@@ -1547,6 +1800,7 @@
       "done": "„{name}“ importováno",
       "missing": "Zdroje, které potřebují aplikaci nebo plugin, jež tu nejsou k dispozici: {count}.",
       "skippedFilters": "Filtry bez náhrady, vynechány: {count}.",
+      "blockedPages": "Zdroje prohlížeče s místním souborem, ponechané prázdné: {count}.",
       "setupFound": "Byly nalezeny scény z OBS Studio nebo Streamlabs.",
       "setupAction": "Importovat"
     },
@@ -1576,9 +1830,50 @@
     "upToDate": "Máte nejnovější verzi.",
     "downloading": "Stahování aktualizace… {percent} %",
     "ready": "Verze {version} je připravena k instalaci.",
+    "installing": "Instaluje se verze {version}. Aplikace se sama restartuje.",
     "failed": "Aktualizace se nepodařilo zkontrolovat. Zkontrolujte připojení a zkuste to znovu.",
     "unsupported": "V této verzi nejsou aktualizace dostupné.",
     "check": "Zkontrolovat aktualizace",
-    "restart": "Restartovat a aktualizovat"
+    "restart": "Restartovat a aktualizovat",
+    "available": "Je dostupná verze {version}.",
+    "download": "Stáhnout",
+    "automatic": "Aktualizovat automaticky",
+    "automaticHint": "Nové verze se stahují na pozadí."
+  },
+  "releaseNotes": {
+    "title": "Co je nového",
+    "done": "Hotovo"
+  },
+  "links": {
+    "youtubeTerms": "Smluvní podmínky YouTube",
+    "googlePrivacy": "Zásady ochrany soukromí Google",
+    "googlePermissions": "Oprávnění účtu Google"
+  },
+  "session": {
+    "updateTitle": "Je nutná aktualizace",
+    "updateDescription": "Tato verze už není podporována. Abyste mohli Studio dál používat, aktualizujte. Scény, nastavení a nahrávky zůstanou.",
+    "download": "Stáhnout nejnovější verzi",
+    "endedWhileLive": "Byli jste odhlášeni z jiného zařízení. Přihlaste se znovu. Vysílání i nahrávání běží dál, dokud je neukončíte.",
+    "updateWhileLive": "Tato verze už není podporována. Aktualizujte po skončení vysílání a nahrávání."
+  },
+  "menu": {
+    "about": "O aplikaci SEENALYZE STUDIO",
+    "whatsNew": "Co je nového",
+    "checkForUpdates": "Zkontrolovat aktualizace…",
+    "edit": "Úpravy",
+    "view": "Zobrazení",
+    "fullScreen": "Celá obrazovka",
+    "window": "Okno",
+    "help": "Nápověda",
+    "helpAndSupport": "Nápověda a podpora",
+    "reportProblem": "Nahlásit problém",
+    "manageAccount": "Spravovat účet",
+    "manageDevices": "Spravovat zařízení",
+    "moreApps": "Další aplikace Seenalyze",
+    "notices": "Licence třetích stran",
+    "privacy": "Zásady ochrany soukromí",
+    "terms": "Podmínky služby",
+    "source": "Zdrojový kód a licence",
+    "openLogs": "Otevřít složku s protokoly"
   }
 }

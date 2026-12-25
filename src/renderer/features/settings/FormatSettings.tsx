@@ -48,6 +48,8 @@ export function VideoFormatFields({ video, encoder, disabled, onChange }: { vide
   const [draft, setDraft] = useState({ num: String(rate.num), den: String(rate.den) });
   const modified = fractional || video.colorFormat !== undefined || video.colorSpace !== undefined || video.colorRange !== undefined;
   const formats = colorFormatsFor(encoder);
+  // A half-typed or out-of-range pair is not applied; the fields are marked until it is.
+  const invalidRate = custom && !validFrameRate(Math.round(Number(draft.num)), Math.round(Number(draft.den)));
 
   const setRate = (num: number, den: number) => {
     const valid = validFrameRate(num, den);
@@ -98,10 +100,10 @@ export function VideoFormatFields({ video, encoder, disabled, onChange }: { vide
       {custom && (
         <div className="grid grid-cols-2 gap-4">
           <Field label={t("numerator")} htmlFor="settings-fps-num">
-            <Input id="settings-fps-num" type="number" inputMode="numeric" min={1} step={1} disabled={disabled} value={draft.num} onChange={(event) => commitDraft({ ...draft, num: event.target.value })} />
+            <Input id="settings-fps-num" aria-invalid={invalidRate} type="number" inputMode="numeric" min={1} step={1} disabled={disabled} value={draft.num} onChange={(event) => commitDraft({ ...draft, num: event.target.value })} />
           </Field>
           <Field label={t("denominator")} htmlFor="settings-fps-den">
-            <Input id="settings-fps-den" type="number" inputMode="numeric" min={1} step={1} disabled={disabled} value={draft.den} onChange={(event) => commitDraft({ ...draft, den: event.target.value })} />
+            <Input id="settings-fps-den" aria-invalid={invalidRate} type="number" inputMode="numeric" min={1} step={1} disabled={disabled} value={draft.den} onChange={(event) => commitDraft({ ...draft, den: event.target.value })} />
           </Field>
         </div>
       )}

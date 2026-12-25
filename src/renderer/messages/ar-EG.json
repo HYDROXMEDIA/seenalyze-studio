@@ -40,12 +40,16 @@
     },
     "continue": "المتابعة باستخدام SEENALYZE",
     "openBrowserAgain": "افتح المتصفح مرة أخرى",
-    "waiting": "في انتظار المتصفح…",
+    "waiting": "أكمل تسجيل الدخول في المتصفح ثم عُد إلى هنا.",
     "checkFailed": "تعذّر التحقق من حساب SEENALYZE. تحقق من اتصالك وحاول مرة أخرى.",
     "footer": {
-      "studio": "جهّز المشهد وابدأ البث المباشر من تطبيق واحد.",
-      "privacy": "يصل الفيديو مباشرةً من جهازك إلى كل منصة."
-    }
+      "studio": "جهّز المشهد وابدأ البث المباشر من تطبيق واحد."
+    },
+    "ended": "تم تسجيل خروجك من جهاز آخر. سجّل الدخول مرة أخرى.",
+    "anotherAccount": "تسجيل الخروج واستخدام حساب آخر",
+    "help": "المساعدة والدعم",
+    "terms": "الشروط",
+    "privacy": "الخصوصية"
   },
   "engine": {
     "failedTitle": "تعذّر تشغيل الاستوديو",
@@ -232,7 +236,8 @@
       "scale": "التحجيم / نسبة العرض للارتفاع",
       "scroll": "تمرير",
       "renderDelay": "تأخير العرض"
-    }
+    },
+    "settingsFailed": "تعذّر تحميل هذه الإعدادات."
   },
   "transformEditor": {
     "title": "تخطيط {name}",
@@ -380,7 +385,7 @@
       "stopping": "جارٍ الإنهاء…",
       "error": "فشل"
     },
-    "liveStats": "مباشر · {kbps} kbps · {dropped} مفقود",
+    "liveStats": "مباشر · ⁦{kbps} kbps⁩ · {dropped} مفقود",
     "include": "تضمين {name} عند بدء البث",
     "goLiveOne": "ابدأ البث هنا",
     "endOne": "أنهِ البث هنا",
@@ -407,15 +412,15 @@
     "resolution": "الدقة",
     "resolutionOption": "{height}p",
     "bitrate": "معدل بت الفيديو (kbps)",
-    "bitrateCapped": "هذه المنصة تقبل حتى {max} kbps، لذا سيتم خفض معدل البت.",
-    "bitrateRange": "المُوصى به: {min}–{max} kbps",
-    "bitrateLow": "أقل من المُوصى به {min}–{max} kbps. قد تبدو الصورة غير واضحة.",
-    "bitrateHigh": "أعلى من المُوصى به {min}–{max} kbps. قد يواجه المتابعون تقطعًا.",
+    "bitrateCapped": "هذه المنصة تقبل حتى ⁦{max} kbps⁩، لذا سيتم خفض معدل البت.",
+    "bitrateRange": "المُوصى به: ⁦{min}–{max} kbps⁩",
+    "bitrateLow": "أقل من المُوصى به ⁦{min}–{max} kbps⁩. قد تبدو الصورة غير واضحة.",
+    "bitrateHigh": "أعلى من المُوصى به ⁦{min}–{max} kbps⁩. قد يواجه المتابعون تقطعًا.",
     "advanced": {
       "title": "متقدم",
       "audioBitrate": "معدل بت الصوت",
       "keyframe": "الفاصل بين الإطارات الرئيسية",
-      "kbps": "{value} kbps",
+      "kbps": "⁦{value} kbps⁩",
       "seconds": "{value} ث",
       "recommended": "مُوصى به",
       "audioShared": "تشترك كل الوجهات في مسار صوت واحد بأقل معدل بت مُختار.",
@@ -450,7 +455,8 @@
     "broadcast": "البث",
     "newBroadcast": "بث جديد",
     "scheduledBroadcast": "{title} · {start, date, short} {start, time, short}",
-    "loadFailed": "تعذّر تحميل تفاصيل البث. تحقق من اتصالك وحاول مرة أخرى."
+    "loadFailed": "تعذّر تحميل تفاصيل البث. تحقق من اتصالك وحاول مرة أخرى.",
+    "noCategories": "لا توجد فئات مطابقة."
   },
   "controls": {
     "title": "التحكم",
@@ -492,7 +498,7 @@
     "lockedWhileLive": "أنهِ البث والتسجيل لتغيير إعدادات الفيديو.",
     "streamingLockedWhileLive": "أنهِ البث لتغيير هذه الخيارات.",
     "canvas": "مساحة العمل",
-    "resolutionValue": "{width} × {height}",
+    "resolutionValue": "⁦{width} × {height}⁩",
     "fps": "معدل الإطارات",
     "encoder": "المُرمِّز",
     "encoders": {
@@ -592,17 +598,17 @@
     "recordingQuality": "الجودة",
     "recordingQualityHint": "الجودة الأعلى تعني ملفات أكبر.",
     "recordingQualities": {
-      "low": "ملف صغير ({kbps} kbps)",
-      "medium": "متوازن ({kbps} kbps)",
-      "high": "عالية ({kbps} kbps)",
-      "ultra": "عالية جدًا ({kbps} kbps)"
+      "low": "ملف صغير (⁦{kbps} kbps⁩)",
+      "medium": "متوازن (⁦{kbps} kbps⁩)",
+      "high": "عالية (⁦{kbps} kbps⁩)",
+      "ultra": "عالية جدًا (⁦{kbps} kbps⁩)"
     },
     "recordingLockedWhileActive": "أوقف التسجيل لتغيير هذه الخيارات.",
     "confirmGoLive": "التأكيد قبل بدء البث",
     "confirmGoLiveHint": "يعرض رسالة تأكيد قبل بدء البث.",
     "keepAwake": "إبقاء الجهاز نشطًا أثناء البث",
     "keepAwakeHint": "يمنع الجهاز والشاشة من الدخول في وضع السكون أثناء البث أو التسجيل.",
-    "recordingBitrate": "{kbps} kbps",
+    "recordingBitrate": "⁦{kbps} kbps⁩",
     "advanced": "متقدم",
     "recommended": "مُوصى به",
     "confirmEndStream": "التأكيد قبل إنهاء البث",
@@ -621,7 +627,7 @@
     "hotkeys": "اختصارات لوحة المفاتيح",
     "recordingSameAsStream": "زي البث",
     "recordingCustomBitrate": "معدل البت (kbps)",
-    "recordingBitrateRange": "استخدم قيمة من {min} لـ {max} kbps.",
+    "recordingBitrateRange": "استخدم قيمة من {min} لـ ⁦{max} kbps⁩.",
     "recordingAutomation": "التسجيل التلقائي",
     "autoRecord": "سجّل كمان لما أبدأ البث المباشر",
     "keepRecordingAfterStream": "كمّل التسجيل بعد ما البث يخلص",
@@ -641,7 +647,19 @@
       "designer": "مصمّم العناصر المرئية بالذكاء الاصطناعي",
       "designerIncluded": "مشمول في خطتك",
       "designerNotIncluded": "غير مشمول في خطتك",
-      "managePlan": "إدارة الخطة"
+      "managePlan": "إدارة الخطة",
+      "signOutTitle": "تسجيل الخروج؟",
+      "signOutDescription": "سيتم فصل YouTube وTwitch وإزالة مفاتيح البث المحفوظة من هذا الكمبيوتر.",
+      "signOutLocked": "أنهِ البث والتسجيل لتسجيل الخروج.",
+      "offline": "تعذّر الوصول إلى Seenalyze. ستظل مسجّل الدخول.",
+      "plan": "الخطة",
+      "plans": {
+        "hobby": "Hobby",
+        "pro": "Pro",
+        "agency": "Agency"
+      },
+      "manageAccount": "إدارة الحساب",
+      "manageDevices": "إدارة الأجهزة"
     },
     "dangerZone": {
       "title": "منطقة الخطر",
@@ -705,8 +723,13 @@
       "links": {
         "privacy": "سياسة الخصوصية",
         "terms": "شروط الخدمة",
-        "source": "الكود المصدري والتراخيص"
-      }
+        "source": "الكود المصدري والتراخيص",
+        "help": "المساعدة والدعم",
+        "apps": "المزيد من تطبيقات Seenalyze"
+      },
+      "notices": "إشعارات الأطراف الثالثة",
+      "reportProblem": "الإبلاغ عن مشكلة",
+      "reportProblemDetail": "ينسخ تفاصيل الإصدار ويفتح مجلد السجلات. لا يُرسل أي شيء تلقائيًا."
     }
   },
   "quit": {
@@ -726,13 +749,17 @@
     "screenRecordingPartial": "توقف تسجيل الشاشة بشكل غير متوقع. تم الاحتفاظ بما تم تسجيله حتى الآن.",
     "screenRecording": {
       "savedToMovies": "مجلد التسجيلات غير متاح، لذلك يتم حفظ هذا التسجيل في مجلد الأفلام.",
+      "preferencesUnreadable": "تعذرت قراءة إعدادات التسجيل. تُستخدم الإعدادات الافتراضية ولن تُحفظ التغييرات حتى تعيد التشغيل.",
       "noCamera": "الكاميرا غير متاحة، لذلك لا يحتوي هذا التسجيل على فيديو الكاميرا.",
       "noMicrophone": "الميكروفون المختار غير متاح، لذلك لا يحتوي هذا التسجيل على صوت الميكروفون."
     },
     "youtubeCleanupFailed": "تعذّرت إزالة بث YouTube غير مستخدم. يمكنك حذفه من YouTube Studio.",
     "dataReset": "تعذّرت قراءة بعض الإعدادات المحفوظة فتمت إعادة ضبطها. تم الاحتفاظ بالملف القديم باسم {file}.",
     "localDataErased": "تم مسح البيانات المحلية.",
-    "localDataEraseFailed": "تعذّر مسح بعض البيانات المحلية. ستتم المحاولة مرة أخرى عند التشغيل التالي."
+    "localDataEraseFailed": "تعذّر مسح بعض البيانات المحلية. ستتم المحاولة مرة أخرى عند التشغيل التالي.",
+    "sessionSaveFailed": "تعذّر على Studio حفظ تسجيل دخولك. افتح سلسلة المفاتيح ثم حاول مرة أخرى.",
+    "channelsRemoved": "سجّل حساب آخر الدخول، لذا أُزيلت اتصالات YouTube وTwitch ومفاتيح البث السابقة.",
+    "problemDetailsCopied": "تم نسخ تفاصيل الإصدار. أرفق ملف السجل برسالتك."
   },
   "errors": {
     "output": {
@@ -847,7 +874,11 @@
       "screen-recording-unavailable": "تعذّر إعداد تسجيل الشاشة. أعد تشغيل التطبيق للمحاولة مرة أخرى.",
       "overlay-server-unavailable": "لا يمكن عرض مصادر الدردشة والتراكبات الآن. أعد تشغيل التطبيق للمحاولة مرة أخرى.",
       "recording-stop-failed": "تعذّر إيقاف التسجيل تلقائيًا. أوقفه من عناصر التحكم.",
-      "recording-start-failed": "تعذّر بدء التسجيل. حاول مرة أخرى."
+      "recording-start-failed": "تعذّر بدء التسجيل. حاول مرة أخرى.",
+      "sign-out-live": "أنهِ البث والتسجيل قبل تسجيل الخروج.",
+      "sign-in-other-account-live": "هذا حساب مختلف. أنهِ البث والتسجيل قبل التبديل.",
+      "app-update-required": "حدّث Studio للمتابعة.",
+      "file-open-failed": "تعذّر فتح الملف."
     }
   },
   "permissions": {
@@ -957,7 +988,7 @@
       "test": "تجربة:",
       "lightBackground": "خلفية فاتحة",
       "darkBackground": "خلفية داكنة",
-      "size": "{width} × {height} · {scale}%",
+      "size": "⁦{width} × {height} · {scale}%⁩",
       "tests": {
         "chat": "دردشة",
         "follow": "متابعة",
@@ -978,7 +1009,6 @@
       "noSettings": "لا توجد إعدادات لهذه الطبقة.",
       "choose": "اختيار…",
       "pickColor": "اختر لونًا",
-      "colorValue": "قيمة اللون",
       "opacity": "العتامة",
       "deleteTitle": "حذف \"{name}\"؟",
       "deleteDescription": "المصادر التي تستخدمها في مشاهدك ستصبح فارغة.",
@@ -990,7 +1020,7 @@
     "ai": {
       "title": "صمّم بالذكاء الاصطناعي",
       "kind": "نوع الطبقة",
-      "placeholder": "صف الطبقة التي تريدها، مثل تنبيه نيون بتأثير تشويش…",
+      "placeholder": "مثلاً تنبيه نيون بتأثير تشويش…",
       "changePlaceholder": "صف ما تريد تغييره…",
       "modes": {
         "new": "طبقة جديدة",
@@ -1011,7 +1041,230 @@
       "checkAgain": "تحقق مرة أخرى"
     },
     "loadFailed": "تعذّر تحميل التراكبات.",
-    "previewFailed": "تعذّر تحميل هذه المعاينة."
+    "previewFailed": "تعذّر تحميل هذه المعاينة.",
+    "presetTexts": {
+      "chat-glass": {
+        "name": "شات زجاجي",
+        "description": "كروت شفافة مموّهة فيها الصور الرمزية وشعارات المنصات."
+      },
+      "chat-neon": {
+        "name": "شات بخطوط نيون",
+        "description": "خطوط بسيطة وشريط تمييز لامع لكل منصة."
+      },
+      "chat-bubbles": {
+        "name": "شات بفقاعات",
+        "description": "فقاعات كلام مستديرة بتظهر بحركة نط، مناسبة للبث الرأسي."
+      },
+      "chat-compact": {
+        "name": "شات مضغوط",
+        "description": "شات كثيف على سطر واحد لأركان اللعب."
+      },
+      "alert-spotlight": {
+        "name": "تنبيه بالسبوت لايت",
+        "description": "كارت كبير في النص فيه أيقونة لامعة ودخول نطّاط."
+      },
+      "alert-banner": {
+        "name": "تنبيه بشريط منزلق",
+        "description": "شريط عريض بينزلق مع لمعة بتعدّي عليه."
+      },
+      "alert-burst": {
+        "name": "تنبيه بالكونفيتي",
+        "description": "انفجار احتفالي من الكونفيتي حوالين عنوان واضح."
+      },
+      "goal-bar": {
+        "name": "شريط الهدف",
+        "description": "شريط تقدّم متحرك نحو هدف متابعين أو اشتراكات أو بتس."
+      },
+      "goal-ring": {
+        "name": "حلقة الهدف",
+        "description": "حلقة تقدّم دايرية والعدد في النص."
+      },
+      "events-recent": {
+        "name": "أحدث الأحداث",
+        "description": "كومة من آخر المتابعات والاشتراكات والسوبر شات والـ raids."
+      },
+      "events-supporters": {
+        "name": "أكبر الداعمين",
+        "description": "ترتيب أكبر داعمي البث ده على كل المنصات."
+      },
+      "viewers-pill": {
+        "name": "عدّاد المشاهدين المباشر",
+        "description": "نقطة لايف مع إجمالي المشاهدين وتقسيمهم حسب المنصة."
+      },
+      "timer-uptime": {
+        "name": "مدة البث",
+        "description": "إنت بقالك قد إيه لايف، وبيتحدّث كل ثانية."
+      },
+      "scene-starting": {
+        "name": "البث هيبدأ قريب",
+        "description": "مقدمة بملء الشاشة فيها عدّ تنازلي وشات مباشر وشفق قطبي متحرك."
+      },
+      "scene-brb": {
+        "name": "هرجع حالاً",
+        "description": "شاشة استراحة بتخلّي الشات ظاهر وإنت بعيد."
+      },
+      "scene-ending": {
+        "name": "نهاية البث",
+        "description": "خاتمة شكر فيها حسابات التواصل وآخر رسايل الشات."
+      },
+      "label-lower-third": {
+        "name": "شريط الاسم",
+        "description": "كارت بالاسم والمسمى ومعاه شريط تمييز بيدخل."
+      },
+      "ticker-socials": {
+        "name": "تبديل حسابات التواصل",
+        "description": "بيبدّل بين حساباتك بقلبة ناعمة."
+      },
+      "ticker-announcement": {
+        "name": "شريط أخبار متحرك",
+        "description": "شريط زي الأخبار فيه رسالة بتتحرك على طول."
+      },
+      "countdown-simple": {
+        "name": "عدّ تنازلي",
+        "description": "عدّ تنازلي مستقل فيه عنوان ورسالة في الآخر."
+      }
+    },
+    "fieldLabels": {
+      "show-chat-from": "اعرض الشات من",
+      "platform-logos": "شعارات المنصات",
+      "avatars": "الصور الرمزية",
+      "badges": "الشارات",
+      "super-chats-subs-and-memberships": "السوبر شات والاشتراكات والعضويات",
+      "messages-on-screen": "عدد الرسايل على الشاشة",
+      "hide-messages-after-0-never": "اخفي الرسايل بعد (0 = أبدًا)",
+      "newest-message": "أحدث رسالة",
+      "spacing": "المسافة",
+      "font": "الخط",
+      "text-size": "حجم الخط",
+      "name-weight": "سُمك الاسم",
+      "entrance": "الدخول",
+      "animation-speed": "سرعة الحركة",
+      "easing": "نعومة الحركة",
+      "card": "الكارت",
+      "text": "النص",
+      "border": "الإطار",
+      "corner-radius": "انحناء الزوايا",
+      "background-blur": "تمويه الخلفية",
+      "youtube-accent": "لون YouTube",
+      "twitch-accent": "لون Twitch",
+      "glow": "التوهج",
+      "text-shadow": "ظل النص",
+      "bubble": "الفقاعة",
+      "name-color-empty-viewer-s": "لون الاسم (فاضي = لون المشاهد)",
+      "bubble-roundness": "استدارة الفقاعة",
+      "panel": "اللوحة",
+      "panel-padding": "حشو اللوحة",
+      "panel-corners": "زوايا اللوحة",
+      "follows": "المتابعات",
+      "subscriptions-and-resubs": "الاشتراكات والتجديدات",
+      "gifted-subs-and-memberships": "الاشتراكات والعضويات المهداة",
+      "bits": "البتس",
+      "raids": "الـ Raids",
+      "super-chats-and-stickers": "السوبر شات والستيكرز",
+      "new-members-and-milestones": "الأعضاء الجداد والإنجازات",
+      "channel-point-rewards": "مكافآت نقاط القناة",
+      "follow-text": "نص المتابعة",
+      "sub-text": "نص الاشتراك",
+      "resub-text": "نص التجديد",
+      "gift-text": "نص الهدية",
+      "bits-text": "نص البتس",
+      "raid-text": "نص الـ Raid",
+      "super-chat-text": "نص السوبر شات",
+      "member-text": "نص العضو",
+      "milestone-text": "نص الإنجاز",
+      "reward-text": "نص المكافأة",
+      "show-viewer-s-message": "اعرض رسالة المشاهد",
+      "show-each-alert-for": "اعرض كل تنبيه لمدة",
+      "accent": "اللون المميز",
+      "banner-start": "بداية الشريط",
+      "banner-end": "نهاية الشريط",
+      "name-highlight": "تمييز الاسم",
+      "slant": "الميل",
+      "label": "العنوان",
+      "confetti-pieces": "عدد قطع الكونفيتي",
+      "goal-title": "عنوان الهدف",
+      "track": "المسار",
+      "goal": "الهدف",
+      "show-numbers": "اعرض الأرقام",
+      "celebrate-when-reached": "احتفل لما يتحقق",
+      "fill-start": "بداية التعبئة",
+      "fill-end": "نهاية التعبئة",
+      "bar-height": "ارتفاع الشريط",
+      "ring": "الحلقة",
+      "center": "المنتصف",
+      "ring-thickness": "سُمك الحلقة",
+      "items-shown": "عدد العناصر المعروضة",
+      "include-follows": "احسب المتابعات",
+      "row": "الصف",
+      "title": "العنوان",
+      "places": "المراكز",
+      "first-place": "المركز الأول",
+      "per-platform-numbers": "الأرقام لكل منصة",
+      "pill": "الكبسولة",
+      "live-dot": "نقطة اللايف",
+      "always-show-hours": "اعرض الساعات دايمًا",
+      "subtitle": "العنوان الفرعي",
+      "countdown-minutes-0-off": "العدّ التنازلي (دقايق، 0 = مقفول)",
+      "when-the-countdown-ends": "لما العدّ التنازلي يخلص",
+      "show-live-chat": "اعرض الشات المباشر",
+      "show-socials-line": "اعرض سطر حسابات التواصل",
+      "socials-line": "سطر حسابات التواصل",
+      "background": "الخلفية",
+      "color-1": "اللون 1",
+      "color-2": "اللون 2",
+      "title-size": "حجم العنوان",
+      "name": "الاسم",
+      "hide-and-show-again": "اخفي واعرض تاني",
+      "repeat-every": "كرر كل",
+      "accent-bar": "شريط التمييز",
+      "title-text": "نص العنوان",
+      "name-size": "حجم الاسم",
+      "handles-one-per-line-platform-handle": "الحسابات (واحد في كل سطر: المنصة | الحساب)",
+      "seconds-per-handle": "ثواني لكل حساب",
+      "platform-label": "اسم المنصة",
+      "badge": "الشارة",
+      "message": "الرسالة",
+      "scroll-speed": "سرعة التحريك",
+      "band": "الشريط",
+      "minutes": "دقايق",
+      "finish-text": "نص الختام",
+      "clock-size": "حجم الساعة",
+      "what-counts": "ما الذي يُحتسب"
+    },
+    "optionLabels": {
+      "youtube-twitch": "YouTube + Twitch",
+      "youtube-only": "YouTube بس",
+      "twitch-only": "Twitch بس",
+      "at-the-bottom": "تحت",
+      "at-the-top": "فوق",
+      "inter-system": "Inter / النظام",
+      "rounded": "مستدير",
+      "serif": "Serif",
+      "monospace": "Monospace",
+      "condensed": "مضغوط",
+      "display": "Display",
+      "slide-up": "انزلاق لفوق",
+      "slide-from-left": "انزلاق من الشمال",
+      "slide-from-right": "انزلاق من اليمين",
+      "pop": "نط",
+      "fade": "تلاشي",
+      "flip": "قلبة",
+      "blur-in": "ظهور من التمويه",
+      "none": "مفيش",
+      "spring": "نابض",
+      "smooth": "ناعم",
+      "snappy": "سريع",
+      "linear": "خطي",
+      "new-followers-this-stream": "المتابعين الجداد في البث ده",
+      "new-subs-and-members-this-stream": "الاشتراكات والأعضاء الجداد في البث ده",
+      "bits-this-stream": "البتس في البث ده",
+      "total-followers": "إجمالي المتابعين",
+      "total-subscribers": "إجمالي المشتركين",
+      "current-viewers": "المشاهدين دلوقتي",
+      "moving-aurora": "شفق قطبي متحرك",
+      "gradient": "تدرج",
+      "transparent-use-your-own": "شفاف (استخدم بتاعك)"
+    }
   },
   "screenRecording": {
     "capture": {
@@ -1063,7 +1316,7 @@
         "record": "تسجيل"
       },
       "selection": {
-        "size": "{width} × {height}"
+        "size": "⁦{width} × {height}⁩"
       },
       "errors": {
         "captureFailed": "تعذّر بدء التسجيل. حاول مرة أخرى.",
@@ -1116,7 +1369,7 @@
         "fullHd": "1080p",
         "hd": "720p",
         "fps": "{fps} إطار/ث",
-        "summary": "{width} × {height} · {length} · حوالي {size} ميجابايت",
+        "summary": "⁦{width} × {height}⁩ · {length} · حوالي {size} ميجابايت",
         "percent": "{percent}%",
         "qualities": {
           "standard": "عادية",
@@ -1354,7 +1607,7 @@
     "percent": "{value}%",
     "megabytes": "{value} ميغابايت",
     "gigabytes": "{value} غيغابايت",
-    "kbps": "{value} kbps",
+    "kbps": "⁦{value} kbps⁩",
     "framesOf": "{value} من {total} ({percent}%)",
     "dropped": "فُقد {value} من {total} ({percent}%)"
   },
@@ -1371,7 +1624,7 @@
     "softwareOnly": "لم يُعثر على مُرمِّز بالعتاد، لذا نقترح إعداد 720p أخف.",
     "fpsStandard": "عادي ({fps} إطارًا/ث)",
     "fpsSmooth": "سلس ({fps} إطارًا/ث)",
-    "suggestedBitrate": "معدل البت المقترح: {kbps} kbps",
+    "suggestedBitrate": "معدل البت المقترح: ⁦{kbps} kbps⁩",
     "connected": "متصل",
     "useStreamKeyLater": "أضِفه لاحقًا بمفتاح البث",
     "steps": {
@@ -1547,6 +1800,7 @@
       "done": "تم استيراد \"{name}\"",
       "missing": "مصادر تحتاج إلى تطبيق أو إضافة غير متاحة هنا: {count}.",
       "skippedFilters": "فلاتر بلا مقابل هنا، لم يتم استيرادها: {count}.",
+      "blockedPages": "مصادر المتصفح التي تفتح ملفًا محليًا وتُركت فارغة: {count}.",
       "setupFound": "تم العثور على مشاهد من OBS Studio أو Streamlabs.",
       "setupAction": "استيراد"
     },
@@ -1576,9 +1830,50 @@
     "upToDate": "لديك أحدث إصدار.",
     "downloading": "جارٍ تنزيل التحديث… {percent}%",
     "ready": "الإصدار {version} جاهز للتثبيت.",
+    "installing": "جارٍ تثبيت الإصدار ⁨{version}⁩. هيتعاد تشغيل التطبيق لوحده.",
     "failed": "تعذّر التحقق من التحديث. تحقق من الاتصال وحاول مرة أخرى.",
     "unsupported": "التحديثات غير متاحة في هذا الإصدار.",
     "check": "البحث عن تحديثات",
-    "restart": "أعد التشغيل للتحديث"
+    "restart": "أعد التشغيل للتحديث",
+    "available": "الإصدار {version} متاح.",
+    "download": "تنزيل",
+    "automatic": "التحديث تلقائيًا",
+    "automaticHint": "ينزّل الإصدارات الجديدة في الخلفية."
+  },
+  "releaseNotes": {
+    "title": "الجديد",
+    "done": "تم"
+  },
+  "links": {
+    "youtubeTerms": "بنود خدمة YouTube",
+    "googlePrivacy": "سياسة خصوصية Google",
+    "googlePermissions": "أذونات حساب Google"
+  },
+  "session": {
+    "updateTitle": "التحديث مطلوب",
+    "updateDescription": "لم يعد هذا الإصدار مدعومًا. حدّث لمواصلة استخدام Studio. تبقى مشاهدك وإعداداتك وتسجيلاتك.",
+    "download": "تنزيل أحدث إصدار",
+    "endedWhileLive": "تم تسجيل خروجك من جهاز آخر. سجّل الدخول مرة أخرى. يستمر البث والتسجيل حتى توقفهما.",
+    "updateWhileLive": "لم يعد هذا الإصدار مدعومًا. حدّث بعد انتهاء البث والتسجيل."
+  },
+  "menu": {
+    "about": "حول SEENALYZE STUDIO",
+    "whatsNew": "ما الجديد",
+    "checkForUpdates": "التحقق من التحديثات…",
+    "edit": "تحرير",
+    "view": "عرض",
+    "fullScreen": "ملء الشاشة",
+    "window": "النافذة",
+    "help": "المساعدة",
+    "helpAndSupport": "المساعدة والدعم",
+    "reportProblem": "الإبلاغ عن مشكلة",
+    "manageAccount": "إدارة الحساب",
+    "manageDevices": "إدارة الأجهزة",
+    "moreApps": "المزيد من تطبيقات Seenalyze",
+    "notices": "إشعارات الأطراف الثالثة",
+    "privacy": "سياسة الخصوصية",
+    "terms": "شروط الخدمة",
+    "source": "الشيفرة المصدرية والتراخيص",
+    "openLogs": "فتح مجلد السجلات"
   }
 }

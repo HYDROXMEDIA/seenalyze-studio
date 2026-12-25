@@ -8,7 +8,7 @@
 import { execFileSync } from "node:child_process";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { existsSync, mkdtempSync, rmSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { app, BrowserWindow, dialog } from "electron";
 import { EditorWindows } from "../src/main/screen-recording/editor";
 import { handleMediaScheme, registerMediaScheme } from "../src/main/screen-recording/media-protocol";
@@ -70,7 +70,8 @@ app.whenReady().then(async () => {
     const page = (await window.webContents.executeJavaScript(`({
       title: document.getElementById('title').textContent,
       untranslated: [...document.querySelectorAll('[data-i18n]')].filter((node) => node.textContent.startsWith('screenRecording.')).length,
-      exportLabel: document.getElementById('export').textContent,
+      // Buttons draw their label in animated pieces; the spoken copy is the label itself.
+      exportLabel: (document.querySelector('#export .visually-hidden') ?? document.getElementById('export')).textContent.trim(),
       size: [document.getElementById('canvas').width, document.getElementById('canvas').height]
     })`)) as { title: string; untranslated: number; exportLabel: string; size: [number, number] };
     log(`title="${page.title}" export="${page.exportLabel}" untranslated=${page.untranslated} canvas=${page.size.join("x")}`);
@@ -127,6 +128,20 @@ app.whenReady().then(async () => {
     log(`preset: saved=${presetSaved} askedFirst=${askedFirst} title="${String(title)}" keptOnCancel=${keptOnCancel} removedOnConfirm=${removedOnConfirm}`);
     if (!presetSaved || !askedFirst || !String(title).includes("Check preset") || !keptOnCancel || !removedOnConfirm) failed = true;
 
+    // A preset with its own background picture adds that picture to the choices and selects it.
+    const backgrounds = path.join(app.getPath("userData"), "recording-backgrounds");
+    const image = "00000000-0000-4000-8000-000000000001.png";
+    mkdirSync(backgrounds, { recursive: true });
+    execFileSync("ffmpeg", ["-loglevel", "error", "-f", "lavfi", "-i", "color=c=red:size=64x36", "-frames:v", "1", path.join(backgrounds, image)]);
+    writeFileSync(path.join(app.getPath("userData"), "recording-presets.json"), JSON.stringify([{ id: "check-image", name: "Image preset", look: { background: "image", backgroundImage: image }, isDefault: false }]));
+    // Saving another preset reloads the list from disk.
+    await window.webContents.executeJavaScript(`document.getElementById('preset-name').value = 'Reload'; document.getElementById('save-preset').click()`);
+    await waitFor(window, `${presetCount} === 2`, 3000);
+    await window.webContents.executeJavaScript(`(() => { const list = document.getElementById('style-presets'); list.value = 'check-image'; list.dispatchEvent(new Event('change')); })()`);
+    const pictureShown = (await waitFor(window, `document.querySelector('#backgrounds [data-value="image"]')?.getAttribute('aria-checked') === 'true' && !document.getElementById('remove-background').hidden`, 3000)) === true;
+    log(`preset background: shown=${pictureShown}`);
+    if (!pictureShown) failed = true;
+
     // Export through the dialog's default choices, then read the file back.
     await window.webContents.executeJavaScript(`document.getElementById('export').click()`);
     await waitFor(window, `document.getElementById('export-dialog').open`, 3000);
@@ -148,7 +163,7 @@ app.whenReady().then(async () => {
     console.error("[check] error", error);
     failed = true;
   } finally {
-    rmSync(directory, { recursive: true, force: true });
+    rmSync(directory, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   }
   console.log(failed ? "[check] RESULT: FAIL" : "[check] RESULT: PASS");
   app.exit(failed ? 1 : 0);

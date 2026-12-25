@@ -41,6 +41,8 @@ function toneFile(): string {
 app.whenReady().then(async () => {
   let failed = false;
   const window = new BrowserWindow({ show: false, width: 1280, height: 800, webPreferences: { sandbox: true } });
+  // Meters are only sent to a window someone can see; this hidden one stands in for a visible one.
+  window.isVisible = () => true;
   const received = new Map<string, number>();
   const originalSend = window.webContents.send.bind(window.webContents);
   window.webContents.send = (channel: string, ...args: unknown[]) => {

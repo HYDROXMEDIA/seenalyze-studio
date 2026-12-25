@@ -2,11 +2,11 @@
 // its own page: no navigation, no new windows.
 
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { app, type BrowserWindow } from 'electron';
+import { DEV_URL } from '../dev-url';
 
-export type PageName = 'capture' | 'recorder' | 'facecam' | 'controls' | 'editor';
-
-const DEV_URL = process.env.ELECTRON_RENDERER_URL;
+type PageName = 'capture' | 'recorder' | 'facecam' | 'controls' | 'editor';
 
 /** Built preload script for a screen-recording page. */
 export function preloadPath(page: PageName): string {
@@ -14,7 +14,7 @@ export function preloadPath(page: PageName): string {
 }
 
 function pageUrl(page: PageName): string {
-  return DEV_URL ? `${DEV_URL}/screen-recording/${page}/index.html` : `file://${path.join(__dirname, `../renderer/screen-recording/${page}/index.html`)}`;
+  return DEV_URL ? `${DEV_URL}/screen-recording/${page}/index.html` : pathToFileURL(path.join(__dirname, `../renderer/screen-recording/${page}/index.html`)).href;
 }
 
 /** True when `url` is the given page itself (any query), so IPC can check the sender. */

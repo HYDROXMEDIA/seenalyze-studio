@@ -52,7 +52,7 @@ import { PICTURELESS_KINDS, SourcePropertiesDialog } from "./SourcePropertiesDia
 import { SourceTransformDialog } from "./SourceTransformDialog";
 import { useProjectorMenu } from "./projector/use-projector-menu";
 
-export const SOURCE_ICONS: Record<SourceKind | "other", LucideIcon> = {
+const SOURCE_ICONS: Record<SourceKind | "other", LucideIcon> = {
   display: MonitorIcon,
   window: AppWindowIcon,
   application: AppWindowIcon,
@@ -236,7 +236,7 @@ export function SourcesDock() {
         />
       ) : (
         // Keyed on the scene so switching scenes cross-fades the list.
-        <div key={scene.name} className="animate-ui-fade">
+        <div key={scene.name} className="@container animate-ui-fade">
           {reorder.items.map((item, index) => {
             return (
               <ListRow key={item.id} {...reorder.rowProps(item, index)} active={item.id === selectedItemId} onClick={() => selectItem(item.id)}
@@ -246,46 +246,49 @@ export function SourcesDock() {
                   setEditing(item.sourceName);
                 }}
               >
-                <SourceIcon kind={item.kind} className={cn("size-4 shrink-0 text-muted-foreground", !item.visible && "opacity-40")} />
-                <span className={cn("min-w-0 flex-1 truncate", !item.visible && "text-muted-foreground")}>{item.sourceName}</span>
-                <Tooltip label={item.locked ? tt("unlock") : tt("lock")}>
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label={item.locked ? t("unlock") : t("lock")}
-                    aria-pressed={item.locked}
-                    className={cn(!item.locked && "opacity-0 group-hover:opacity-100 focus-visible:opacity-100")}
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      void run(() => studio.setItemLocked(scene.name, item.id, !item.locked));
-                    }}
-                  >
-                    {item.locked ? <LockIcon /> : <UnlockIcon />}
-                  </Button>
-                </Tooltip>
-                <Tooltip label={item.visible ? tt("hide") : tt("show")}>
-                  <Button
-                    variant="ghost"
-                    size="icon-sm"
-                    aria-label={item.visible ? t("hide") : t("show")}
-                    aria-pressed={!item.visible}
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      void run(() => studio.setItemVisible(scene.name, item.id, !item.visible));
-                    }}
-                  >
-                    {item.visible ? <EyeIcon /> : <EyeOffIcon className="text-muted-foreground" />}
-                  </Button>
-                </Tooltip>
-                <ActionMenu
-                  items={menuFor(item, index)}
-                >
-                  <Tooltip label={tc("more")}>
-                    <Button variant="ghost" size="icon-sm" aria-label={tc("more")}>
-                      <MoreHorizontalIcon />
+                <SourceIcon kind={item.kind} className={cn("size-4 shrink-0 text-muted-foreground @max-[11rem]:hidden", !item.visible && "opacity-40")} />
+                <span dir="auto" className={cn("min-w-0 flex-1 truncate text-start rtl:text-right", !item.visible && "text-muted-foreground")} title={item.sourceName}>{item.sourceName}</span>
+                <div className="flex shrink-0 items-center">
+                  <Tooltip label={item.locked ? tt("unlock") : tt("lock")}>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={item.locked ? t("unlock") : t("lock")}
+                      aria-pressed={item.locked}
+                      // In a narrow dock the name needs the room; locking stays in the row's menu.
+                      className={cn(!item.locked && "opacity-0 group-hover:opacity-100 focus-visible:opacity-100 @max-[13rem]:hidden")}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        void run(() => studio.setItemLocked(scene.name, item.id, !item.locked));
+                      }}
+                    >
+                      {item.locked ? <LockIcon /> : <UnlockIcon />}
                     </Button>
                   </Tooltip>
-                </ActionMenu>
+                  <Tooltip label={item.visible ? tt("hide") : tt("show")}>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label={item.visible ? t("hide") : t("show")}
+                      aria-pressed={!item.visible}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        void run(() => studio.setItemVisible(scene.name, item.id, !item.visible));
+                      }}
+                    >
+                      {item.visible ? <EyeIcon /> : <EyeOffIcon className="text-muted-foreground" />}
+                    </Button>
+                  </Tooltip>
+                  <ActionMenu
+                    items={menuFor(item, index)}
+                  >
+                    <Tooltip label={tc("more")}>
+                      <Button variant="ghost" size="icon-sm" aria-label={tc("more")}>
+                        <MoreHorizontalIcon />
+                      </Button>
+                    </Tooltip>
+                  </ActionMenu>
+                </div>
               </ListRow>
             );
           })}

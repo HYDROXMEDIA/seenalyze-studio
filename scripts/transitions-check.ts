@@ -84,7 +84,13 @@ app.whenReady().then(async () => {
     failed = true;
   }
   window.destroy();
-  rmSync(dataDir, { recursive: true, force: true });
+  try {
+    // The crash handler can still be writing as the engine goes.
+    rmSync(dataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  } catch (error) {
+    // A leftover temp folder does not change the result, and must not leave the run without one.
+    console.warn("[check] temporary folder could not be removed", error);
+  }
   console.log(failed ? "[check] RESULT: FAIL" : "[check] RESULT: PASS");
   app.exit(failed ? 1 : 0);
 });

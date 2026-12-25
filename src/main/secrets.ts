@@ -21,7 +21,7 @@ function save(file: SecretFile): void {
   cache = file;
 }
 
-export function secureStorageAvailable(): boolean {
+function secureStorageAvailable(): boolean {
   if (!safeStorage.isEncryptionAvailable()) return false;
   // On Linux without a keyring Electron falls back to a fixed, publicly known
   // password ("basic_text"), which is obfuscation rather than encryption.

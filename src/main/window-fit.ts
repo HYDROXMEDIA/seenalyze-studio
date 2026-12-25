@@ -1,8 +1,8 @@
 import type { BrowserWindow, Rectangle, Screen } from "electron";
 
 /** Preferred first-launch size and the smallest size the studio layout is designed for (points). */
-export const DEFAULT_WINDOW_SIZE = { width: 1440, height: 900 };
-export const MIN_WINDOW_SIZE = { width: 900, height: 600 };
+const DEFAULT_WINDOW_SIZE = { width: 1440, height: 900 };
+const MIN_WINDOW_SIZE = { width: 900, height: 600 };
 
 type Size = { width: number; height: number };
 
@@ -27,7 +27,7 @@ export function initialBounds(workArea: Rectangle): Rectangle {
 }
 
 /** Which top corner holds the window buttons (close/minimise): left on macOS, right elsewhere. */
-export type ControlsCorner = "left" | "right";
+type ControlsCorner = "left" | "right";
 
 /** Inset from the corner that must be on a screen for the window buttons to be clickable (points). */
 const CONTROLS_INSET = 24;

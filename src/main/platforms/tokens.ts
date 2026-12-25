@@ -17,6 +17,8 @@ export interface TokenResponse {
 
 const REFRESH_MARGIN_MS = 60_000;
 const refreshing = new Map<string, Promise<StoredToken>>();
+/** Bumped when an account is forgotten, so a refresh that was already running cannot save its sign-in again. */
+const generations = new Map<string, number>();
 
 export function storeToken(accountId: string, response: TokenResponse, previous?: StoredToken): StoredToken {
   if (typeof response.access_token !== "string" || !response.access_token) throw new Error("platform-request-failed");
@@ -43,6 +45,8 @@ export function readToken(accountId: string): StoredToken | null {
 }
 
 export function forgetToken(accountId: string): void {
+  generations.set(accountId, (generations.get(accountId) ?? 0) + 1);
+  refreshing.delete(accountId);
   deleteSecret(secretNames.token(accountId));
 }
 
@@ -58,14 +62,21 @@ export async function validAccessToken(
 
   let pending = refreshing.get(accountId);
   if (!pending) {
-    pending = refresh(token)
-      .then((response) => storeToken(accountId, response, token))
+    const generation = generations.get(accountId) ?? 0;
+    const started: Promise<StoredToken> = refresh(token)
+      .then((response) => {
+        if ((generations.get(accountId) ?? 0) !== generation) throw new Error("account-signed-out");
+        return storeToken(accountId, response, token);
+      })
       .catch((error: unknown) => {
         if (error instanceof OAuthError && (error.code === "invalid_grant" || error.status === 401)) throw new Error("account-signed-out");
         throw error;
       })
-      .finally(() => refreshing.delete(accountId));
-    refreshing.set(accountId, pending);
+      .finally(() => {
+        if (refreshing.get(accountId) === started) refreshing.delete(accountId);
+      });
+    refreshing.set(accountId, started);
+    pending = started;
   }
   return (await pending).accessToken;
 }
@@ -98,8 +109,12 @@ export async function postForm<T>(url: string, body: Record<string, string>, exp
     body: new URLSearchParams(body),
   });
   if (response.ok && !expectJson) return undefined as T;
-  const json = await platformJson<T & { error?: string }>(response);
-  if (!response.ok) throw new OAuthError(response.status, typeof json.error === "string" && /^[a-z][a-z0-9_-]*$/u.test(json.error) ? json.error : "request-failed");
+  const json = await platformJson<T & { error?: unknown; message?: unknown }>(response);
+  if (!response.ok) {
+    // Twitch has no `error` field: its code, such as "authorization_pending", is the `message`.
+    const code = [json.error, json.message].find((value): value is string => typeof value === "string" && /^[a-z][a-z0-9_-]*$/u.test(value));
+    throw new OAuthError(response.status, code ?? "request-failed");
+  }
   return json;
 }
 

@@ -1,14 +1,5 @@
 import type { AbstractIntlMessages } from "use-intl";
-import ar from "./messages/ar-EG.json";
-import cs from "./messages/cs.json";
-import de from "./messages/de.json";
 import en from "./messages/en.json";
-import es from "./messages/es.json";
-import esCL from "./messages/es-CL.json";
-import filPH from "./messages/fil-PH.json";
-import hr from "./messages/hr.json";
-import hu from "./messages/hu.json";
-import ptBR from "./messages/pt-BR.json";
 
 /** Interface languages offered by the SEENALYZE dashboard, in picker order. */
 export const UI_LOCALES = ["hu", "en", "de", "cs", "hr", "es", "pt-BR", "es-CL", "ar-EG", "fil-PH"] as const;
@@ -31,18 +22,23 @@ export const LOCALE_NAMES: Record<UiLocale, string> = {
   "fil-PH": "Filipino",
 };
 
-const CATALOG: Record<UiLocale, AbstractIntlMessages> = {
-  hu,
-  en,
-  de,
-  cs,
-  hr,
-  es,
-  "pt-BR": ptBR,
-  "es-CL": esCL,
-  "ar-EG": ar,
-  "fil-PH": filPH,
+type Catalog = () => Promise<{ default: AbstractIntlMessages }>;
+
+// Only English is part of every window's first load; the chosen language is read when it is needed.
+const CATALOG: Record<Exclude<UiLocale, "en">, Catalog> = {
+  hu: () => import("./messages/hu.json"),
+  de: () => import("./messages/de.json"),
+  cs: () => import("./messages/cs.json"),
+  hr: () => import("./messages/hr.json"),
+  es: () => import("./messages/es.json"),
+  "pt-BR": () => import("./messages/pt-BR.json"),
+  "es-CL": () => import("./messages/es-CL.json"),
+  "ar-EG": () => import("./messages/ar-EG.json"),
+  "fil-PH": () => import("./messages/fil-PH.json"),
 };
+
+/** English, available at once: the fallback, and the language until another one has loaded. */
+export const DEFAULT_MESSAGES: AbstractIntlMessages = en;
 
 const RTL_LOCALES = new Set<UiLocale>(["ar-EG"]);
 
@@ -61,12 +57,24 @@ export function isUiLocale(value: unknown): value is UiLocale {
   return typeof value === "string" && (UI_LOCALES as readonly string[]).includes(value);
 }
 
+/** The tag numbers and dates are formatted with: Western digits in Arabic too, like the texts and measurements around them. */
+export function formattingLocale(locale: UiLocale): string {
+  return locale === "ar-EG" ? "ar-EG-u-nu-latn" : locale;
+}
+
 export function directionFor(locale: UiLocale): "ltr" | "rtl" {
   return RTL_LOCALES.has(locale) ? "rtl" : "ltr";
 }
 
-/** Catalog for a language tag, falling back to English when the tag is not supported. */
-export function loadMessages(language: string | null | undefined): { locale: UiLocale; messages: AbstractIntlMessages } {
+/** Catalog for a language tag, falling back to English when the tag is not supported or cannot be loaded. */
+export async function loadMessages(language: string | null | undefined): Promise<{ locale: UiLocale; messages: AbstractIntlMessages }> {
   const locale = matchLocale(language) ?? DEFAULT_UI_LOCALE;
-  return { locale, messages: CATALOG[locale] };
+  if (locale !== "en") {
+    try {
+      return { locale, messages: (await CATALOG[locale]()).default };
+    } catch (error) {
+      console.error(`[language] the ${locale} texts could not be loaded; showing English`, error);
+    }
+  }
+  return { locale: DEFAULT_UI_LOCALE, messages: DEFAULT_MESSAGES };
 }

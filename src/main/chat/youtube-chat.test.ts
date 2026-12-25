@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, mock, test } from "bun:test";
+import type { YouTubeChatItem } from "../platforms/youtube";
 import type { ChatSink } from "./types";
 
-type Page = { items: never[]; nextPageToken?: string; pollingIntervalMillis?: number; offlineAt?: string };
+type Page = { items: YouTubeChatItem[]; nextPageToken?: string; pollingIntervalMillis?: number; offlineAt?: string };
 const calls = { active: 0, list: [] as (string | undefined)[] };
 let activeChat: () => Promise<string | null> = async () => "chat-1";
 let listPage: () => Promise<Page> = async () => ({ items: [], nextPageToken: "p2", pollingIntervalMillis: 5000 });
@@ -11,6 +12,7 @@ mock.module("../platforms/youtube", () => ({
     calls.active += 1;
     return activeChat();
   },
+  youtubeQuotaRetryMs: () => 0,
   listChatMessages: async (_account: unknown, _chat: string, pageToken?: string) => {
     calls.list.push(pageToken);
     return listPage();
@@ -22,6 +24,7 @@ const { YouTubeChat } = await import("./youtube-chat");
 const account = { id: "youtube:1", displayName: "Me", channelId: "UC1" };
 const realError = console.error;
 let statuses: { state: string; errorKey?: string }[] = [];
+let events: { id: string; replayed: boolean | undefined }[] = [];
 let chat: InstanceType<typeof YouTubeChat> | null = null;
 
 function sink(): ChatSink {
@@ -30,7 +33,7 @@ function sink(): ChatSink {
     remove: () => undefined,
     removeAuthor: () => undefined,
     clear: () => undefined,
-    event: () => undefined,
+    event: (event, replayed) => void events.push({ id: event.id, replayed }),
     status: (status) => void statuses.push(status),
   };
 }
@@ -41,6 +44,7 @@ afterEach(() => {
   chat?.stop();
   chat = null;
   statuses = [];
+  events = [];
   calls.active = 0;
   calls.list = [];
   console.error = realError;
@@ -76,6 +80,25 @@ describe("YouTube chat", () => {
     chat.start();
     await settle();
     expect(statuses.at(-1)).toEqual({ state: "waiting" });
+  });
+
+  test("events from before chat connected are marked as history, later ones are news", async () => {
+    const superChat = (id: string): YouTubeChatItem => ({
+      id,
+      snippet: { type: "superChatEvent", publishedAt: "2026-10-03T10:00:00Z", superChatDetails: { amountMicros: "5000000", amountDisplayString: "$5.00" } },
+      authorDetails: { channelId: "UC2", displayName: "Fan" },
+    });
+    listPage = async () => ({ items: [superChat("old")], nextPageToken: "p2", pollingIntervalMillis: 5000 });
+    chat = new YouTubeChat(() => account, sink());
+    chat.start();
+    await settle();
+    expect(events.map((event) => event.replayed)).toEqual([true]);
+    listPage = async () => ({ items: [superChat("new")], nextPageToken: "p3", pollingIntervalMillis: 5000 });
+    // Connecting again to the same chat: what it brings now happened while the studio was open.
+    chat.stop();
+    chat.start();
+    await settle();
+    expect(events.map((event) => event.replayed)).toEqual([true, false]);
   });
 
   test("no active broadcast waits without polling messages", async () => {

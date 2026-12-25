@@ -95,7 +95,11 @@ const ALERT_SCRIPT = `
     stage.append(card);
     setTimeout(() => {
       card.classList.add("sz-out");
-      card.addEventListener("animationend", () => { card.remove(); busy = false; next(); }, { once: true });
+      // Animations inside the card (icon, shine, confetti) report here too; only the card's own exit counts.
+      card.addEventListener("animationend", (end) => {
+        if (end.target !== card || end.animationName !== "sz-out") return;
+        card.remove(); busy = false; next();
+      });
     }, Number(S.settings.displaySeconds || 6) * 1000);
   }
 

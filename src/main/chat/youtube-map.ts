@@ -4,7 +4,7 @@ import type { StreamEvent } from "../../shared/overlays";
 import type { ChatBadge, ChatMessage } from "../../shared/types";
 import type { YouTubeChatItem } from "../platforms/youtube";
 
-export function youtubeBadges(author: YouTubeChatItem["authorDetails"]): ChatBadge[] {
+function youtubeBadges(author: YouTubeChatItem["authorDetails"]): ChatBadge[] {
   const badges: ChatBadge[] = [];
   if (author?.isChatOwner) badges.push("owner");
   if (author?.isChatModerator) badges.push("moderator");

@@ -26,7 +26,7 @@ export type AudioFilterParam =
   /** Name of another audio source, or "none". */
   | { key: string; type: "source" };
 
-export interface AudioFilterSpec {
+interface AudioFilterSpec {
   /** Engine filter ids, best first; the first installed one is used. */
   engineIds: readonly string[];
   params: readonly AudioFilterParam[];
@@ -174,7 +174,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-export function isAudioFilterKind(value: unknown): value is AudioFilterKind {
+function isAudioFilterKind(value: unknown): value is AudioFilterKind {
   return typeof value === "string" && (AUDIO_FILTER_KINDS as readonly string[]).includes(value);
 }
 
@@ -217,7 +217,7 @@ export function sanitizeFilterSettings(
   return result;
 }
 
-export function sanitizeSyncOffset(value: unknown): number {
+function sanitizeSyncOffset(value: unknown): number {
   const number = typeof value === "number" ? Math.round(value) : Number.NaN;
   return Number.isFinite(number) ? clamp(number, SYNC_OFFSET_RANGE_MS.min, SYNC_OFFSET_RANGE_MS.max) : 0;
 }

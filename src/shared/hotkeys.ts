@@ -6,18 +6,18 @@
 
 /** Actions with a fixed id; scene and audio actions carry the target name. */
 export const FIXED_HOTKEY_ACTIONS = ["goLive", "endStream", "toggleRecording", "saveReplay", "transition", "toggleVirtualCamera"] as const;
-export type FixedHotkeyAction = (typeof FIXED_HOTKEY_ACTIONS)[number];
+type FixedHotkeyAction = (typeof FIXED_HOTKEY_ACTIONS)[number];
 
 /** Per-target actions, written as `${kind}:${name}`. */
-export const TARGET_HOTKEY_KINDS = ["scene", "mute", "pushToTalk", "pushToMute"] as const;
+const TARGET_HOTKEY_KINDS = ["scene", "mute", "pushToTalk", "pushToMute"] as const;
 export type TargetHotkeyKind = (typeof TARGET_HOTKEY_KINDS)[number];
 
 /** Actions that act while the keys are held (key down and key up). */
-export const HOLD_HOTKEY_KINDS: readonly TargetHotkeyKind[] = ["pushToTalk", "pushToMute"];
+const HOLD_HOTKEY_KINDS: readonly TargetHotkeyKind[] = ["pushToTalk", "pushToMute"];
 
-export type ParsedHotkeyAction = { kind: FixedHotkeyAction } | { kind: TargetHotkeyKind; target: string };
+type ParsedHotkeyAction = { kind: FixedHotkeyAction } | { kind: TargetHotkeyKind; target: string };
 
-export const MAX_HOTKEY_BINDINGS = 400;
+const MAX_HOTKEY_BINDINGS = 400;
 const MAX_TARGET_LENGTH = 256;
 
 export function targetAction(kind: TargetHotkeyKind, target: string): string {
@@ -103,15 +103,15 @@ const KEYS: KeyDef[] = [
 const KEY_BY_NAME = new Map(KEYS.map((key) => [key.name, key]));
 const KEY_BY_CODE = new Map(KEYS.flatMap((key) => key.codes.map((code) => [code, key] as const)));
 
-export const MODIFIERS = ["Control", "Alt", "Shift", "Meta"] as const;
+const MODIFIERS = ["Control", "Alt", "Shift", "Meta"] as const;
 export type Modifier = (typeof MODIFIERS)[number];
 
-export interface Hotkey {
+interface Hotkey {
   modifiers: Modifier[];
   key: string;
 }
 
-export interface KeyEventLike {
+interface KeyEventLike {
   code: string;
   ctrlKey: boolean;
   altKey: boolean;
@@ -119,7 +119,7 @@ export interface KeyEventLike {
   metaKey: boolean;
 }
 
-export function formatHotkey(hotkey: Hotkey): string {
+function formatHotkey(hotkey: Hotkey): string {
   return [...MODIFIERS.filter((modifier) => hotkey.modifiers.includes(modifier)), hotkey.key].join("+");
 }
 

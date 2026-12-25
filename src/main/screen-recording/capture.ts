@@ -8,7 +8,7 @@ export type CaptureMode = 'area' | 'window' | 'screen';
 
 type Rect = { x: number; y: number; width: number; height: number };
 
-export type OnScreenWindow = { id: number; pid: number; app: string; title: string } & Rect;
+type OnScreenWindow = { id: number; pid: number; app: string; title: string } & Rect;
 
 type CaptureRequest = {
   mode: CaptureMode;
@@ -30,7 +30,7 @@ const RECORDING_FPS = [24, 30, 60];
 
 export type RecordingDevices = { microphone: string; camera: string };
 
-export type CaptureDependencies = {
+type CaptureDependencies = {
   log: (line: string) => void;
   // Screen access is checked (and requested) before the picker opens.
   ensureScreenAccess: () => Promise<boolean>;

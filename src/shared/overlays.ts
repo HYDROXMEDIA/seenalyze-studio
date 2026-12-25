@@ -56,7 +56,7 @@ export interface OverlayField {
   group?: OverlayFieldGroup;
 }
 
-export type OverlayOrigin = "preset" | "ai" | "custom";
+type OverlayOrigin = "preset" | "ai" | "custom";
 
 export interface OverlayDefinition {
   id: string;
@@ -116,7 +116,7 @@ export interface OverlayPatch {
 }
 
 /** Live data overlays receive (mirrors the documented runtime API). */
-export type StreamEventType =
+type StreamEventType =
   | "follow"
   | "subscription"
   | "resub"
@@ -164,6 +164,8 @@ export interface SeenalyzeAccount {
   canUseDesigner: boolean;
   /** Interface language saved on the account, or null when none is set. */
   language?: string | null;
+  /** The Seenalyze plan, when the dashboard says which one. */
+  plan?: "hobby" | "pro" | "agency" | null;
 }
 
 export interface DesignRequest {
@@ -245,7 +247,7 @@ export const FONT_CHOICES: { label: string; value: string }[] = [
   { label: "Display", value: "display" },
 ];
 
-export function fontStack(value: string): string {
+function fontStack(value: string): string {
   switch (value) {
     case "rounded":
       return `"SF Pro Rounded", "Nunito", "Varela Round", ui-rounded, system-ui, sans-serif`;

@@ -51,3 +51,18 @@ export function debounced(fn: () => void, ms: number): () => void {
     }, ms);
   };
 }
+
+/**
+ * Coalesces calls into one run per window. A pending run is never postponed, so a steady stream of calls
+ * (a volume fader being dragged) still updates the screen.
+ */
+export function throttled(fn: () => void, ms: number): () => void {
+  let timer: NodeJS.Timeout | null = null;
+  return () => {
+    if (timer) return;
+    timer = setTimeout(() => {
+      timer = null;
+      fn();
+    }, ms);
+  };
+}

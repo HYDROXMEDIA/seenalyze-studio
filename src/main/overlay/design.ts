@@ -9,8 +9,8 @@ const FIELD_GROUPS: OverlayFieldGroup[] = ["Layout", "Colors", "Typography", "An
 const KEY = /^[a-zA-Z][a-zA-Z0-9_]{0,39}$/u;
 const FORBIDDEN = [/<script[^>]*\ssrc\s*=/iu, /<link\b/iu, /<iframe\b/iu, /<object\b/iu, /<embed\b/iu, /@import/iu, /javascript:/iu, /<base\b/iu, /<meta[^>]*http-equiv/iu];
 
-export const MAX_DESIGN_HTML = 120_000;
-export const MAX_FIELDS = 40;
+const MAX_DESIGN_HTML = 120_000;
+const MAX_FIELDS = 40;
 
 export interface ValidDesign {
   name: string;
@@ -26,7 +26,7 @@ function finite(value: unknown): number | undefined {
   return typeof value === "number" && Number.isFinite(value) ? value : undefined;
 }
 
-export function validateField(raw: unknown): OverlayField | null {
+function validateField(raw: unknown): OverlayField | null {
   if (!isRecord(raw)) return null;
   const { key, label, type } = raw;
   if (typeof key !== "string" || !KEY.test(key)) return null;

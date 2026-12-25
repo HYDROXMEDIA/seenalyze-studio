@@ -40,12 +40,16 @@
     },
     "continue": "Tovább a SEENALYZE-zal",
     "openBrowserAgain": "Böngésző megnyitása újra",
-    "waiting": "Várakozás a böngészőre…",
+    "waiting": "Fejezd be a bejelentkezést a böngészőben, majd térj vissza ide.",
     "checkFailed": "Nem sikerült ellenőrizni a SEENALYZE-fiókodat. Ellenőrizd a kapcsolatot, és próbáld újra.",
     "footer": {
-      "studio": "Állítsd össze a jelenetet, és indulj élőben egyetlen alkalmazásból.",
-      "privacy": "A videód közvetlenül a számítógépedről jut el minden platformra."
-    }
+      "studio": "Állítsd össze a jelenetet, és indulj élőben egyetlen alkalmazásból."
+    },
+    "ended": "Egy másik eszközről kijelentkeztettek. Jelentkezz be újra.",
+    "anotherAccount": "Kijelentkezés és másik fiók használata",
+    "help": "Súgó és támogatás",
+    "terms": "Feltételek",
+    "privacy": "Adatvédelem"
   },
   "engine": {
     "failedTitle": "A stúdió nem tudott elindulni",
@@ -232,7 +236,8 @@
       "scale": "Méretezés / képarány",
       "scroll": "Görgetés",
       "renderDelay": "Megjelenítési késleltetés"
-    }
+    },
+    "settingsFailed": "Ezeket a beállításokat nem sikerült betölteni."
   },
   "transformEditor": {
     "title": "{name} – elrendezés",
@@ -450,18 +455,19 @@
     "broadcast": "Közvetítés",
     "newBroadcast": "Új közvetítés",
     "scheduledBroadcast": "{title} · {start, date, short} {start, time, short}",
-    "loadFailed": "Nem sikerült betölteni a közvetítés adatait. Ellenőrizd a kapcsolatot, és próbáld újra."
+    "loadFailed": "Nem sikerült betölteni a közvetítés adatait. Ellenőrizd a kapcsolatot, és próbáld újra.",
+    "noCategories": "Nincs megfelelő kategória."
   },
   "controls": {
     "title": "Vezérlők",
-    "goLive": "Élő adás indítása",
+    "goLive": "Adás indítása",
     "goLiveMany": "Élő adás {count} helyen",
     "endStream": "Közvetítés leállítása",
     "liveFor": "Élőben: {time}",
     "startRecording": "Felvétel",
     "stopRecording": "Leállítás",
     "showRecording": "Felvétel megjelenítése",
-    "recordScreen": "Képernyő rögzítése",
+    "recordScreen": "Képernyőfelvétel",
     "stopScreenRecording": "Képernyőfelvétel leállítása",
     "editRecording": "Felvétel szerkesztése",
     "settings": "Beállítások",
@@ -598,14 +604,14 @@
       "ultra": "Nagyon magas ({kbps} kbps)"
     },
     "recordingLockedWhileActive": "Ezek módosításához állítsd le a felvételt.",
-    "confirmGoLive": "Kérdezzen rá élő adás indítása előtt",
+    "confirmGoLive": "Kérdezz rá élő adás indítása előtt",
     "confirmGoLiveHint": "Megerősítést kér a közvetítés indítása előtt.",
     "keepAwake": "A számítógép ébren tartása élő adás közben",
     "keepAwakeHint": "Megakadályozza, hogy a számítógép és a kijelző alvó módba lépjen közvetítés vagy felvétel közben.",
     "recordingBitrate": "{kbps} kbps",
     "advanced": "Speciális",
     "recommended": "Ajánlott",
-    "confirmEndStream": "Kérdezzen rá a közvetítés leállítása előtt",
+    "confirmEndStream": "Kérdezz rá a közvetítés leállítása előtt",
     "confirmEndStreamHint": "Megerősítést kér a közvetítés leállítása előtt.",
     "setupAgain": "Irányított beállítás",
     "setupAgainHint": "Válaszd ki újra a célt, a kódolót, a csatornákat és egy kezdő elrendezést.",
@@ -641,7 +647,19 @@
       "designer": "AI-átfedéstervező",
       "designerIncluded": "A csomagod tartalmazza",
       "designerNotIncluded": "A csomagod nem tartalmazza",
-      "managePlan": "Csomag kezelése"
+      "managePlan": "Csomag kezelése",
+      "signOutTitle": "Kijelentkezel?",
+      "signOutDescription": "A YouTube és a Twitch leválik, a mentett adásulcsok pedig törlődnek erről a számítógépről.",
+      "signOutLocked": "A kijelentkezéshez állítsd le az adást és a felvételt.",
+      "offline": "A Seenalyze nem érhető el. Bejelentkezve maradsz.",
+      "plan": "Csomag",
+      "plans": {
+        "hobby": "Hobby",
+        "pro": "Pro",
+        "agency": "Agency"
+      },
+      "manageAccount": "Fiók kezelése",
+      "manageDevices": "Eszközök kezelése"
     },
     "dangerZone": {
       "title": "Veszélyzóna",
@@ -705,8 +723,13 @@
       "links": {
         "privacy": "Adatvédelmi irányelvek",
         "terms": "Szolgáltatási feltételek",
-        "source": "Forráskód és licencek"
-      }
+        "source": "Forráskód és licencek",
+        "help": "Súgó és támogatás",
+        "apps": "További Seenalyze-alkalmazások"
+      },
+      "notices": "Harmadik féltől származó licencek",
+      "reportProblem": "Hiba bejelentése",
+      "reportProblemDetail": "Vágólapra másolja a verzió adatait, és megnyitja a naplómappát. Semmi nem küldődik el automatikusan."
     }
   },
   "quit": {
@@ -726,13 +749,17 @@
     "screenRecordingPartial": "A képernyőfelvétel váratlanul leállt. Az addig felvett rész megmaradt.",
     "screenRecording": {
       "savedToMovies": "A felvételek mappája nem érhető el, ezért ez a felvétel a Filmek mappába kerül.",
+      "preferencesUnreadable": "A felvételi beállításaid nem olvashatók. Az alapértékek érvényesek, a módosítások az újraindításig nem mentődnek.",
       "noCamera": "A kamera nem érhető el, ezért ezen a felvételen nincs kamerakép.",
       "noMicrophone": "A kiválasztott mikrofon nem érhető el, ezért ezen a felvételen nincs mikrofonhang."
     },
     "youtubeCleanupFailed": "Egy fel nem használt YouTube-közvetítést nem sikerült eltávolítani. A YouTube Studióban törölheted.",
     "dataReset": "Néhány mentett beállítást nem sikerült beolvasni, ezért visszaálltak. A régi fájl {file} néven megmaradt.",
     "localDataErased": "A helyi adatok törölve lettek.",
-    "localDataEraseFailed": "Néhány helyi adatot nem sikerült törölni. A következő indításkor újra megpróbáljuk."
+    "localDataEraseFailed": "Néhány helyi adatot nem sikerült törölni. A következő indításkor újra megpróbáljuk.",
+    "sessionSaveFailed": "A Studio nem tudta menteni a bejelentkezésedet. Oldd fel a kulcskarikát, majd próbáld újra.",
+    "channelsRemoved": "Másik fiók jelentkezett be, ezért a korábbi YouTube- és Twitch-kapcsolatok és adásulcsok törlődtek.",
+    "problemDetailsCopied": "A verzió adatai a vágólapra kerültek. Csatold a naplófájlt az üzenetedhez."
   },
   "errors": {
     "output": {
@@ -847,7 +874,11 @@
       "screen-recording-unavailable": "A képernyőfelvételt nem sikerült előkészíteni. Indítsd újra az alkalmazást, és próbáld újra.",
       "overlay-server-unavailable": "A chat- és overlayforrások most nem jeleníthetők meg. Indítsd újra az alkalmazást, és próbáld újra.",
       "recording-stop-failed": "A felvételt nem sikerült automatikusan leállítani. Állítsd le a vezérlőkkel.",
-      "recording-start-failed": "Nem sikerült elindítani a felvételt. Próbáld újra."
+      "recording-start-failed": "Nem sikerült elindítani a felvételt. Próbáld újra.",
+      "sign-out-live": "A kijelentkezés előtt állítsd le az adást és a felvételt.",
+      "sign-in-other-account-live": "Ez egy másik fiók. A váltás előtt állítsd le az adást és a felvételt.",
+      "app-update-required": "A folytatáshoz frissítsd a Studiót.",
+      "file-open-failed": "A fájlt nem sikerült megnyitni."
     }
   },
   "permissions": {
@@ -978,7 +1009,6 @@
       "noSettings": "Ennek az overlaynek nincsenek beállításai.",
       "choose": "Kiválasztás…",
       "pickColor": "Szín kiválasztása",
-      "colorValue": "Színérték",
       "opacity": "Átlátszatlanság",
       "deleteTitle": "Törlöd: „{name}”?",
       "deleteDescription": "A jelenetekben ezt használó források üresek lesznek.",
@@ -990,7 +1020,7 @@
     "ai": {
       "title": "Tervezés AI-jal",
       "kind": "Overlay típusa",
-      "placeholder": "Írd le, milyen overlayt szeretnél, pl. neon értesítés glitch effekttel…",
+      "placeholder": "pl. neon értesítés glitch effekttel…",
       "changePlaceholder": "Írd le, mit változtassunk…",
       "modes": {
         "new": "Új overlay",
@@ -1011,7 +1041,230 @@
       "checkAgain": "Újraellenőrzés"
     },
     "loadFailed": "Nem sikerült betölteni az overlayeket.",
-    "previewFailed": "Ezt az előnézetet nem sikerült betölteni."
+    "previewFailed": "Ezt az előnézetet nem sikerült betölteni.",
+    "presetTexts": {
+      "chat-glass": {
+        "name": "Üveg chat",
+        "description": "Matt kártyák profilképekkel és platformlogókkal."
+      },
+      "chat-neon": {
+        "name": "Neon vonalas chat",
+        "description": "Minimalista vonalak, platformonként izzó kiemelősávval."
+      },
+      "chat-bubbles": {
+        "name": "Buborékos chat",
+        "description": "Kerekített buborékok, amelyek felpattannak, függőleges streamekhez ideálisak."
+      },
+      "chat-compact": {
+        "name": "Kompakt chat",
+        "description": "Sűrű, egysoros chat a játékkép sarkába."
+      },
+      "alert-spotlight": {
+        "name": "Reflektorfényes értesítés",
+        "description": "Nagy, középre igazított kártya izzó ikonnal és rugalmas belépéssel."
+      },
+      "alert-banner": {
+        "name": "Csúszó banner értesítés",
+        "description": "Széles banner, amely csillogó fénnyel csúszik be."
+      },
+      "alert-burst": {
+        "name": "Konfetti értesítés",
+        "description": "Ünnepi konfettirobbanás egy tiszta felirat körül."
+      },
+      "goal-bar": {
+        "name": "Célsáv",
+        "description": "Animált folyamatsáv a követő-, feliratkozó- vagy bits-cél felé."
+      },
+      "goal-ring": {
+        "name": "Célgyűrű",
+        "description": "Körkörös folyamatgyűrű a számmal középen."
+      },
+      "events-recent": {
+        "name": "Legutóbbi események",
+        "description": "A legújabb követések, feliratkozások, Super Chatek és raidek listája."
+      },
+      "events-supporters": {
+        "name": "Legnagyobb támogatók",
+        "description": "Ennek a streamnek a legnagyobb támogatóinak ranglistája platformonként."
+      },
+      "viewers-pill": {
+        "name": "Élő nézőszámláló",
+        "description": "Élő pont a teljes nézőszámmal és platformonkénti bontással."
+      },
+      "timer-uptime": {
+        "name": "Adás hossza",
+        "description": "Mióta vagy élőben, másodpercenként frissül."
+      },
+      "scene-starting": {
+        "name": "Hamarosan kezdünk",
+        "description": "Teljes képernyős bevezető visszaszámlálóval, élő chattel és mozgó sarki fénnyel."
+      },
+      "scene-brb": {
+        "name": "Azonnal visszatérek",
+        "description": "Szünetképernyő, amely távollétedben is megjeleníti a chatet."
+      },
+      "scene-ending": {
+        "name": "Adás vége",
+        "description": "Köszönő zárás közösségi oldalakkal és az utolsó chatüzenetekkel."
+      },
+      "label-lower-third": {
+        "name": "Névfelirat",
+        "description": "Név- és címkártya kiemelősávval, amely becsúszik."
+      },
+      "ticker-socials": {
+        "name": "Közösségi oldalak váltogatása",
+        "description": "A profiljaidat váltogatja finom átfordulással."
+      },
+      "ticker-announcement": {
+        "name": "Görgő hírszalag",
+        "description": "Hírszalag-stílusú sáv, folyamatosan görgő üzenettel."
+      },
+      "countdown-simple": {
+        "name": "Visszaszámláló",
+        "description": "Önálló visszaszámláló felirattal és befejező üzenettel."
+      }
+    },
+    "fieldLabels": {
+      "show-chat-from": "Chat forrása",
+      "platform-logos": "Platformlogók",
+      "avatars": "Profilképek",
+      "badges": "Jelvények",
+      "super-chats-subs-and-memberships": "Super Chatek, feliratkozások és tagságok",
+      "messages-on-screen": "Képernyőn lévő üzenetek",
+      "hide-messages-after-0-never": "Üzenetek elrejtése ennyi után (0 = soha)",
+      "newest-message": "Legújabb üzenet",
+      "spacing": "Térköz",
+      "font": "Betűtípus",
+      "text-size": "Szöveg mérete",
+      "name-weight": "Név vastagsága",
+      "entrance": "Megjelenés",
+      "animation-speed": "Animáció sebessége",
+      "easing": "Gyorsulási görbe",
+      "card": "Kártya",
+      "text": "Szöveg",
+      "border": "Keret",
+      "corner-radius": "Sarokkerekítés",
+      "background-blur": "Háttér elmosása",
+      "youtube-accent": "YouTube-kiemelés",
+      "twitch-accent": "Twitch-kiemelés",
+      "glow": "Ragyogás",
+      "text-shadow": "Szövegárnyék",
+      "bubble": "Buborék",
+      "name-color-empty-viewer-s": "Névszín (üres = a nézőé)",
+      "bubble-roundness": "Buborék kerekítése",
+      "panel": "Panel",
+      "panel-padding": "Panel belső margója",
+      "panel-corners": "Panel sarkai",
+      "follows": "Követések",
+      "subscriptions-and-resubs": "Feliratkozások és újrafeliratkozások",
+      "gifted-subs-and-memberships": "Ajándékba adott feliratkozások és tagságok",
+      "bits": "Bits",
+      "raids": "Raidek",
+      "super-chats-and-stickers": "Super Chatek és Stickerek",
+      "new-members-and-milestones": "Új tagok és mérföldkövek",
+      "channel-point-rewards": "Csatornapont-jutalmak",
+      "follow-text": "Követés szövege",
+      "sub-text": "Feliratkozás szövege",
+      "resub-text": "Újrafeliratkozás szövege",
+      "gift-text": "Ajándék szövege",
+      "bits-text": "Bits szövege",
+      "raid-text": "Raid szövege",
+      "super-chat-text": "Super Chat szövege",
+      "member-text": "Tag szövege",
+      "milestone-text": "Mérföldkő szövege",
+      "reward-text": "Jutalom szövege",
+      "show-viewer-s-message": "Néző üzenetének megjelenítése",
+      "show-each-alert-for": "Minden értesítés megjelenítése ennyi ideig",
+      "accent": "Kiemelés",
+      "banner-start": "Banner kezdete",
+      "banner-end": "Banner vége",
+      "name-highlight": "Névkiemelés",
+      "slant": "Dőlés",
+      "label": "Címke",
+      "confetti-pieces": "Konfettik száma",
+      "goal-title": "Cél címe",
+      "track": "Sáv",
+      "goal": "Cél",
+      "show-numbers": "Számok megjelenítése",
+      "celebrate-when-reached": "Ünneplés elérésekor",
+      "fill-start": "Kitöltés kezdete",
+      "fill-end": "Kitöltés vége",
+      "bar-height": "Sáv magassága",
+      "ring": "Gyűrű",
+      "center": "Közép",
+      "ring-thickness": "Gyűrű vastagsága",
+      "items-shown": "Megjelenített elemek",
+      "include-follows": "Követések beszámítása",
+      "row": "Sor",
+      "title": "Cím",
+      "places": "Helyezések",
+      "first-place": "Első hely",
+      "per-platform-numbers": "Számok platformonként",
+      "pill": "Kapszula",
+      "live-dot": "Élő pont",
+      "always-show-hours": "Órák mindig látszanak",
+      "subtitle": "Alcím",
+      "countdown-minutes-0-off": "Visszaszámlálás (perc, 0 = ki)",
+      "when-the-countdown-ends": "Amikor a visszaszámlálás véget ér",
+      "show-live-chat": "Élő chat megjelenítése",
+      "show-socials-line": "Közösségi sor megjelenítése",
+      "socials-line": "Közösségi sor",
+      "background": "Háttér",
+      "color-1": "1. szín",
+      "color-2": "2. szín",
+      "title-size": "Cím mérete",
+      "name": "Név",
+      "hide-and-show-again": "Elrejtés és újbóli megjelenítés",
+      "repeat-every": "Ismétlés ennyinként",
+      "accent-bar": "Kiemelősáv",
+      "title-text": "Cím szövege",
+      "name-size": "Név mérete",
+      "handles-one-per-line-platform-handle": "Profilok (soronként egy: Platform | profil)",
+      "seconds-per-handle": "Másodperc profilonként",
+      "platform-label": "Platform felirata",
+      "badge": "Jelvény",
+      "message": "Üzenet",
+      "scroll-speed": "Görgetés sebessége",
+      "band": "Sáv",
+      "minutes": "Perc",
+      "finish-text": "Befejező szöveg",
+      "clock-size": "Óra mérete",
+      "what-counts": "Mit számoljon"
+    },
+    "optionLabels": {
+      "youtube-twitch": "YouTube + Twitch",
+      "youtube-only": "Csak YouTube",
+      "twitch-only": "Csak Twitch",
+      "at-the-bottom": "Alul",
+      "at-the-top": "Felül",
+      "inter-system": "Inter / rendszer",
+      "rounded": "Lekerekített",
+      "serif": "Talpas",
+      "monospace": "Fix szélességű",
+      "condensed": "Keskeny",
+      "display": "Címbetű",
+      "slide-up": "Csúsztatás felfelé",
+      "slide-from-left": "Csúsztatás balról",
+      "slide-from-right": "Csúsztatás jobbról",
+      "pop": "Felpattanás",
+      "fade": "Elhalványulás",
+      "flip": "Átfordítás",
+      "blur-in": "Elmosásból érkezés",
+      "none": "Nincs",
+      "spring": "Rugózás",
+      "smooth": "Lágy",
+      "snappy": "Pattanós",
+      "linear": "Lineáris",
+      "new-followers-this-stream": "Új követők ebben az adásban",
+      "new-subs-and-members-this-stream": "Új feliratkozók és tagok ebben az adásban",
+      "bits-this-stream": "Bits ebben az adásban",
+      "total-followers": "Összes követő",
+      "total-subscribers": "Összes feliratkozó",
+      "current-viewers": "Jelenlegi nézők",
+      "moving-aurora": "Mozgó sarki fény",
+      "gradient": "Átmenet",
+      "transparent-use-your-own": "Átlátszó (saját háttérhez)"
+    }
   },
   "screenRecording": {
     "capture": {
@@ -1547,6 +1800,7 @@
       "done": "Importálva: „{name}”",
       "missing": "Itt nem elérhető alkalmazást vagy bővítményt igénylő források: {count}.",
       "skippedFilters": "Megfelelő nélküli, kihagyott szűrők: {count}.",
+      "blockedPages": "Helyi fájlt megnyitó böngészőforrások, üresen hagyva: {count}.",
       "setupFound": "OBS Studio- vagy Streamlabs-jeleneteket találtunk.",
       "setupAction": "Importálás"
     },
@@ -1576,9 +1830,50 @@
     "upToDate": "A legújabb verziót használod.",
     "downloading": "Frissítés letöltése… {percent}%",
     "ready": "A(z) {version} verzió telepítésre kész.",
+    "installing": "A(z) {version} verzió telepítése folyik. Az alkalmazás magától újraindul.",
     "failed": "Nem sikerült a frissítés ellenőrzése. Ellenőrizd a kapcsolatot, és próbáld újra.",
     "unsupported": "Ebben a verzióban nem érhetők el frissítések.",
     "check": "Frissítések keresése",
-    "restart": "Újraindítás a frissítéshez"
+    "restart": "Újraindítás a frissítéshez",
+    "available": "Elérhető a(z) {version} verzió.",
+    "download": "Letöltés",
+    "automatic": "Automatikus frissítés",
+    "automaticHint": "Az új verziók a háttérben töltődnek le."
+  },
+  "releaseNotes": {
+    "title": "Újdonságok",
+    "done": "Kész"
+  },
+  "links": {
+    "youtubeTerms": "YouTube Általános Szerződési Feltételek",
+    "googlePrivacy": "Google adatvédelmi irányelvek",
+    "googlePermissions": "Google-fiók engedélyei"
+  },
+  "session": {
+    "updateTitle": "Frissítés szükséges",
+    "updateDescription": "Ez a verzió már nem támogatott. Frissíts a Studio további használatához. A jeleneteid, beállításaid és felvételeid megmaradnak.",
+    "download": "A legújabb verzió letöltése",
+    "endedWhileLive": "Egy másik eszközről kijelentkeztettek. Jelentkezz be újra. Az adásod és a felvételed fut tovább, amíg le nem állítod.",
+    "updateWhileLive": "Ez a verzió már nem támogatott. Frissíts, miután véget ért az adás és a felvétel."
+  },
+  "menu": {
+    "about": "A SEENALYZE STUDIO névjegye",
+    "whatsNew": "Újdonságok",
+    "checkForUpdates": "Frissítések keresése…",
+    "edit": "Szerkesztés",
+    "view": "Nézet",
+    "fullScreen": "Teljes képernyő",
+    "window": "Ablak",
+    "help": "Súgó",
+    "helpAndSupport": "Súgó és támogatás",
+    "reportProblem": "Hiba bejelentése",
+    "manageAccount": "Fiók kezelése",
+    "manageDevices": "Eszközök kezelése",
+    "moreApps": "További Seenalyze-alkalmazások",
+    "notices": "Harmadik féltől származó licencek",
+    "privacy": "Adatvédelmi irányelvek",
+    "terms": "Szolgáltatási feltételek",
+    "source": "Forráskód és licencek",
+    "openLogs": "Naplómappa megnyitása"
   }
 }

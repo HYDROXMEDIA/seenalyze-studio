@@ -16,12 +16,12 @@ export function AdvancedDisclosure({ initiallyOpen = false, children }: { initia
       <Button
         variant="ghost"
         size="sm"
-        className="-ml-3 justify-self-start"
+        className="-ms-3 justify-self-start"
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen((value) => !value)}
       >
-        <ChevronDownIcon className={cn("transition-transform motion-reduce:transition-none", !open && "-rotate-90")} />
+        <ChevronDownIcon className={cn("transition-transform motion-reduce:transition-none", !open && "-rotate-90 rtl:rotate-90")} />
         {t("advanced")}
       </Button>
       {open && (

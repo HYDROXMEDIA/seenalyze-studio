@@ -110,6 +110,8 @@ export class ReplayBuffer extends EventEmitter {
   /** Runs with these options (restarting when they changed), or stops with null. */
   configure(encoderId: string, options: ReplayOptions | null): void {
     if (!options) {
+      // Turned off: a canvas change arriving while it is still stopping must not start it again.
+      this.last = null;
       this.stop();
       return;
     }

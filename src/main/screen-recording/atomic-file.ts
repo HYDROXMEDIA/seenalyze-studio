@@ -1,4 +1,4 @@
-import { promises as fs, readFileSync, writeFileSync, renameSync, copyFileSync, existsSync, rmSync } from 'node:fs';
+import { promises as fs, readFileSync, writeFileSync, renameSync, copyFileSync, existsSync, rmSync, type Stats } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 
 // App data is private to the user (0o600); files the user saves for other apps pass a normal mode.
@@ -45,9 +45,13 @@ export async function readRecoverableJson(path: string): Promise<{ value: unknow
   }
 }
 
-export function readRecoverableJsonSync(path: string): unknown {
-  for (const candidate of [path, `${path}.backup`]) {
-    try { return JSON.parse(readFileSync(candidate, 'utf8')); } catch (error) { if (!(error instanceof SyntaxError) && (error as NodeJS.ErrnoException).code !== 'ENOENT') throw error; }
+/** The file's details, or null when it is not there. Any other failure is logged and also counts as unavailable. */
+export async function statIfPresent(path: string): Promise<Stats | null> {
+  try {
+    return await fs.stat(path);
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException | null)?.code;
+    if (code !== 'ENOENT' && code !== 'ENOTDIR') console.error(`[screen-recording] ${path} could not be checked`, error);
+    return null;
   }
-  return null;
 }

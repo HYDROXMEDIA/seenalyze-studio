@@ -276,7 +276,7 @@ export function Preview() {
           <div className="flex items-center">
             <Button
               size="sm"
-              className="rounded-r-none"
+              className="rounded-e-none"
               disabled={same}
               title={ts("transitionWith", { name: transitionName })}
               onClick={() => void run(() => studio.studioTransition(null))}
@@ -291,7 +291,7 @@ export function Preview() {
               ]}
             >
               <Tooltip label={ts("quick")}>
-                <Button size="sm" className="rounded-l-none border-l border-primary-foreground/20 px-2" aria-label={ts("quick")}>
+                <Button size="sm" className="rounded-s-none border-s border-primary-foreground/20 px-2" aria-label={ts("quick")}>
                   <ChevronDownIcon />
                 </Button>
               </Tooltip>

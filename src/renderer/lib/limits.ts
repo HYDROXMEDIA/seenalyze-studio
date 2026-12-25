@@ -4,7 +4,7 @@
 
 import type { BroadcastInfo } from "../../shared/types";
 
-export type BroadcastPrivacy = NonNullable<BroadcastInfo["privacy"]>;
+type BroadcastPrivacy = NonNullable<BroadcastInfo["privacy"]>;
 export const BROADCAST_PRIVACY: readonly BroadcastPrivacy[] = ["public", "unlisted", "private"];
 
 /** The privacy the form shows and sends: anything unknown (an older or damaged save) reads as public. */

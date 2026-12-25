@@ -21,6 +21,7 @@ import {
 import { Tooltip } from "@/components/ui/tooltip";
 import { studio } from "@/lib/studio";
 import { useAction } from "@/lib/use-action";
+import { useDecimal } from "@/lib/use-decimal";
 import { cn } from "@/lib/utils";
 import { useStudio } from "@/store/studio";
 import { BroadcastInfoDialog } from "./BroadcastInfoDialog";
@@ -48,6 +49,7 @@ export function DestinationsDock() {
   const tc = useTranslations("common");
   const tRoot = useTranslations();
   const run = useAction();
+  const decimal = useDecimal();
   const destinations = useStudio((state) => state.snapshot?.destinations ?? []);
   const statuses = useStudio((state) => state.snapshot?.destinationStatus ?? []);
   const askBeforeEnd = useStudio((state) => state.snapshot?.preferences.confirmEndStream ?? true);
@@ -59,7 +61,7 @@ export function DestinationsDock() {
 
   const enabled = destinations.filter((destination) => destination.enabled);
   const encodes = planEncoders(enabled).groups.length;
-  const uploadMbps = (recommendedUploadKbps(estimateUploadKbps(enabled)) / 1000).toFixed(1);
+  const uploadMbps = decimal(recommendedUploadKbps(estimateUploadKbps(enabled)) / 1000);
 
   const add = (platform: Platform) => setDialog({ mode: "create", platform });
 
@@ -109,7 +111,7 @@ export function DestinationsDock() {
                 <li key={destination.id} className="group flex items-center gap-2 border-b px-3 py-2 last:border-b-0" title={state === "error" && status?.errorKey && tRoot.has(status.errorKey) ? tRoot(status.errorKey, { name: destination.name }) : undefined}>
                   <PlatformIcon platform={destination.platform} />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm">{destination.name}</p>
+                    <p dir="auto" className="truncate text-start rtl:text-right text-sm" title={destination.name}>{destination.name}</p>
                     <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
                       <span className={cn("size-1.5 shrink-0 rounded-full", STATE_DOT[state])} aria-hidden />
                       <span className="truncate">

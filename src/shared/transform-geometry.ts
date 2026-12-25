@@ -22,7 +22,6 @@ const ALIGN_TOP = 4;
 const ALIGN_BOTTOM = 8;
 const BOUNDS_STRETCH = 1;
 
-/** Keeps finite renderer values; scales may be mirrored, bounds must stay positive. */
 /**
  * Room the editing layer gets around the preview canvas, in points: handles on
  * the canvas edge reach this far out. The preview leaves at least this much
@@ -30,6 +29,7 @@ const BOUNDS_STRETCH = 1;
  */
 export const PREVIEW_EDITOR_MARGIN = 12;
 
+/** Keeps finite renderer values; scales may be mirrored, bounds must stay positive. */
 export function sanitizeTransformPatch(patch: ItemTransformPatch): ItemTransformPatch {
   const num = (value: unknown): number | undefined =>
     typeof value === "number" && Number.isFinite(value) && Math.abs(value) <= 1_000_000 ? value : undefined;
@@ -57,7 +57,7 @@ const NO_CROP: Crop = { left: 0, top: 0, right: 0, bottom: 0 };
 const MAX_CROP = 100_000;
 
 /** Whole, non-negative source pixels per edge, or undefined when malformed. */
-export function sanitizeCrop(value: unknown): Crop | undefined {
+function sanitizeCrop(value: unknown): Crop | undefined {
   if (!value || typeof value !== "object") return undefined;
   const edges = value as Record<string, unknown>;
   const edge = (key: keyof Crop) => {
@@ -111,7 +111,7 @@ export function itemSize(t: ItemTransformDTO): { width: number; height: number }
 }
 
 /** Where the alignment point sits inside the box, as fractions. */
-export function alignFraction(alignment: number): Vec {
+function alignFraction(alignment: number): Vec {
   const x = alignment & ALIGN_LEFT ? 0 : alignment & ALIGN_RIGHT ? 1 : 0.5;
   const y = alignment & ALIGN_TOP ? 0 : alignment & ALIGN_BOTTOM ? 1 : 0.5;
   return { x, y };
@@ -125,18 +125,18 @@ export function rotate(v: Vec, degrees: number): Vec {
 }
 
 /** Item-local point (relative to the alignment point, unrotated) → canvas. */
-export function toCanvas(t: ItemTransformDTO, local: Vec): Vec {
+function toCanvas(t: ItemTransformDTO, local: Vec): Vec {
   const r = rotate(local, t.rotation);
   return { x: t.position.x + r.x, y: t.position.y + r.y };
 }
 
 /** Canvas point → item-local (relative to the alignment point, unrotated). */
-export function toLocal(t: ItemTransformDTO, point: Vec): Vec {
+function toLocal(t: ItemTransformDTO, point: Vec): Vec {
   return rotate({ x: point.x - t.position.x, y: point.y - t.position.y }, -t.rotation);
 }
 
 /** Box edges in item-local space. */
-export function localBox(t: ItemTransformDTO): { left: number; top: number; width: number; height: number } {
+function localBox(t: ItemTransformDTO): { left: number; top: number; width: number; height: number } {
   const { width, height } = itemSize(t);
   const f = alignFraction(t.alignment);
   // libobs scales the source about its own origin before offsetting by the

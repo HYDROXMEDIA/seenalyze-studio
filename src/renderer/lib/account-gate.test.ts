@@ -24,6 +24,16 @@ describe("required sign-in", () => {
     expect(accountGateView({ status: "ready", account: { ...ACCOUNT, canUseDesigner: true } })).toBe("open");
   });
 
+  test("a running stream or recording keeps the studio and its stop buttons", () => {
+    expect(accountGateView({ status: "ready", account: null }, { live: true, updateRequired: false })).toBe("open");
+    expect(accountGateView({ status: "failed" }, { live: true, updateRequired: true })).toBe("open");
+  });
+
+  test("a version the dashboard no longer accepts is blocked, signed in or not", () => {
+    expect(accountGateView({ status: "ready", account: ACCOUNT }, { live: false, updateRequired: true })).toBe("update");
+    expect(accountGateView({ status: "ready", account: null }, { live: false, updateRequired: true })).toBe("update");
+  });
+
   test("the studio, its views, first-run setup and canvas shortcuts sit behind the gate", () => {
     const app = readFileSync(path.join(import.meta.dir, "..", "App.tsx"), "utf8");
     const open = app.indexOf("<SignInGate>");

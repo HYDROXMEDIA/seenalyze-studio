@@ -23,10 +23,12 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useTranslations } from "use-intl";
 import { RECORDING_FORMATS, SCALE_FILTERS, type DeviceCodePrompt, type RecordingFormat, type ScaleFilter, type VideoSettings } from "../../shared/types";
+import { YouTubeLegalLinks } from "@/components/YouTubeLegalLinks";
 import { PlatformIcon } from "@/components/PlatformIcon";
 import { Button } from "@/components/ui/button";
 import { ColorPicker } from "@/components/ui/color-picker";
 import { Field, Input, Label } from "@/components/ui/form";
+import { NumberInput } from "@/components/ui/number-input";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -43,6 +45,7 @@ import {
   SelectValue,
 } from "@/components/ui/overlays";
 import { Tooltip } from "@/components/ui/tooltip";
+import { rovingKeys } from "@/lib/roving-keys";
 import { studio } from "@/lib/studio";
 import { COLOR_PRESETS, CUSTOM_THEME_ID, THEME_ROLES, seedCustomRoles, type ColorPreset, type ColorThemeChoice, type ThemeRole, type ThemeVariant } from "@/lib/color-theme";
 import { readColorTheme, readTheme, saveColorTheme, saveTheme, useDarkMode, type ThemePreference } from "@/lib/theme";
@@ -178,11 +181,11 @@ export function SettingsPage() {
       <div className="flex h-14 shrink-0 items-center gap-3 border-b px-4">
         <Tooltip label={t("back")}>
           <Button variant="ghost" size="icon" aria-label={t("back")} onClick={() => (dirty ? setConfirmLeave(true) : setView("studio"))}>
-            <ArrowLeftIcon />
+            <ArrowLeftIcon className="rtl:rotate-180" />
           </Button>
         </Tooltip>
         <h2 className="text-xl font-bold text-neutral-900 dark:text-white">{t("title")}</h2>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ms-auto flex items-center gap-2">
           {dirty && (
             <Button
               variant="outline"
@@ -202,7 +205,7 @@ export function SettingsPage() {
       </div>
 
       <div className="flex min-h-0 flex-1">
-        <nav className="flex w-44 shrink-0 flex-col gap-3 overflow-y-auto border-r p-3 lg:w-56" aria-label={t("title")}>
+        <nav className="flex w-44 shrink-0 flex-col gap-3 overflow-y-auto border-e p-3 lg:w-56" aria-label={t("title")}>
           <ul className="grid flex-1 content-start gap-1">
             {SECTIONS.map(([entry, Icon]) => (
               <li key={entry}>
@@ -211,7 +214,7 @@ export function SettingsPage() {
                   aria-current={section === entry ? "page" : undefined}
                   onClick={() => setSection(entry)}
                   className={cn(
-                    "flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-left text-sm outline-none transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring",
+                    "flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-start text-sm outline-none transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring",
                     section === entry && "bg-accent font-medium",
                   )}
                 >
@@ -356,7 +359,7 @@ export function SettingsPage() {
                 {snapshot.recording.active && <p className="text-sm text-muted-foreground">{t("recordingLockedWhileActive")}</p>}
                 <Field label={t("recordingFolder")} htmlFor="settings-folder">
                   <div className="flex gap-2">
-                    <Input id="settings-folder" readOnly value={snapshot.recordingFolder} />
+                    <Input id="settings-folder" readOnly dir="ltr" className="rtl:text-right" value={snapshot.recordingFolder} />
                     <Tooltip label={t("chooseFolder")}>
                       <Button variant="outline" size="icon" aria-label={t("chooseFolder")} onClick={() => void run(() => studio.chooseRecordingFolder())}>
                         <FolderOpenIcon />
@@ -407,7 +410,7 @@ export function SettingsPage() {
                     {snapshot.accounts.map((account) => (
                       <li key={account.id} className="flex items-center gap-3 rounded-lg border px-3 py-2">
                         <PlatformIcon platform={account.platform} />
-                        <span className="min-w-0 flex-1 truncate text-sm">{account.displayName}</span>
+                        <span dir="auto" className="min-w-0 flex-1 truncate text-start rtl:text-right text-sm">{account.displayName}</span>
                         {account.platform === "twitch" && (
                           <Button
                             variant="ghost"
@@ -444,6 +447,7 @@ export function SettingsPage() {
                 )}
                 {/* Another platform (or a second channel) can be connected here too, not only from a destination. */}
                 {snapshot.accounts.length > 0 && <ConnectAccountButtons onTwitchPrompt={setTwitchPrompt} />}
+                <YouTubeLegalLinks />
               </SettingsCard>
             )}
 
@@ -585,7 +589,7 @@ function AppearanceCard() {
         <LanguageSelect />
       </div>
 
-      <div className="grid grid-cols-3 gap-3" role="radiogroup" aria-label={t("appearance")}>
+      <div className="grid grid-cols-3 gap-3" role="radiogroup" onKeyDown={rovingKeys} aria-label={t("appearance")}>
         {(
           [
             ["dark", MoonIcon],
@@ -598,6 +602,7 @@ function AppearanceCard() {
             type="button"
             role="radio"
             aria-checked={theme === option}
+            tabIndex={theme === option ? 0 : -1}
             onClick={() => {
               setTheme(option);
               saveTheme(option);
@@ -617,12 +622,12 @@ function AppearanceCard() {
       {(["classic", "vibrant"] as const).map((group) => (
         <div key={group} className="grid gap-2">
           <span className="text-xs text-muted-foreground">{t(`colorTheme.${group}`)}</span>
-          <div className="grid grid-cols-5 gap-2" role="radiogroup" aria-label={t(`colorTheme.${group}`)}>
+          <div className="grid grid-cols-5 gap-2" role="radiogroup" onKeyDown={rovingKeys} aria-label={t(`colorTheme.${group}`)}>
             {COLOR_PRESETS.filter((preset) => preset.group === group).map(presetButton)}
           </div>
         </div>
       ))}
-      <div className="grid grid-cols-5 gap-2" role="radiogroup" aria-label={t("colorTheme.custom")}>
+      <div className="grid grid-cols-5 gap-2" role="radiogroup" onKeyDown={rovingKeys} aria-label={t("colorTheme.custom")}>
         <button
           type="button"
           role="radio"
@@ -640,13 +645,14 @@ function AppearanceCard() {
 
       {custom && (
         <div className="grid gap-4 rounded-lg border p-4">
-          <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={t("colorTheme.editing")}>
+          <div className="grid grid-cols-2 gap-2" role="radiogroup" onKeyDown={rovingKeys} aria-label={t("colorTheme.editing")}>
             {(["light", "dark"] as const).map((variant) => (
               <button
                 key={variant}
                 type="button"
                 role="radio"
                 aria-checked={editing === variant}
+                tabIndex={editing === variant ? 0 : -1}
                 onClick={() => setEditing(variant)}
                 className={cn(
                   "rounded-md border px-3 py-1.5 text-sm outline-none transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring",
@@ -703,13 +709,6 @@ function ResolutionField({
   const current = `${width}x${height}`;
   const isPreset = presets.some((size) => `${size.width}x${size.height}` === current);
   const [custom, setCustom] = useState(!isPreset);
-  const [draft, setDraft] = useState({ width: String(width), height: String(height) });
-  const commit = (next: { width: string; height: string }) => {
-    setDraft(next);
-    const w = Math.round(Number(next.width));
-    const h = Math.round(Number(next.height));
-    if (w >= 128 && h >= 128 && w <= 7680 && h <= 7680) onChange(w - (w % 2), h - (h % 2));
-  };
   return (
     <div className="grid gap-2">
       <Field label={label} htmlFor={id}>
@@ -719,7 +718,6 @@ function ResolutionField({
           onValueChange={(value) => {
             if (value === "custom") {
               setCustom(true);
-              setDraft({ width: String(width), height: String(height) });
               return;
             }
             setCustom(false);
@@ -733,7 +731,7 @@ function ResolutionField({
           <SelectContent>
             {presets.map((size) => (
               <SelectItem key={`${size.width}x${size.height}`} value={`${size.width}x${size.height}`}>
-                {t("resolutionValue", size)}
+                <bdi dir="ltr">{t("resolutionValue", size)}</bdi>
               </SelectItem>
             ))}
             <SelectItem value="custom">{t("custom")}</SelectItem>
@@ -743,29 +741,29 @@ function ResolutionField({
       {(custom || !isPreset) && (
         <div className="grid grid-cols-2 gap-4">
           <Field label={t("width")} htmlFor={`${id}-width`}>
-            <Input
+            <NumberInput
               id={`${id}-width`}
-              type="number"
-              inputMode="numeric"
+              live
+              integer
               min={128}
               max={7680}
               step={2}
               disabled={disabled}
-              value={draft.width}
-              onChange={(event) => commit({ ...draft, width: event.target.value })}
+              value={width}
+              onCommit={(next) => onChange(next - (next % 2), height)}
             />
           </Field>
           <Field label={t("height")} htmlFor={`${id}-height`}>
-            <Input
+            <NumberInput
               id={`${id}-height`}
-              type="number"
-              inputMode="numeric"
+              live
+              integer
               min={128}
               max={7680}
               step={2}
               disabled={disabled}
-              value={draft.height}
-              onChange={(event) => commit({ ...draft, height: event.target.value })}
+              value={height}
+              onCommit={(next) => onChange(width, next - (next % 2))}
             />
           </Field>
         </div>

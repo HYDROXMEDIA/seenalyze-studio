@@ -54,6 +54,8 @@ export class TwitchEventSub {
     const socket = new WebSocket(url);
     const previous = this.socket;
     this.socket = socket;
+    // Also covers a connection that never opens.
+    this.armWatchdog(undefined);
     socket.addEventListener("message", (raw) => {
       // A stopped feed may still receive a few frames while its socket closes. (During a reconnect
       // handoff the old socket keeps delivering until the new one is welcomed, so it is not ignored.)
@@ -138,7 +140,14 @@ export class TwitchEventSub {
     const timeout = ((seconds ?? 10) + 5) * 1000;
     this.watchdog = setTimeout(() => {
       this.watchdog = null;
-      this.socket?.close();
+      const socket = this.socket;
+      if (this.stopped || !socket) return;
+      console.warn("[eventsub] connection went silent; reconnecting");
+      // A half-open socket may never report its close, so the reconnect does not wait for it.
+      this.socket = null;
+      this.onState("connecting");
+      this.retry();
+      socket.close();
     }, timeout);
   }
 

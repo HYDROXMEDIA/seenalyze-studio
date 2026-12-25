@@ -4,9 +4,11 @@ import { useTranslations } from "use-intl";
 import { bitrateFit, bitrateRange, PLATFORM_SPECS } from "../../shared/platforms";
 import type { ConnectionMode, DestinationConfig, DestinationProfile, DeviceCodePrompt, Platform } from "../../shared/types";
 import { DestinationAdvancedOptions as AdvancedOptions } from "./DestinationAdvancedOptions";
+import { YouTubeLegalLinks } from "@/components/YouTubeLegalLinks";
 import { PlatformIcon } from "@/components/PlatformIcon";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/form";
+import { NumberInput } from "@/components/ui/number-input";
 import {
   Dialog,
   DialogContent,
@@ -19,6 +21,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/overlays";
+import { rovingKeys } from "@/lib/roving-keys";
 import { studio } from "@/lib/studio";
 import { useAction } from "@/lib/use-action";
 import { cn } from "@/lib/utils";
@@ -125,13 +128,14 @@ function DestinationForm({ state, onClose }: { state: DestinationDialogState; on
 
         <div className="grid gap-2">
           <span className="text-sm font-medium">{t("connection")}</span>
-          <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label={t("connection")}>
+          <div className="grid grid-cols-2 gap-2" role="radiogroup" onKeyDown={rovingKeys} aria-label={t("connection")}>
             {(["account", "manual"] as const).map((option) => (
               <button
                 key={option}
                 type="button"
                 role="radio"
                 aria-checked={mode === option}
+                tabIndex={mode === option ? 0 : -1}
                 onClick={() => setMode(option)}
                 className={cn(
                   "rounded-lg border px-3 py-2 text-sm outline-none transition-colors hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring",
@@ -143,6 +147,8 @@ function DestinationForm({ state, onClose }: { state: DestinationDialogState; on
             ))}
           </div>
         </div>
+
+        {mode === "account" && platform === "youtube" && <YouTubeLegalLinks />}
 
         {mode === "account" ? (
           accounts.length > 0 ? (
@@ -209,17 +215,15 @@ function DestinationForm({ state, onClose }: { state: DestinationDialogState; on
             </Select>
           </Field>
           <Field label={t("bitrate")} htmlFor="destination-bitrate">
-            <Input
+            <NumberInput
               id="destination-bitrate"
-              type="number"
+              live
+              integer
               min={500}
               max={spec.maxVideoBitrateKbps}
               step={100}
               value={profile.videoBitrateKbps}
-              onChange={(event) => {
-                const value = parseInt(event.target.value, 10);
-                if (Number.isFinite(value)) setProfile({ ...profile, videoBitrateKbps: value });
-              }}
+              onCommit={(videoBitrateKbps) => setProfile({ ...profile, videoBitrateKbps })}
             />
           </Field>
         </div>
