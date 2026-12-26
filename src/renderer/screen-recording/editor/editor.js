@@ -1138,11 +1138,14 @@ api.onOpenAfterRecording((value) => {
 });
 
 let toastTimer = 0;
-function showToast(message, { reveal = false } = {}) {
+// `reveal` offers what can be done with the exported video; `download` offers Clipper's download page.
+function showToast(message, { reveal = false, download = false } = {}) {
   $('toast-text').textContent = message;
   $('toast-reveal').hidden = !reveal;
+  $('toast-clipper').hidden = !reveal;
+  $('toast-download').hidden = !download;
   toast.dataset.visible = 'true';
-  scheduleToastHide(reveal ? 8000 : 3000);
+  scheduleToastHide(reveal || download ? 8000 : 3000);
 }
 
 // Hides the toast unless the pointer or keyboard focus is on it.
@@ -1156,6 +1159,8 @@ function scheduleToastHide(delay) {
     toast.dataset.visible = 'false';
     // A hidden toast leaves nothing to reach with Tab.
     $('toast-reveal').hidden = true;
+    $('toast-clipper').hidden = true;
+    $('toast-download').hidden = true;
   }, delay);
 }
 if (navigator.userAgent.includes('Windows')) {
@@ -1168,6 +1173,26 @@ $('toast-reveal').addEventListener('click', async () => {
     return false;
   });
   if (!shown) showToast(t('editor.export.revealFailed'));
+});
+$('toast-clipper').addEventListener('click', async () => {
+  const button = $('toast-clipper');
+  button.disabled = true;
+  const result = await api.sendExportToClipper().catch((error) => {
+    console.error('[editor] exported video could not be sent to Clipper', error);
+    return 'failed';
+  });
+  button.disabled = false;
+  if (result === 'not-installed') {
+    showToast(t('editor.export.clipperMissing'), { download: true });
+    $('toast-download').focus();
+  } else if (result === 'failed') showToast(t('editor.export.clipperFailed'), { reveal: true });
+});
+$('toast-download').addEventListener('click', async () => {
+  const opened = await api.downloadClipper().catch((error) => {
+    console.error('[editor] Clipper download page could not be opened', error);
+    return false;
+  });
+  if (!opened) showToast(t('editor.export.clipperPageFailed'), { download: true });
 });
 
 // ---- Export ---------------------------------------------------------------

@@ -557,6 +557,7 @@ export const APP_LINKS = [
   "source",
   "help",
   "apps",
+  "clipper",
   "account",
   "devices",
   "plan",

@@ -467,6 +467,9 @@
     "startRecording": "تسجيل",
     "stopRecording": "إيقاف",
     "showRecording": "عرض التسجيل",
+    "sendToClipper": "إرسال إلى Clipper",
+    "clipperMissing": "تطبيق Seenalyze Clipper غير مثبّت.",
+    "clipperDownload": "تنزيل Clipper",
     "recordScreen": "تسجيل الشاشة",
     "stopScreenRecording": "إيقاف تسجيل الشاشة",
     "editRecording": "تعديل التسجيل",
@@ -758,6 +761,7 @@
     "localDataErased": "تم مسح البيانات المحلية.",
     "localDataEraseFailed": "تعذّر مسح بعض البيانات المحلية. ستتم المحاولة مرة أخرى عند التشغيل التالي.",
     "sessionSaveFailed": "تعذّر على Studio حفظ تسجيل دخولك. افتح سلسلة المفاتيح ثم حاول مرة أخرى.",
+    "recordingStoppedLowDisk": "توقف التسجيل لأن القرص أوشك على الامتلاء. تم حفظ ما سُجّل.",
     "channelsRemoved": "سجّل حساب آخر الدخول، لذا أُزيلت اتصالات YouTube وTwitch ومفاتيح البث السابقة.",
     "problemDetailsCopied": "تم نسخ تفاصيل الإصدار. أرفق ملف السجل برسالتك."
   },
@@ -781,6 +785,8 @@
       "storage-busy": "أنهِ البث أو التسجيل أو التصدير أولًا.",
       "storage-clean-failed": "تعذّرت إزالة بعض الملفات. حاول مرة أخرى.",
       "folder-open-failed": "تعذّر فتح المجلد.",
+      "recording-missing": "التسجيل لم يعد في المكان الذي حُفظ فيه.",
+      "clipper-open-failed": "تعذّر فتح Clipper. حاول مرة أخرى.",
       "generic": "حدث خطأ ما. حاول مرة أخرى.",
       "engine-init-failed": "قد تكون تعريفات كارت الشاشة قديمة أو غير مدعومة. حدّثها ثم أعد تشغيل التطبيق.",
       "engine-graphics-missing": "بعض مكونات الرسوميات المطلوبة غير موجودة. حدّث نظامك ثم أعد تشغيل التطبيق.",
@@ -805,6 +811,7 @@
       "settings-locked-live": "أنهِ البث والتسجيل لتغيير هذا الإعداد.",
       "encoder-unavailable": "هذا المُرمِّز غير متاح على هذا الكمبيوتر.",
       "recording-folder-missing": "مجلد التسجيلات غير موجود. اختر مجلدًا آخر من الإعدادات.",
+      "recording-disk-full": "لا توجد مساحة كافية على القرص للتسجيل. أخلِ بعض المساحة أو اختر مجلدًا آخر من الإعدادات.",
       "destination-live": "أنهِ البث على هذه الوجهة أولًا.",
       "destination-not-found": "هذه الوجهة لم تعد موجودة.",
       "invalid-platform": "هذه المنصة غير مدعومة.",
@@ -1378,7 +1385,12 @@
         },
         "protected": "اختر اسمًا آخر: هذا الملف يخص تسجيلًا.",
         "revealWindows": "عرض في مستكشف الملفات",
-        "revealFailed": "تعذّر عرض الفيديو المُصدَّر. ابحث عنه في المجلد الذي اخترته."
+        "revealFailed": "تعذّر عرض الفيديو المُصدَّر. ابحث عنه في المجلد الذي اخترته.",
+        "sendToClipper": "إرسال إلى Clipper",
+        "clipperMissing": "تطبيق Seenalyze Clipper غير مثبّت.",
+        "clipperDownload": "تنزيل Clipper",
+        "clipperFailed": "تعذّر إرسال الفيديو إلى Clipper. حاول مرة أخرى.",
+        "clipperPageFailed": "تعذّر فتح صفحة التنزيل. حاول مرة أخرى."
       },
       "background": {
         "title": "الخلفية",

@@ -1,3 +1,4 @@
+import { openInClipper } from '../clipper';
 import { writeAtomic, writeAtomicSync, readRecoverableJson, statIfPresent } from './atomic-file';
 import { t } from './i18n';
 import { app, BrowserWindow, dialog, ipcMain, nativeImage, screen, shell, type IpcMainEvent, type IpcMainInvokeEvent } from 'electron';
@@ -19,6 +20,7 @@ type EditorDependencies = {
   openAfterRecording: () => boolean;
   setOpenAfterRecording: (value: boolean) => void;
   onExported: () => void;
+  openClipperDownload: () => Promise<void>;
   transcribe: (path: string, id: string, progress: (value: number) => void) => Promise<unknown>;
   cancelTranscription: (id: string) => void;
   // Native helper that writes exported videos; null where the built-in writer is used instead.
@@ -760,6 +762,27 @@ export class EditorWindows {
       if (!path) return false;
       shell.showItemInFolder(path);
       return true;
+    });
+
+    ipcMain.handle('editor:send-export-to-clipper', async (event) => {
+      const path = this.entryFor(event)?.lastExport;
+      if (!path) return 'failed';
+      try {
+        // A video that was moved or deleted since the export has nothing to hand over.
+        await fs.access(path);
+        return await openInClipper(path);
+      } catch (error) {
+        this.deps.log(`Exported video could not be sent to Clipper: ${errorText(error)}`);
+        return 'failed';
+      }
+    });
+
+    ipcMain.handle('editor:download-clipper', async (event) => {
+      if (this.entryFor(event) === null) return false;
+      return this.deps.openClipperDownload().then(() => true, (error: unknown) => {
+        this.deps.log(`Clipper download page could not be opened: ${errorText(error)}`);
+        return false;
+      });
     });
 
     ipcMain.on('editor:close', (event) => {

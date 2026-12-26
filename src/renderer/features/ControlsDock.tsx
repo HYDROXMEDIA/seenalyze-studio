@@ -1,5 +1,6 @@
-import { CircleIcon, ClapperboardIcon, FolderOpenIcon, HistoryIcon, MonitorIcon, RadioIcon, Settings2Icon, SquareIcon } from "lucide-react";
+import { CircleIcon, ClapperboardIcon, FolderOpenIcon, HistoryIcon, MonitorIcon, RadioIcon, ScissorsIcon, Settings2Icon, SquareIcon } from "lucide-react";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 import { useTranslations } from "use-intl";
 import { Dock } from "@/components/Dock";
 import { Button } from "@/components/ui/button";
@@ -52,6 +53,18 @@ export function ControlsDock() {
   const enabledIds = destinations.filter((destination) => destination.enabled).map((destination) => destination.id);
   const liveSince = Math.min(...statuses.filter((status) => status.state === "live" && status.startedAt).map((status) => status.startedAt as number));
   const now = useNow(live || recording.active);
+  const [sending, setSending] = useState(false);
+
+  const sendToClipper = async () => {
+    setSending(true);
+    const result = await run(() => studio.sendRecordingToClipper());
+    setSending(false);
+    if (result !== "not-installed") return;
+    toast.error(t("clipperMissing"), {
+      duration: 15_000,
+      action: { label: t("clipperDownload"), onClick: () => void run(() => studio.openAppLink("clipper")) },
+    });
+  };
 
   return (
     <Dock title={t("title")} fitContent className="max-h-[max(18rem,45vh)]">
@@ -95,10 +108,16 @@ export function ControlsDock() {
             </Button>
           )}
           {!recording.active && recording.lastFile && (
-            <Button variant="ghost" size="sm" onClick={() => void run(() => studio.revealRecording())}>
-              <FolderOpenIcon />
-              <span className="truncate" title={t("showRecording")}>{t("showRecording")}</span>
-            </Button>
+            <>
+              <Button variant="ghost" size="sm" onClick={() => void run(() => studio.revealRecording())}>
+                <FolderOpenIcon />
+                <span className="truncate" title={t("showRecording")}>{t("showRecording")}</span>
+              </Button>
+              <Button variant="ghost" size="sm" disabled={sending} aria-busy={sending} onClick={() => void sendToClipper()}>
+                <ScissorsIcon />
+                <span className="truncate" title={t("sendToClipper")}>{t("sendToClipper")}</span>
+              </Button>
+            </>
           )}
 
           {replayActive && (

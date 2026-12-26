@@ -467,6 +467,9 @@
     "startRecording": "Grabar",
     "stopRecording": "Detener",
     "showRecording": "Mostrar grabación",
+    "sendToClipper": "Enviar a Clipper",
+    "clipperMissing": "Seenalyze Clipper no está instalado.",
+    "clipperDownload": "Descargar Clipper",
     "recordScreen": "Grabar pantalla",
     "stopScreenRecording": "Detener grabación de pantalla",
     "editRecording": "Editar grabación",
@@ -758,6 +761,7 @@
     "localDataErased": "Se borraron los datos locales.",
     "localDataEraseFailed": "No se pudieron borrar algunos datos locales. Se volverá a intentar en el próximo inicio.",
     "sessionSaveFailed": "Studio no pudo guardar tu inicio de sesión. Desbloquea el llavero e inténtalo de nuevo.",
+    "recordingStoppedLowDisk": "La grabación se ha detenido porque el disco está casi lleno. Lo grabado se ha guardado.",
     "channelsRemoved": "Ha iniciado sesión otra cuenta, así que se han eliminado las conexiones de YouTube y Twitch y las claves de emisión anteriores.",
     "problemDetailsCopied": "Datos de la versión copiados. Adjunta el archivo de registro a tu mensaje."
   },
@@ -781,6 +785,8 @@
       "storage-busy": "Termina primero tu directo, grabación o exportación.",
       "storage-clean-failed": "No se pudieron quitar algunos archivos. Inténtalo de nuevo.",
       "folder-open-failed": "No se pudo abrir la carpeta.",
+      "recording-missing": "La grabación ya no está donde se guardó.",
+      "clipper-open-failed": "No se pudo abrir Clipper. Inténtalo de nuevo.",
       "generic": "Algo salió mal. Inténtalo de nuevo.",
       "engine-init-failed": "Es posible que tus controladores gráficos estén desactualizados o no sean compatibles. Actualízalos y reinicia la aplicación.",
       "engine-graphics-missing": "Faltan componentes gráficos necesarios. Actualiza tu sistema y reinicia la aplicación.",
@@ -805,6 +811,7 @@
       "settings-locked-live": "Finaliza la emisión y la grabación para cambiar esto.",
       "encoder-unavailable": "Ese codificador no está disponible en este ordenador.",
       "recording-folder-missing": "La carpeta de grabaciones no existe. Elige otra en Configuración.",
+      "recording-disk-full": "No hay suficiente espacio libre en el disco para grabar. Libera espacio o elige otra carpeta en Configuración.",
       "destination-live": "Finaliza primero la emisión en este destino.",
       "destination-not-found": "Ese destino ya no existe.",
       "invalid-platform": "Esa plataforma no es compatible.",
@@ -1378,7 +1385,12 @@
         },
         "protected": "Elige otro nombre: ese archivo pertenece a una grabación.",
         "revealWindows": "Mostrar en el Explorador de archivos",
-        "revealFailed": "No se pudo mostrar el vídeo exportado. Búscalo en la carpeta que elegiste."
+        "revealFailed": "No se pudo mostrar el vídeo exportado. Búscalo en la carpeta que elegiste.",
+        "sendToClipper": "Enviar a Clipper",
+        "clipperMissing": "Seenalyze Clipper no está instalado.",
+        "clipperDownload": "Descargar Clipper",
+        "clipperFailed": "No se pudo enviar el vídeo a Clipper. Inténtalo de nuevo.",
+        "clipperPageFailed": "No se pudo abrir la página de descarga. Inténtalo de nuevo."
       },
       "background": {
         "title": "Fondo",

@@ -467,6 +467,9 @@
     "startRecording": "Record",
     "stopRecording": "Stop",
     "showRecording": "Show recording",
+    "sendToClipper": "Send to Clipper",
+    "clipperMissing": "Seenalyze Clipper isn't installed.",
+    "clipperDownload": "Download Clipper",
     "recordScreen": "Record screen",
     "stopScreenRecording": "Stop screen recording",
     "editRecording": "Edit recording",
@@ -758,6 +761,7 @@
     "localDataErased": "Local data was erased.",
     "localDataEraseFailed": "Some local data couldn't be erased. It will be tried again on the next start.",
     "sessionSaveFailed": "Studio couldn't save your sign-in. Unlock your keychain and try again.",
+    "recordingStoppedLowDisk": "Recording stopped because your disk is almost full. What was recorded is saved.",
     "channelsRemoved": "Another account signed in, so the previous YouTube and Twitch connections and stream keys were removed.",
     "problemDetailsCopied": "Version details copied. Attach the log file to your message."
   },
@@ -781,6 +785,8 @@
       "storage-busy": "Finish your stream, recording or export first.",
       "storage-clean-failed": "Some files couldn't be removed. Try again.",
       "folder-open-failed": "The folder couldn't be opened.",
+      "recording-missing": "The recording is no longer where it was saved.",
+      "clipper-open-failed": "Clipper couldn't be opened. Try again.",
       "generic": "Something went wrong. Please try again.",
       "engine-init-failed": "Your graphics drivers may be out of date or unsupported. Update them and restart the app.",
       "engine-graphics-missing": "Required graphics components are missing. Update your system and restart the app.",
@@ -805,6 +811,7 @@
       "settings-locked-live": "End your stream and recording to change this.",
       "encoder-unavailable": "That encoder isn't available on this computer.",
       "recording-folder-missing": "The recording folder doesn't exist. Choose another in Settings.",
+      "recording-disk-full": "There isn't enough free disk space to record. Free up space or choose another folder in Settings.",
       "destination-live": "End the stream on this destination first.",
       "destination-not-found": "That destination no longer exists.",
       "invalid-platform": "That platform isn't supported.",
@@ -1378,7 +1385,12 @@
         },
         "protected": "Choose another name: that file belongs to a recording.",
         "revealWindows": "Show in File Explorer",
-        "revealFailed": "The exported video could not be shown. Look for it in the folder you chose."
+        "revealFailed": "The exported video could not be shown. Look for it in the folder you chose.",
+        "sendToClipper": "Send to Clipper",
+        "clipperMissing": "Seenalyze Clipper isn't installed.",
+        "clipperDownload": "Download Clipper",
+        "clipperFailed": "The video couldn't be sent to Clipper. Try again.",
+        "clipperPageFailed": "The download page couldn't be opened. Try again."
       },
       "background": {
         "title": "Background",

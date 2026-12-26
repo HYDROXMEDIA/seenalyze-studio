@@ -53,6 +53,7 @@ app.whenReady().then(async () => {
       openAfterRecording: () => true,
       setOpenAfterRecording: () => undefined,
       onExported: () => undefined,
+      openClipperDownload: async () => undefined,
       transcribe: async () => ({ captions: [] }),
       cancelTranscription: () => undefined,
       muxerPath: () => (process.platform === "darwin" && existsSync(muxer) ? muxer : null),

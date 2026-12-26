@@ -1,6 +1,7 @@
 import { MoreHorizontalIcon, PlusIcon, RadioTowerIcon } from "lucide-react";
 import { useState } from "react";
 import { useTranslations } from "use-intl";
+import { destinationFix } from "../../shared/destination-fix";
 import { estimateUploadKbps, planEncoders, recommendedUploadKbps } from "../../shared/planner";
 import type { DestinationConfig, DestinationStatus, OutputState, Platform } from "../../shared/types";
 import { Dock, DockEmpty } from "@/components/Dock";
@@ -57,7 +58,7 @@ export function DestinationsDock() {
   const [infoFor, setInfoFor] = useState<DestinationConfig | null>(null);
   const [removing, setRemoving] = useState<DestinationConfig | null>(null);
   const [ending, setEnding] = useState<DestinationConfig | null>(null);
-  const { goLive, pending, dialog: streamDialog } = useGoLive();
+  const { goLive, fix, pending, connecting, dialog: streamDialog } = useGoLive();
 
   const enabled = destinations.filter((destination) => destination.enabled);
   const encodes = planEncoders(enabled).groups.length;
@@ -107,21 +108,35 @@ export function DestinationsDock() {
               const status = statuses.find((entry) => entry.id === destination.id);
               const active = isActive(status);
               const state = status?.state ?? "idle";
+              const errorText = state === "error" && status?.errorKey && tRoot.has(status.errorKey) ? tRoot(status.errorKey, { name: destination.name }) : undefined;
+              const fixKind = state === "error" ? destinationFix(status?.errorKey, destination.mode) : null;
+              const statusId = `destination-status-${destination.id}`;
               return (
-                <li key={destination.id} className="group flex items-center gap-2 border-b px-3 py-2 last:border-b-0" title={state === "error" && status?.errorKey && tRoot.has(status.errorKey) ? tRoot(status.errorKey, { name: destination.name }) : undefined}>
+                <li key={destination.id} className="group flex items-center gap-2 border-b px-3 py-2 last:border-b-0">
                   <PlatformIcon platform={destination.platform} />
                   <div className="min-w-0 flex-1">
                     <p dir="auto" className="truncate text-start rtl:text-right text-sm" title={destination.name}>{destination.name}</p>
                     <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
                       <span className={cn("size-1.5 shrink-0 rounded-full", STATE_DOT[state])} aria-hidden />
-                      <span className="truncate">
+                      {/* A failure wraps so its reason can be read without hovering. */}
+                      <span id={statusId} className={errorText ? "line-clamp-3 min-w-0 break-words" : "truncate"} title={errorText}>
                         {state === "live"
                           ? t("liveStats", { kbps: status?.kbps ?? 0, dropped: status?.droppedFrames ?? 0 })
-                          : state === "error" && status?.errorKey && tRoot.has(status.errorKey)
-                            ? tRoot(status.errorKey, { name: destination.name })
-                            : t(`states.${state}`)}
+                          : errorText ?? t(`states.${state}`)}
                       </span>
                     </p>
+                    {fixKind && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="mt-1.5 h-7 text-xs"
+                        aria-describedby={statusId}
+                        disabled={fixKind === "retry" ? pending : fixKind === "reconnect" && connecting !== null}
+                        onClick={() => (fixKind === "streamInfo" ? setInfoFor(destination) : fix(destination, fixKind))}
+                      >
+                        {fixKind === "reconnect" ? tRoot("settings.reconnect") : fixKind === "edit" ? tc("edit") : fixKind === "streamInfo" ? t("streamInfo") : tc("retry")}
+                      </Button>
+                    )}
                   </div>
                   <Switch
                     checked={destination.enabled}
@@ -155,6 +170,14 @@ export function DestinationsDock() {
           )}
         </div>
       )}
+
+      {/* Read out as connections change; failures are already announced by their message. */}
+      <div role="status" aria-atomic="false" className="sr-only">
+        {destinations.map((destination) => {
+          const state = statuses.find((entry) => entry.id === destination.id)?.state;
+          return state === "connecting" || state === "live" || state === "reconnecting" ? <p key={destination.id}>{`${destination.name}: ${t(`states.${state}`)}`}</p> : null;
+        })}
+      </div>
 
       <DestinationDialog state={dialog} onClose={() => setDialog(null)} />
       <BroadcastInfoDialog destination={infoFor} onClose={() => setInfoFor(null)} />

@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { InteractionRecorder } from './interactions';
 import { NativeCapture } from './native-recording';
+import { isPlayableMp4 } from './mp4-playable';
 import type { FacecamHint } from './facecam';
 import { recordingMicrophone } from './audio-input';
 import { loadPage, preloadPath } from './pages';
@@ -347,13 +348,18 @@ export class RecordingController {
     }
     session.interactions.setCameraHint(this.deps.facecam.close(session.area));
     if (error !== null) {
-      // Only a failed recording is removed; nothing after a finished one deletes it.
       this.deps.log(`Screen recording failed: ${error}`);
-      if (!this.shuttingDown) this.deps.onFailed('stopped');
-      await this.removeFile(session.filePath);
-      await this.removeFile(cameraPath(session.filePath));
-      this.endNativeSession(session);
-      return;
+      // The recorder writes the video in fragments, so what it saved before failing still plays and is kept.
+      // Only a video that cannot be played is removed; nothing after a finished one deletes it.
+      const partial = await this.playable(session.filePath);
+      if (!this.shuttingDown) this.deps.onFailed(partial ? 'partial' : 'stopped');
+      if (!partial) {
+        await this.removeFile(session.filePath);
+        await this.removeFile(cameraPath(session.filePath));
+        this.endNativeSession(session);
+        return;
+      }
+      session.cameraFailed ||= !(await this.playable(cameraPath(session.filePath)));
     }
     if (session.cameraFailed) await this.removeFile(cameraPath(session.filePath));
     await session.interactions.save(session.filePath).catch((saveError: unknown) => {
@@ -539,6 +545,15 @@ export class RecordingController {
       });
     }
     this.end(session);
+  }
+
+  // A file that cannot be checked is kept.
+  private async playable(path: string): Promise<boolean> {
+    return isPlayableMp4(path).catch((error: NodeJS.ErrnoException) => {
+      if (error.code === 'ENOENT') return false;
+      this.deps.log(`The unfinished recording could not be checked: ${error.code ?? error.message}`);
+      return true;
+    });
   }
 
   // Removes a recording file that must not be kept; a failure to remove it is logged, never thrown.

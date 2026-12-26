@@ -137,6 +137,10 @@ func camera(named name: String) -> AVCaptureDevice? {
     return devices.first { $0.localizedName == name } ?? AVCaptureDevice.default(for: .video)
 }
 
+// The videos are written in fragments of this length, so a crash, a full disk or a forced quit leaves a file that
+// still plays up to the last fragment. Finishing normally writes an ordinary MP4.
+let fragmentInterval = CMTime(seconds: 5, preferredTimescale: 600)
+
 // Records the camera to its own file on the recording's clock, so the editor
 // can place it over the screen and restyle it later.
 final class CameraRecorder: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, @unchecked Sendable {
@@ -155,6 +159,7 @@ final class CameraRecorder: NSObject, AVCaptureVideoDataOutputSampleBufferDelega
         try? FileManager.default.removeItem(at: url)
         guard let device = camera(named: name), let deviceInput = try? AVCaptureDeviceInput(device: device),
               let writer = try? AVAssetWriter(outputURL: url, fileType: .mp4) else { return nil }
+        writer.movieFragmentInterval = fragmentInterval
         self.writer = writer
         super.init()
         session.beginConfiguration()
@@ -509,6 +514,7 @@ final class Recorder: NSObject, SCStreamOutput, SCStreamDelegate, AVCaptureAudio
         } catch {
             fail("The video file could not be created")
         }
+        writer.movieFragmentInterval = fragmentInterval
         // Screen text needs a generous bitrate to stay crisp when zoomed in.
         let pixels = options.width * options.height
         let bitrate = min(80_000_000, max(8_000_000, pixels * options.fps / 5))

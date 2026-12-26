@@ -15,7 +15,7 @@ import {
   type SetupGoal,
   type StarterLayout,
 } from "../../../shared/setup";
-import type { DeviceCodePrompt, Platform, StudioSnapshot, VideoSettings } from "../../../shared/types";
+import type { Platform, StudioSnapshot, VideoSettings } from "../../../shared/types";
 import { YouTubeLegalLinks } from "@/components/YouTubeLegalLinks";
 import { PlatformIcon } from "@/components/PlatformIcon";
 import { Button } from "@/components/ui/button";
@@ -38,7 +38,7 @@ import { studio } from "@/lib/studio";
 import { useAction } from "@/lib/use-action";
 import { cn } from "@/lib/utils";
 import { useStudio } from "@/store/studio";
-import { TwitchCodeDialog } from "../TwitchCodeDialog";
+import { useConnectAccount } from "../use-connect-account";
 import { ImportDialog } from "../ImportDialog";
 
 /** Opens the setup again from Settings. */
@@ -122,8 +122,7 @@ function Wizard({
   const [layout, setLayout] = useState<StarterLayout | "none">(() =>
     firstRun ? (LAYOUTS.map(([option]) => option).find((option) => layoutAvailable(option, snapshot.availableSourceKinds)) ?? "none") : "none",
   );
-  const [twitchPrompt, setTwitchPrompt] = useState<DeviceCodePrompt | null>(null);
-  const [connecting, setConnecting] = useState<Platform | null>(null);
+  const { connect, connecting, dialog: connectDialog } = useConnectAccount();
   // Scene collections from OBS Studio / Streamlabs that can be imported instead of a starter layout.
   const [importable, setImportable] = useState(false);
   const [importing, setImporting] = useState(false);
@@ -170,22 +169,6 @@ function Wizard({
     setSkipped(updated);
     if (last) void finish(updated);
     else setStep(steps[index + 1]);
-  };
-
-  const connect = async (platform: Platform) => {
-    if (connecting) return;
-    setConnecting(platform);
-    try {
-      if (platform === "twitch") {
-        const prompt = await run(() => studio.connectTwitch());
-        if (prompt) setTwitchPrompt(prompt);
-        return;
-      }
-      toast.info(tRoot("destinations.browserSignIn"));
-      await run(() => studio.connectYouTube());
-    } finally {
-      setConnecting(null);
-    }
   };
 
   /** Runs one setup action; a failure is shown by `run` and counted, so the result can say setup was incomplete. */
@@ -416,7 +399,7 @@ function Wizard({
         </div>
       </DialogFooter>
 
-      <TwitchCodeDialog prompt={twitchPrompt} onClose={() => setTwitchPrompt(null)} />
+      {connectDialog}
       <ImportDialog open={importing} onOpenChange={setImporting} onImported={() => setLayout("none")} />
       {applying && <span className="sr-only" role="status">{tc("loading")}</span>}
     </DialogContent>

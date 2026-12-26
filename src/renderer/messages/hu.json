@@ -467,6 +467,9 @@
     "startRecording": "Felvétel",
     "stopRecording": "Leállítás",
     "showRecording": "Felvétel megjelenítése",
+    "sendToClipper": "Küldés a Clipperbe",
+    "clipperMissing": "A Seenalyze Clipper nincs telepítve.",
+    "clipperDownload": "Clipper letöltése",
     "recordScreen": "Képernyőfelvétel",
     "stopScreenRecording": "Képernyőfelvétel leállítása",
     "editRecording": "Felvétel szerkesztése",
@@ -758,6 +761,7 @@
     "localDataErased": "A helyi adatok törölve lettek.",
     "localDataEraseFailed": "Néhány helyi adatot nem sikerült törölni. A következő indításkor újra megpróbáljuk.",
     "sessionSaveFailed": "A Studio nem tudta menteni a bejelentkezésedet. Oldd fel a kulcskarikát, majd próbáld újra.",
+    "recordingStoppedLowDisk": "A felvétel leállt, mert majdnem megtelt a lemezed. Az addig felvett rész megmaradt.",
     "channelsRemoved": "Másik fiók jelentkezett be, ezért a korábbi YouTube- és Twitch-kapcsolatok és adásulcsok törlődtek.",
     "problemDetailsCopied": "A verzió adatai a vágólapra kerültek. Csatold a naplófájlt az üzenetedhez."
   },
@@ -781,6 +785,8 @@
       "storage-busy": "Előbb fejezd be az adást, a felvételt vagy az exportálást.",
       "storage-clean-failed": "Néhány fájlt nem sikerült eltávolítani. Próbáld újra.",
       "folder-open-failed": "A mappa nem nyitható meg.",
+      "recording-missing": "A felvétel már nincs ott, ahová mentettük.",
+      "clipper-open-failed": "A Clipper nem nyitható meg. Próbáld újra.",
       "generic": "Hiba történt. Próbáld újra.",
       "engine-init-failed": "Lehet, hogy a grafikus illesztőprogramjaid elavultak vagy nem támogatottak. Frissítsd őket, és indítsd újra az alkalmazást.",
       "engine-graphics-missing": "Hiányoznak szükséges grafikus összetevők. Frissítsd a rendszert, és indítsd újra az alkalmazást.",
@@ -805,6 +811,7 @@
       "settings-locked-live": "Ennek módosításához állítsd le a közvetítést és a felvételt.",
       "encoder-unavailable": "Ez a kódoló nem érhető el ezen a számítógépen.",
       "recording-folder-missing": "A felvételek mappája nem létezik. Válassz másikat a Beállításokban.",
+      "recording-disk-full": "Nincs elég szabad hely a lemezen a felvételhez. Szabadíts fel helyet, vagy válassz másik mappát a Beállításokban.",
       "destination-live": "Előbb állítsd le a közvetítést ezen a célhelyen.",
       "destination-not-found": "Ez a célhely már nem létezik.",
       "invalid-platform": "Ez a platform nem támogatott.",
@@ -1378,7 +1385,12 @@
         },
         "protected": "Válassz másik nevet: ez a fájl egy felvételhez tartozik.",
         "revealWindows": "Megjelenítés a Fájlkezelőben",
-        "revealFailed": "Nem sikerült megmutatni az exportált videót. A kiválasztott mappában találod."
+        "revealFailed": "Nem sikerült megmutatni az exportált videót. A kiválasztott mappában találod.",
+        "sendToClipper": "Küldés a Clipperbe",
+        "clipperMissing": "A Seenalyze Clipper nincs telepítve.",
+        "clipperDownload": "Clipper letöltése",
+        "clipperFailed": "A videót nem sikerült elküldeni a Clipperbe. Próbáld újra.",
+        "clipperPageFailed": "A letöltési oldal nem nyitható meg. Próbáld újra."
       },
       "background": {
         "title": "Háttér",

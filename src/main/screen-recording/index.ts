@@ -34,6 +34,8 @@ type ScreenRecorderDependencies = {
   // Shows a translated error in the studio.
   onError: (kind: RecordingFailure) => void;
   onNotice: (kind: RecordingNotice) => void;
+  // The web page Seenalyze Clipper is downloaded from.
+  openClipperDownload: () => Promise<void>;
 };
 
 type Preferences = RecordingDevices & { openEditorAfterRecording: boolean };
@@ -149,6 +151,7 @@ export class ScreenRecorder {
       void this.savePreferences();
     },
     onExported: () => undefined,
+    openClipperDownload: () => this.deps.openClipperDownload(),
     transcribe: (path, id, progress) => this.speech.transcribeMedia(path, id, progress),
     cancelTranscription: (id) => this.speech.cancel(id),
     muxerPath: () => {

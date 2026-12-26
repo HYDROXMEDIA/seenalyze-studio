@@ -467,6 +467,9 @@
     "startRecording": "I-record",
     "stopRecording": "Ihinto",
     "showRecording": "Ipakita ang recording",
+    "sendToClipper": "Ipadala sa Clipper",
+    "clipperMissing": "Hindi naka-install ang Seenalyze Clipper.",
+    "clipperDownload": "I-download ang Clipper",
     "recordScreen": "I-record ang screen",
     "stopScreenRecording": "Ihinto ang pag-record ng screen",
     "editRecording": "I-edit ang recording",
@@ -758,6 +761,7 @@
     "localDataErased": "Naerase na ang lokal na data.",
     "localDataEraseFailed": "May ilang lokal na data na hindi naerase. Susubukan ulit ito sa susunod na pagsisimula.",
     "sessionSaveFailed": "Hindi ma-save ng Studio ang sign-in mo. I-unlock ang keychain at subukan muli.",
+    "recordingStoppedLowDisk": "Huminto ang recording dahil halos puno na ang disk mo. Naka-save ang na-record.",
     "channelsRemoved": "May ibang account na nag-sign in, kaya inalis ang dating koneksyon sa YouTube at Twitch at mga stream key.",
     "problemDetailsCopied": "Nakopya na ang detalye ng bersyon. Ilakip ang log file sa mensahe mo."
   },
@@ -781,6 +785,8 @@
       "storage-busy": "Tapusin muna ang stream, recording o export mo.",
       "storage-clean-failed": "May ilang file na hindi naalis. Subukan ulit.",
       "folder-open-failed": "Hindi mabuksan ang folder.",
+      "recording-missing": "Wala na ang recording kung saan ito na-save.",
+      "clipper-open-failed": "Hindi mabuksan ang Clipper. Subukang muli.",
       "generic": "Nagkaproblema. Pakisubukan muli.",
       "engine-init-failed": "Maaaring luma o hindi suportado ang iyong mga graphics driver. I-update ang mga ito at i-restart ang app.",
       "engine-graphics-missing": "Kulang ang mga kailangang bahagi ng graphics. I-update ang iyong system at i-restart ang app.",
@@ -805,6 +811,7 @@
       "settings-locked-live": "Tapusin ang iyong stream at recording para baguhin ito.",
       "encoder-unavailable": "Hindi available sa computer na ito ang encoder na iyan.",
       "recording-folder-missing": "Wala ang folder ng recording. Pumili ng iba sa Mga Setting.",
+      "recording-disk-full": "Kulang ang libreng espasyo sa disk para mag-record. Magbakante ng espasyo o pumili ng ibang folder sa Mga Setting.",
       "destination-live": "Tapusin muna ang stream sa destinasyong ito.",
       "destination-not-found": "Wala na ang destinasyong iyan.",
       "invalid-platform": "Hindi suportado ang platform na iyan.",
@@ -1378,7 +1385,12 @@
         },
         "protected": "Pumili ng ibang pangalan: pag-aari ng isang recording ang file na iyan.",
         "revealWindows": "Ipakita sa File Explorer",
-        "revealFailed": "Hindi maipakita ang na-export na video. Hanapin ito sa folder na pinili mo."
+        "revealFailed": "Hindi maipakita ang na-export na video. Hanapin ito sa folder na pinili mo.",
+        "sendToClipper": "Ipadala sa Clipper",
+        "clipperMissing": "Hindi naka-install ang Seenalyze Clipper.",
+        "clipperDownload": "I-download ang Clipper",
+        "clipperFailed": "Hindi maipadala ang video sa Clipper. Subukang muli.",
+        "clipperPageFailed": "Hindi mabuksan ang download page. Subukang muli."
       },
       "background": {
         "title": "Background",

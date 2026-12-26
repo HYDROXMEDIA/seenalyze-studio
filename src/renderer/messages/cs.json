@@ -467,6 +467,9 @@
     "startRecording": "Nahrávat",
     "stopRecording": "Zastavit",
     "showRecording": "Zobrazit nahrávku",
+    "sendToClipper": "Poslat do Clipperu",
+    "clipperMissing": "Seenalyze Clipper není nainstalovaný.",
+    "clipperDownload": "Stáhnout Clipper",
     "recordScreen": "Nahrát obrazovku",
     "stopScreenRecording": "Zastavit nahrávání obrazovky",
     "editRecording": "Upravit nahrávku",
@@ -758,6 +761,7 @@
     "localDataErased": "Místní data byla smazána.",
     "localDataEraseFailed": "Některá místní data se nepodařilo smazat. Při dalším spuštění se to zkusí znovu.",
     "sessionSaveFailed": "Studio nemohlo uložit vaše přihlášení. Odemkněte klíčenku a zkuste to znovu.",
+    "recordingStoppedLowDisk": "Nahrávání bylo zastaveno, protože na disku téměř došlo místo. Co se nahrálo, je uloženo.",
     "channelsRemoved": "Přihlásil se jiný účet, proto byla odstraněna předchozí propojení s YouTube a Twitch i klíče streamu.",
     "problemDetailsCopied": "Údaje o verzi zkopírovány. Ke zprávě přiložte soubor protokolu."
   },
@@ -781,6 +785,8 @@
       "storage-busy": "Nejdřív dokončete stream, nahrávání nebo export.",
       "storage-clean-failed": "Některé soubory se nepodařilo odebrat. Zkuste to znovu.",
       "folder-open-failed": "Složku se nepodařilo otevřít.",
+      "recording-missing": "Nahrávka už není tam, kam byla uložena.",
+      "clipper-open-failed": "Clipper se nepodařilo otevřít. Zkuste to znovu.",
       "generic": "Něco se pokazilo. Zkuste to prosím znovu.",
       "engine-init-failed": "Ovladače grafiky mohou být zastaralé nebo nepodporované. Aktualizujte je a restartujte aplikaci.",
       "engine-graphics-missing": "Chybí potřebné grafické komponenty. Aktualizujte systém a restartujte aplikaci.",
@@ -805,6 +811,7 @@
       "settings-locked-live": "Pro tuto změnu ukončete vysílání i nahrávání.",
       "encoder-unavailable": "Tento enkodér není na tomto počítači dostupný.",
       "recording-folder-missing": "Složka pro nahrávky neexistuje. V Nastavení vyberte jinou.",
+      "recording-disk-full": "Na disku není dost místa pro nahrávání. Uvolněte místo nebo v Nastavení vyberte jinou složku.",
       "destination-live": "Nejprve ukončete vysílání do tohoto cíle.",
       "destination-not-found": "Tento cíl už neexistuje.",
       "invalid-platform": "Tato platforma není podporována.",
@@ -1378,7 +1385,12 @@
         },
         "protected": "Zvolte jiný název: tento soubor patří k nahrávce.",
         "revealWindows": "Zobrazit v Průzkumníku souborů",
-        "revealFailed": "Exportované video se nepodařilo zobrazit. Najdete ho ve zvolené složce."
+        "revealFailed": "Exportované video se nepodařilo zobrazit. Najdete ho ve zvolené složce.",
+        "sendToClipper": "Poslat do Clipperu",
+        "clipperMissing": "Seenalyze Clipper není nainstalovaný.",
+        "clipperDownload": "Stáhnout Clipper",
+        "clipperFailed": "Video se nepodařilo poslat do Clipperu. Zkuste to znovu.",
+        "clipperPageFailed": "Stránku ke stažení se nepodařilo otevřít. Zkuste to znovu."
       },
       "background": {
         "title": "Pozadí",

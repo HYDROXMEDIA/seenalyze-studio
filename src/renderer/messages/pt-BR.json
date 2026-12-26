@@ -467,6 +467,9 @@
     "startRecording": "Gravar",
     "stopRecording": "Parar",
     "showRecording": "Mostrar gravação",
+    "sendToClipper": "Enviar para o Clipper",
+    "clipperMissing": "O Seenalyze Clipper não está instalado.",
+    "clipperDownload": "Baixar o Clipper",
     "recordScreen": "Gravar tela",
     "stopScreenRecording": "Parar gravação de tela",
     "editRecording": "Editar gravação",
@@ -758,6 +761,7 @@
     "localDataErased": "Os dados locais foram apagados.",
     "localDataEraseFailed": "Alguns dados locais não puderam ser apagados. Será feita nova tentativa na próxima inicialização.",
     "sessionSaveFailed": "O Studio não conseguiu salvar seu login. Desbloqueie o chaveiro e tente novamente.",
+    "recordingStoppedLowDisk": "A gravação parou porque o disco está quase cheio. O que foi gravado está salvo.",
     "channelsRemoved": "Outra conta entrou, então as conexões anteriores do YouTube e da Twitch e as chaves de transmissão foram removidas.",
     "problemDetailsCopied": "Dados da versão copiados. Anexe o arquivo de registro à sua mensagem."
   },
@@ -781,6 +785,8 @@
       "storage-busy": "Termine primeiro sua transmissão, gravação ou exportação.",
       "storage-clean-failed": "Alguns arquivos não puderam ser removidos. Tente novamente.",
       "folder-open-failed": "Não foi possível abrir a pasta.",
+      "recording-missing": "A gravação não está mais onde foi salva.",
+      "clipper-open-failed": "Não foi possível abrir o Clipper. Tente novamente.",
       "generic": "Algo deu errado. Tente novamente.",
       "engine-init-failed": "Os drivers de vídeo podem estar desatualizados ou não ser compatíveis. Atualize-os e reinicie o app.",
       "engine-graphics-missing": "Faltam componentes gráficos necessários. Atualize o sistema e reinicie o app.",
@@ -805,6 +811,7 @@
       "settings-locked-live": "Encerre a transmissão e a gravação para alterar isso.",
       "encoder-unavailable": "Esse codificador não está disponível neste computador.",
       "recording-folder-missing": "A pasta de gravações não existe. Escolha outra em Configurações.",
+      "recording-disk-full": "Não há espaço livre suficiente no disco para gravar. Libere espaço ou escolha outra pasta em Configurações.",
       "destination-live": "Encerre a transmissão neste destino primeiro.",
       "destination-not-found": "Esse destino não existe mais.",
       "invalid-platform": "Essa plataforma não é compatível.",
@@ -1378,7 +1385,12 @@
         },
         "protected": "Escolha outro nome: esse arquivo pertence a uma gravação.",
         "revealWindows": "Mostrar no Explorador de Arquivos",
-        "revealFailed": "Não foi possível mostrar o vídeo exportado. Procure-o na pasta que você escolheu."
+        "revealFailed": "Não foi possível mostrar o vídeo exportado. Procure-o na pasta que você escolheu.",
+        "sendToClipper": "Enviar para o Clipper",
+        "clipperMissing": "O Seenalyze Clipper não está instalado.",
+        "clipperDownload": "Baixar o Clipper",
+        "clipperFailed": "Não foi possível enviar o vídeo para o Clipper. Tente novamente.",
+        "clipperPageFailed": "Não foi possível abrir a página de download. Tente novamente."
       },
       "background": {
         "title": "Fundo",

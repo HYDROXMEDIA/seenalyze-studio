@@ -35,6 +35,8 @@ contextBridge.exposeInMainWorld('recordingEditor', {
   exportDone: (): Promise<{ ok: boolean }> => ipcRenderer.invoke('editor:export-done'),
   exportCancel: (): Promise<void> => ipcRenderer.invoke('editor:export-cancel'),
   revealExport: (): Promise<boolean> => ipcRenderer.invoke('editor:reveal-export'),
+  sendExportToClipper: (): Promise<'opened' | 'not-installed' | 'failed'> => ipcRenderer.invoke('editor:send-export-to-clipper'),
+  downloadClipper: (): Promise<boolean> => ipcRenderer.invoke('editor:download-clipper'),
   close: (): void => ipcRenderer.send('editor:close'),
   onOpenAfterRecording: (callback: (value: boolean) => void): void => {
     ipcRenderer.on('editor:open-after-recording', (_event, value: boolean) => callback(value === true));

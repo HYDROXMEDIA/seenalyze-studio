@@ -443,8 +443,9 @@ export class OutputManager extends EventEmitter {
         this.setState(output, "stopping");
         break;
       case "stop": {
-        const errorKey = stopErrorKey(signal.code);
-        this.teardown(output, errorKey);
+        // Ending a stream that never connected is a cancel, whatever the connection attempt answers.
+        const cancelled = output.status.state === "stopping" && output.status.startedAt === undefined;
+        this.teardown(output, cancelled ? undefined : stopErrorKey(signal.code));
         break;
       }
       default:
@@ -488,7 +489,8 @@ export class OutputManager extends EventEmitter {
   private onRecordingSignal(signal: EOutputSignal): void {
     if (signal.signal !== "stop") return;
     // -8: the encoder failed (see stopErrorKey); the studio can retry on the software encoder.
-    this.finishRecording(signal.code === 0 ? undefined : signal.code === -8 ? "errors.output.recordingEncoder" : "errors.output.recordingFailed");
+    const failure = signal.code === -8 ? "errors.output.recordingEncoder" : signal.code === -7 ? "errors.output.noSpace" : "errors.output.recordingFailed";
+    this.finishRecording(signal.code === 0 ? undefined : failure);
   }
 
   private finishRecording(errorKey?: string): void {

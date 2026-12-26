@@ -231,6 +231,8 @@ export interface StudioApi {
   startRecording(): Promise<void>;
   stopRecording(): Promise<void>;
   revealRecording(): Promise<void>;
+  /** Opens the last finished recording with Seenalyze Clipper, when it is installed. */
+  sendRecordingToClipper(): Promise<"opened" | "not-installed">;
   /** Saves the last seconds kept by instant replay to the recording folder. */
   saveReplay(): Promise<void>;
 
@@ -470,6 +472,7 @@ export const STUDIO_METHODS: readonly StudioMethod[] = [
   "startRecording",
   "stopRecording",
   "revealRecording",
+  "sendRecordingToClipper",
   "saveReplay",
   "setHotkey",
   "setHotkeyCapture",

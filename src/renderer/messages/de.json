@@ -467,6 +467,9 @@
     "startRecording": "Aufnehmen",
     "stopRecording": "Stoppen",
     "showRecording": "Aufnahme anzeigen",
+    "sendToClipper": "An Clipper senden",
+    "clipperMissing": "Seenalyze Clipper ist nicht installiert.",
+    "clipperDownload": "Clipper herunterladen",
     "recordScreen": "Bildschirm aufnehmen",
     "stopScreenRecording": "Bildschirmaufnahme stoppen",
     "editRecording": "Aufnahme bearbeiten",
@@ -758,6 +761,7 @@
     "localDataErased": "Lokale Daten wurden gelöscht.",
     "localDataEraseFailed": "Einige lokale Daten konnten nicht gelöscht werden. Beim nächsten Start wird es erneut versucht.",
     "sessionSaveFailed": "Studio konnte Ihre Anmeldung nicht speichern. Entsperren Sie den Schlüsselbund und versuchen Sie es erneut.",
+    "recordingStoppedLowDisk": "Die Aufnahme wurde beendet, weil Ihr Datenträger fast voll ist. Das Aufgenommene ist gespeichert.",
     "channelsRemoved": "Ein anderes Konto hat sich angemeldet, daher wurden die bisherigen YouTube- und Twitch-Verbindungen und Streamschlüssel entfernt.",
     "problemDetailsCopied": "Versionsangaben kopiert. Hängen Sie die Protokolldatei an Ihre Nachricht an."
   },
@@ -781,6 +785,8 @@
       "storage-busy": "Beenden Sie zuerst Ihren Stream, Ihre Aufnahme oder Ihren Export.",
       "storage-clean-failed": "Einige Dateien konnten nicht entfernt werden. Versuchen Sie es erneut.",
       "folder-open-failed": "Der Ordner konnte nicht geöffnet werden.",
+      "recording-missing": "Die Aufnahme liegt nicht mehr am Speicherort.",
+      "clipper-open-failed": "Clipper konnte nicht geöffnet werden. Versuchen Sie es erneut.",
       "generic": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
       "engine-init-failed": "Ihre Grafiktreiber sind möglicherweise veraltet oder werden nicht unterstützt. Aktualisieren Sie sie und starten Sie die App neu.",
       "engine-graphics-missing": "Erforderliche Grafikkomponenten fehlen. Aktualisieren Sie Ihr System und starten Sie die App neu.",
@@ -805,6 +811,7 @@
       "settings-locked-live": "Beenden Sie Stream und Aufnahme, um dies zu ändern.",
       "encoder-unavailable": "Dieser Encoder ist auf diesem Computer nicht verfügbar.",
       "recording-folder-missing": "Der Aufnahmeordner existiert nicht. Wählen Sie in den Einstellungen einen anderen aus.",
+      "recording-disk-full": "Für eine Aufnahme ist nicht genug Speicherplatz frei. Geben Sie Speicherplatz frei oder wählen Sie in den Einstellungen einen anderen Ordner.",
       "destination-live": "Beenden Sie zuerst den Stream auf diesem Ziel.",
       "destination-not-found": "Dieses Ziel existiert nicht mehr.",
       "invalid-platform": "Diese Plattform wird nicht unterstützt.",
@@ -1378,7 +1385,12 @@
         },
         "protected": "Wählen Sie einen anderen Namen: Diese Datei gehört zu einer Aufnahme.",
         "revealWindows": "Im Explorer anzeigen",
-        "revealFailed": "Das exportierte Video konnte nicht angezeigt werden. Sie finden es im gewählten Ordner."
+        "revealFailed": "Das exportierte Video konnte nicht angezeigt werden. Sie finden es im gewählten Ordner.",
+        "sendToClipper": "An Clipper senden",
+        "clipperMissing": "Seenalyze Clipper ist nicht installiert.",
+        "clipperDownload": "Clipper herunterladen",
+        "clipperFailed": "Das Video konnte nicht an Clipper gesendet werden. Versuchen Sie es erneut.",
+        "clipperPageFailed": "Die Downloadseite konnte nicht geöffnet werden. Versuchen Sie es erneut."
       },
       "background": {
         "title": "Hintergrund",

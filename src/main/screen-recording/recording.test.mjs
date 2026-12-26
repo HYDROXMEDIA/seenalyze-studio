@@ -201,3 +201,33 @@ test('a write failure after the last chunk is reported instead of only logged', 
   assert.equal(recorder.isRecording(), false);
   assert.deepEqual(changes, [true, false]);
 });
+
+// Top-level MP4 boxes: a type and a body of the given length.
+const box = (type, length = 4) => {
+  const bytes = Buffer.alloc(8 + length);
+  bytes.writeUInt32BE(bytes.length, 0);
+  bytes.write(type, 4, 'latin1');
+  return bytes;
+};
+
+for (const [name, video, kind] of [
+  ['a failed native recording that still plays is kept', Buffer.concat([box('ftyp'), box('mdat'), box('moov')]), 'partial'],
+  ['a failed native recording without a movie header is removed', Buffer.concat([box('ftyp'), box('mdat')]), 'stopped']
+]) {
+  test(name, async () => {
+    const failures = [];
+    const { recorder, saved } = controller({ native: true, failures });
+    await recorder.start({ ...request, format: 'mp4' });
+    const capture = state.captures.at(-1);
+    // The recorder chose its own file name; write the fixture there.
+    writeFileSync(recorder.native.filePath, video);
+    const filePath = recorder.native.filePath;
+    const completion = recorder.native.completion;
+    capture.handlers.onEnded('disk full');
+    await completion;
+    assert.deepEqual(failures, [kind]);
+    assert.deepEqual(saved, kind === 'partial' ? [filePath] : []);
+    const kept = await readFile(filePath).then(() => true, () => false);
+    assert.equal(kept, kind === 'partial');
+  });
+}

@@ -22,7 +22,7 @@ import {
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useTranslations } from "use-intl";
-import { RECORDING_FORMATS, SCALE_FILTERS, type DeviceCodePrompt, type RecordingFormat, type ScaleFilter, type VideoSettings } from "../../shared/types";
+import { RECORDING_FORMATS, SCALE_FILTERS, type RecordingFormat, type ScaleFilter, type VideoSettings } from "../../shared/types";
 import { YouTubeLegalLinks } from "@/components/YouTubeLegalLinks";
 import { PlatformIcon } from "@/components/PlatformIcon";
 import { Button } from "@/components/ui/button";
@@ -56,7 +56,7 @@ import { useSeenalyzeAccount } from "@/lib/use-seenalyze-account";
 import { cn } from "@/lib/utils";
 import { useStudio } from "@/store/studio";
 import { isActive } from "./DestinationsDock";
-import { TwitchCodeDialog } from "./TwitchCodeDialog";
+import { useConnectAccount } from "./use-connect-account";
 import { HotkeysSettings } from "./HotkeysSettings";
 import { RecordingAutomationCard, RecordingQualityField } from "./RecordingSettings";
 import { recommendEncoder } from "../../shared/setup";
@@ -144,9 +144,8 @@ export function SettingsPage() {
   const [encoder, setEncoder] = useState(snapshot?.selectedEncoder ?? "");
   const [pending, setPending] = useState(false);
   const [disconnecting, setDisconnecting] = useState<{ id: string; name: string } | null>(null);
-  const [twitchPrompt, setTwitchPrompt] = useState<DeviceCodePrompt | null>(null);
   // One Twitch reconnect at a time: a second request cancels the first, whose code could still arrive last and be shown.
-  const [reconnecting, setReconnecting] = useState(false);
+  const { connect, connecting, dialog: connectDialog } = useConnectAccount();
   const [confirmLeave, setConfirmLeave] = useState(false);
   // Settings changed elsewhere (a profile switch) replace the draft unless it has unsaved edits.
   const [synced, setSynced] = useState({ video: JSON.stringify(snapshot?.video ?? null), encoder: snapshot?.selectedEncoder ?? "" });
@@ -403,7 +402,7 @@ export function SettingsPage() {
                 {snapshot.accounts.length === 0 ? (
                   <div className="grid gap-2">
                     <p className="text-sm text-muted-foreground">{t("noAccounts")}</p>
-                    <ConnectAccountButtons onTwitchPrompt={setTwitchPrompt} />
+                    <ConnectAccountButtons />
                   </div>
                 ) : (
                   <ul className="grid gap-2">
@@ -416,19 +415,10 @@ export function SettingsPage() {
                             variant="ghost"
                             size="sm"
                             // Not disabled, so keyboard focus stays on it while the code is requested.
-                            aria-disabled={reconnecting}
-                            onClick={async () => {
-                              if (reconnecting) return;
-                              setReconnecting(true);
-                              try {
-                                const prompt = await run(() => studio.connectTwitch());
-                                if (prompt) setTwitchPrompt(prompt);
-                              } finally {
-                                setReconnecting(false);
-                              }
-                            }}
+                            aria-disabled={connecting !== null}
+                            onClick={() => void connect("twitch")}
                           >
-                            {reconnecting ? <Loader2Icon aria-hidden className="animate-spin" /> : <RefreshCwIcon />}
+                            {connecting !== null ? <Loader2Icon aria-hidden className="animate-spin" /> : <RefreshCwIcon />}
                             {t("reconnect")}
                           </Button>
                         )}
@@ -446,7 +436,7 @@ export function SettingsPage() {
                   </ul>
                 )}
                 {/* Another platform (or a second channel) can be connected here too, not only from a destination. */}
-                {snapshot.accounts.length > 0 && <ConnectAccountButtons onTwitchPrompt={setTwitchPrompt} />}
+                {snapshot.accounts.length > 0 && <ConnectAccountButtons />}
                 <YouTubeLegalLinks />
               </SettingsCard>
             )}
@@ -504,7 +494,7 @@ export function SettingsPage() {
         </div>
       </div>
 
-      <TwitchCodeDialog prompt={twitchPrompt} onClose={() => setTwitchPrompt(null)} />
+      {connectDialog}
       <AlertDialog open={confirmLeave} onOpenChange={setConfirmLeave}>
         {confirmLeave && (
           <AlertDialogContent>
@@ -812,25 +802,9 @@ export function LanguageSelect({ className }: { className?: string }) {
 }
 
 /** Connects a YouTube or Twitch account from Settings > Accounts. */
-function ConnectAccountButtons({ onTwitchPrompt }: { onTwitchPrompt: (prompt: DeviceCodePrompt) => void }) {
+function ConnectAccountButtons() {
   const td = useTranslations("destinations");
-  const run = useAction();
-  const [connecting, setConnecting] = useState<"youtube" | "twitch" | null>(null);
-  const connect = async (platform: "youtube" | "twitch") => {
-    if (connecting) return;
-    setConnecting(platform);
-    try {
-      if (platform === "twitch") {
-        const prompt = await run(() => studio.connectTwitch());
-        if (prompt) onTwitchPrompt(prompt);
-        return;
-      }
-      toast.info(td("browserSignIn"));
-      await run(() => studio.connectYouTube());
-    } finally {
-      setConnecting(null);
-    }
-  };
+  const { connect, connecting, dialog } = useConnectAccount();
   return (
     <div className="flex flex-wrap gap-2">
       {(["youtube", "twitch"] as const).map((platform) => (
@@ -839,6 +813,7 @@ function ConnectAccountButtons({ onTwitchPrompt }: { onTwitchPrompt: (prompt: De
           {td("connectAccount", { platform: td(`platforms.${platform}`) })}
         </Button>
       ))}
+      {dialog}
     </div>
   );
 }

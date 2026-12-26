@@ -11,7 +11,7 @@ function target(id: string): LiveDestination {
   return { config, server: "rtmp://127.0.0.1/live", streamKey: "test-only" };
 }
 
-function fixture(failAt: "setup" | "start") {
+function fixture(failAt: "setup" | "start" | "never") {
   const released: object[] = [];
   const destroyed: object[] = [];
   let count = 0;
@@ -31,9 +31,10 @@ function fixture(failAt: "setup" | "start") {
             start: () => {
               if (first && failAt === "start") throw new Error("test-start-failure");
               expect(released).toHaveLength(0);
-              stream.signalHandler({ signal: "start", code: 0 });
+              stream.signalHandler({ signal: failAt === "never" ? "starting" : "start", code: 0 });
             },
-            stop: () => stream.signalHandler({ signal: "stop", code: 0 }),
+            // A connection attempt that is cancelled answers "couldn't connect".
+            stop: () => stream.signalHandler({ signal: "stop", code: failAt === "never" ? -2 : 0 }),
           };
           streams.push(stream);
           return stream;
@@ -73,4 +74,12 @@ describe("destination failure isolation", () => {
 test("a delayed stream gets its delay on top of the time to stop", () => {
   expect(stopDeadlineMs(0)).toBe(15_000);
   expect(stopDeadlineMs(60)).toBe(75_000);
+});
+
+test("ending a stream that never connected is not reported as a failure", () => {
+  const { manager, statuses } = fixture("never");
+  manager.start([target("slow")], "x264");
+  expect(statuses.at(-1)?.state).toBe("connecting");
+  manager.stop(["slow"]);
+  expect(statuses.at(-1)).toMatchObject({ state: "idle", errorKey: undefined });
 });

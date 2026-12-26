@@ -12,6 +12,7 @@ import { IPC } from "../shared/ipc";
 import { OVERLAY_KINDS, type DesignRequest, type DesignResult, type OverlayKind } from "../shared/overlays";
 import { BROADCAST_TITLE_MAX, clampProfile, PLATFORM_SPECS } from "../shared/platforms";
 import { sceneIssues } from "../shared/stream-check";
+import { isSignInError } from "../shared/destination-fix";
 import type {
   AccountDTO,
   AdvancedStreamSettings,
@@ -39,6 +40,7 @@ import { helperPath } from "./screen-recording/pages";
 import type { LiveDestination } from "./engine/outputs";
 import type { SceneCollection } from "./engine/scenes";
 import { CanvasHistory } from "./canvas-history";
+import { openInClipper } from "./clipper";
 import type { EngineEvent, EngineState } from "./engine/worker";
 import { ChatHub, type ChatAccount } from "./chat/hub";
 import { openPermissionSettings, permissionSnapshot, requestPermission } from "./permissions";
@@ -56,6 +58,7 @@ import { appLinkUrl } from "./app-links";
 import { setMenuLanguage } from "./menu";
 import { SeenalyzeAccountService } from "./seenalyze/account";
 import { appLogFiles, appLogFolder, clearAppLogs } from "./log";
+import { hasRecordingSpace, LowDiskGuard } from "./recording-space";
 import { categoryFolders, diskSpace, isStorageCategory, pathsSize, recordingsSize, removePaths, requestErase, type EraseResult } from "./storage";
 import * as twitch from "./platforms/twitch";
 import { forgetToken, readToken } from "./platforms/tokens";
@@ -272,6 +275,7 @@ export class Studio {
               : "notices.screenRecordingStopped",
       }),
     onNotice: (kind) => this.notify({ kind: "info", key: `notices.screenRecording.${kind}` }),
+    openClipperDownload: () => shell.openExternal(appLinkUrl("clipper")),
   });
   private shuttingDown = false;
   private eraseResult: EraseResult | null = null;
@@ -306,6 +310,7 @@ export class Studio {
   /** The running recording was started by going live (auto-record). */
   private autoRecording = false;
   private readonly outputStats = new OutputStatsProbe();
+  private readonly lowDisk = new LowDiskGuard();
   /** Last virtual camera check; null until the engine has been asked. */
   private virtualCameraProbe: VirtualCameraProbe | null = null;
   /** Scene collections and profiles; switching restarts the engine (see workspace.ts). */
@@ -1105,6 +1110,14 @@ export class Studio {
       if (last && existsSync(last)) shell.showItemInFolder(last);
       else await openFolder(this.recordingFolder());
     },
+    sendRecordingToClipper: async () => {
+      const last = this.engineState?.recording.lastFile;
+      if (!last || !existsSync(last)) throw new Error("recording-missing");
+      return openInClipper(last).catch((error: unknown) => {
+        console.error("[clipper] the recording could not be opened", error);
+        throw new Error("clipper-open-failed");
+      });
+    },
     toggleScreenRecording: async () => {
       // Asking before the picker opens shows the system prompt or the permission dialog.
       if (!this.screenRecorder.state.active) await this.ensureCapturePermission("display");
@@ -1613,6 +1626,7 @@ export class Studio {
   private async beginRecording(): Promise<void> {
     const folder = this.recordingFolder();
     if (!existsSync(folder)) throw new Error("recording-folder-missing");
+    if (!(await hasRecordingSpace(folder))) throw new Error("recording-disk-full");
     await this.engine.call("startRecording", folder, this.encoderId(), {
       format: this.state.preferences.recordingFormat,
       bitrateKbps: recordingBitrate(this.state.preferences, this.state.destinations),
@@ -1715,6 +1729,10 @@ export class Studio {
         }
         this.outputStats.refresh(this.recordingFolder(), this.engineState?.recording ?? { active: false });
         this.send(IPC.stats, { ...event.stats, ...this.outputStats.latest() });
+        void this.lowDisk.check(this.recordingFolder(), this.engineState?.recording ?? { active: false }, async () => {
+          await this.api.stopRecording();
+          this.notify({ kind: "error", key: "notices.recordingStoppedLowDisk" });
+        });
         if (event.outputs.length > 0) this.pushSnapshot();
         break;
       }
@@ -1929,6 +1947,10 @@ export class Studio {
     const index = this.state.accounts.findIndex((entry) => entry.id === account.id);
     if (index >= 0) this.state.accounts[index] = { ...this.state.accounts[index], ...account } as AccountRecord;
     else this.state.accounts.push(account);
+    // Signing in again fixes these failures, so their destinations read as ready.
+    for (const destination of this.state.destinations) {
+      if (destination.accountId === account.id && isSignInError(this.statuses.get(destination.id)?.errorKey)) this.statuses.delete(destination.id);
+    }
     this.chat.sync();
     this.overlayData.sync();
     this.persist();

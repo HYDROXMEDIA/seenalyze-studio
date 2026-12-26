@@ -1,8 +1,7 @@
 import { useState } from "react";
-import { toast } from "sonner";
 import { useTranslations } from "use-intl";
 import { bitrateFit, bitrateRange, PLATFORM_SPECS } from "../../shared/platforms";
-import type { ConnectionMode, DestinationConfig, DestinationProfile, DeviceCodePrompt, Platform } from "../../shared/types";
+import type { ConnectionMode, DestinationConfig, DestinationProfile, Platform } from "../../shared/types";
 import { DestinationAdvancedOptions as AdvancedOptions } from "./DestinationAdvancedOptions";
 import { YouTubeLegalLinks } from "@/components/YouTubeLegalLinks";
 import { PlatformIcon } from "@/components/PlatformIcon";
@@ -26,7 +25,7 @@ import { studio } from "@/lib/studio";
 import { useAction } from "@/lib/use-action";
 import { cn } from "@/lib/utils";
 import { useStudio } from "@/store/studio";
-import { TwitchCodeDialog } from "./TwitchCodeDialog";
+import { useConnectAccount } from "./use-connect-account";
 
 export type DestinationDialogState =
   | { mode: "create"; platform: Platform }
@@ -64,8 +63,7 @@ function DestinationForm({ state, onClose }: { state: DestinationDialogState; on
   const [streamKey, setStreamKey] = useState("");
   const [profile, setProfile] = useState<DestinationProfile>(existing?.profile ?? spec.defaultProfile);
   const [pending, setPending] = useState(false);
-  const [connecting, setConnecting] = useState(false);
-  const [twitchPrompt, setTwitchPrompt] = useState<DeviceCodePrompt | null>(null);
+  const { connect, connecting, dialog: connectDialog } = useConnectAccount();
   const canvasFps = useStudio((store) => store.snapshot?.video.fps ?? profile.fps);
   const range = bitrateRange(platform, profile.height, canvasFps);
   const fit = bitrateFit(range, profile.videoBitrateKbps);
@@ -76,22 +74,6 @@ function DestinationForm({ state, onClose }: { state: DestinationDialogState; on
   const accountSelected = mode === "account" && selectedAccountId !== "";
   const needsKey = mode === "manual" && !existing?.hasStreamKey;
   const canSave = !pending && name.trim().length > 0 && (accountSelected || (mode === "manual" && (!needsKey || streamKey.trim().length > 0)));
-
-  const connect = async () => {
-    if (connecting) return;
-    setConnecting(true);
-    try {
-      if (platform === "twitch") {
-        const prompt = await run(() => studio.connectTwitch());
-        if (prompt) setTwitchPrompt(prompt);
-        return;
-      }
-      toast.info(t("browserSignIn"));
-      await run(() => studio.connectYouTube());
-    } finally {
-      setConnecting(false);
-    }
-  };
 
   const save = async () => {
     setPending(true);
@@ -167,7 +149,7 @@ function DestinationForm({ state, onClose }: { state: DestinationDialogState; on
               </Select>
             </Field>
           ) : configured ? (
-            <Button variant="outline" disabled={connecting} onClick={() => void connect()}>
+            <Button variant="outline" disabled={connecting !== null} onClick={() => void connect(platform)}>
               <PlatformIcon platform={platform} className="size-4" />
               {t("connectAccount", { platform: t(`platforms.${platform}`) })}
             </Button>
@@ -247,7 +229,7 @@ function DestinationForm({ state, onClose }: { state: DestinationDialogState; on
         </Button>
       </DialogFooter>
 
-      <TwitchCodeDialog prompt={twitchPrompt} onClose={() => setTwitchPrompt(null)} />
+      {connectDialog}
     </DialogContent>
   );
 }

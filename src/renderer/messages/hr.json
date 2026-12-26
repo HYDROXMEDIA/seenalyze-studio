@@ -467,6 +467,9 @@
     "startRecording": "Snimaj",
     "stopRecording": "Zaustavi",
     "showRecording": "Prikaži snimku",
+    "sendToClipper": "Pošalji u Clipper",
+    "clipperMissing": "Seenalyze Clipper nije instaliran.",
+    "clipperDownload": "Preuzmi Clipper",
     "recordScreen": "Snimi zaslon",
     "stopScreenRecording": "Zaustavi snimanje zaslona",
     "editRecording": "Uredi snimku",
@@ -758,6 +761,7 @@
     "localDataErased": "Lokalni podaci su izbrisani.",
     "localDataEraseFailed": "Neke lokalne podatke nije bilo moguće izbrisati. Pokušat će se ponovno pri sljedećem pokretanju.",
     "sessionSaveFailed": "Studio nije mogao spremiti vašu prijavu. Otključajte privjesak ključeva i pokušajte ponovno.",
+    "recordingStoppedLowDisk": "Snimanje je zaustavljeno jer je disk gotovo pun. Snimljeno je spremljeno.",
     "channelsRemoved": "Prijavljen je drugi račun pa su prethodne veze s YouTubeom i Twitchom te ključevi prijenosa uklonjeni.",
     "problemDetailsCopied": "Podaci o verziji su kopirani. Priložite datoteku zapisnika svojoj poruci."
   },
@@ -781,6 +785,8 @@
       "storage-busy": "Prvo završite prijenos, snimanje ili izvoz.",
       "storage-clean-failed": "Neke datoteke nije bilo moguće ukloniti. Pokušajte ponovno.",
       "folder-open-failed": "Mapu nije moguće otvoriti.",
+      "recording-missing": "Snimka više nije tamo gdje je spremljena.",
+      "clipper-open-failed": "Clipper nije moguće otvoriti. Pokušajte ponovno.",
       "generic": "Nešto nije u redu. Pokušajte ponovno.",
       "engine-init-failed": "Upravljački programi grafičke kartice možda su zastarjeli ili nisu podržani. Ažurirajte ih i ponovno pokrenite aplikaciju.",
       "engine-graphics-missing": "Nedostaju potrebne grafičke komponente. Ažurirajte sustav i ponovno pokrenite aplikaciju.",
@@ -805,6 +811,7 @@
       "settings-locked-live": "Završite prijenos i snimanje da biste ovo promijenili.",
       "encoder-unavailable": "Taj koder nije dostupan na ovom računalu.",
       "recording-folder-missing": "Mapa za snimke ne postoji. Odaberite drugu u postavkama.",
+      "recording-disk-full": "Na disku nema dovoljno slobodnog prostora za snimanje. Oslobodite prostor ili u postavkama odaberite drugu mapu.",
       "destination-live": "Najprije završite prijenos na ovom odredištu.",
       "destination-not-found": "To odredište više ne postoji.",
       "invalid-platform": "Ta platforma nije podržana.",
@@ -1378,7 +1385,12 @@
         },
         "protected": "Odaberite drugi naziv: ta datoteka pripada snimci.",
         "revealWindows": "Prikaži u File Exploreru",
-        "revealFailed": "Izvezeni video nije se mogao prikazati. Potražite ga u mapi koju ste odabrali."
+        "revealFailed": "Izvezeni video nije se mogao prikazati. Potražite ga u mapi koju ste odabrali.",
+        "sendToClipper": "Pošalji u Clipper",
+        "clipperMissing": "Seenalyze Clipper nije instaliran.",
+        "clipperDownload": "Preuzmi Clipper",
+        "clipperFailed": "Video nije moguće poslati u Clipper. Pokušajte ponovno.",
+        "clipperPageFailed": "Stranicu za preuzimanje nije moguće otvoriti. Pokušajte ponovno."
       },
       "background": {
         "title": "Pozadina",
