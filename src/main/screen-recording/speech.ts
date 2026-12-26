@@ -15,7 +15,7 @@ import { dirname, join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { abortable } from './abortable';
 import { helperPath, scriptPath } from './pages';
-import { checkWindowsSpeechRuntime, installWindowsSpeech, resolveWindowsSpeech, windowsSpeechArgs } from './windows-speech';
+import { checkWindowsSpeechRuntime, installWindowsSpeech, resolveWindowsSpeech, windowsModelFolder, windowsSpeechArgs } from './windows-speech';
 
 export type Caption = { start: number; end: number; text: string };
 
@@ -264,7 +264,7 @@ export class SpeechService {
       ? windowsSpeechArgs(port, executable)
       : ['serve', '--model', WHISPERKIT_MODEL_NAME, '--download-model-path', modelRootPath(), '--audio-encoder-compute-units', 'cpuAndGPU',
         '--text-decoder-compute-units', 'cpuAndGPU', '--use-prefill-cache', '--use-prefill-prompt', '--without-timestamps', '--host', '127.0.0.1', '--port', String(port)];
-    const child = spawn(executable, args, { windowsHide: true, env: { ...process.env, NO_COLOR: '1' }, stdio: ['ignore', 'ignore', 'pipe'] });
+    const child = spawn(executable, args, { cwd: IS_WINDOWS ? windowsModelFolder() : undefined, windowsHide: true, env: { ...process.env, NO_COLOR: '1' }, stdio: ['ignore', 'ignore', 'pipe'] });
     child.stderr?.on('data', (chunk: Buffer) => {
       const line = chunk.toString().trim();
       if (line && !IS_WINDOWS) this.log(`Caption recognizer: ${line.slice(0, 240)}`);

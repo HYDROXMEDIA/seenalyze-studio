@@ -198,7 +198,7 @@ class ElementFrames {
 // null when it has none. Each decoded piece is placed at its own time, so gaps
 // and delayed tracks stay in sync with the picture, and encoder start-up
 // samples (before time zero) are left out.
-async function decodeMp4Audio(read, track) {
+async function decodeMp4Audio(read, track, isCanceled) {
   const config = { codec: track.codec, sampleRate: track.sampleRate, numberOfChannels: track.channels, description: track.description };
   const support = await AudioDecoder.isConfigSupported(config).catch((error) => {
     console.warn('[export] could not check the sound decoder', error);
@@ -240,6 +240,8 @@ async function decodeMp4Audio(read, track) {
   decoder.configure(config);
   try {
     for await (const { sample, data } of sampleData(read, track.samples, 0, track.samples.length)) {
+      // Reading a long recording's sound takes a while; Cancel works during it too.
+      if (isCanceled()) throw new ExportCanceled();
       decoder.decode(new EncodedAudioChunk({ type: 'key', timestamp: Math.round(sample.time * 1e6), duration: Math.round(sample.duration * 1e6), data }));
       if (decoder.decodeQueueSize > 64) await new Promise((resolve) => setTimeout(resolve, 0));
     }
@@ -401,7 +403,7 @@ export async function runExport(job) {
   // is released before encoding starts instead of being kept for the whole export (half the memory for long sound).
   async function editedSound() {
     const sound = file !== null
-      ? file.audio === null ? null : await decodeMp4Audio(read, file.audio)
+      ? file.audio === null ? null : await decodeMp4Audio(read, file.audio, isCanceled)
       : await decodeWholeAudio(videoUrl, fileSize);
     return {
       edited: sound === null ? null : assembleSoundtrack(sound.channels, sound.sampleRate, clips),
@@ -426,7 +428,7 @@ export async function runExport(job) {
         codec: audioConfig === null ? null : audioConfig.codec === 'opus' ? 'opus' : 'aac'
       }
     });
-    if (!begin.ok) return begin.canceled ? { canceled: true } : { ok: false, protected: begin.protected === true };
+    if (!begin.ok) return begin.canceled ? { canceled: true } : { ok: false, protected: begin.protected === true, full: begin.full === true };
     // The macOS helper takes raw samples; elsewhere the audio is encoded here.
     const audioMode = soundtrack === null ? 'none' : begin.audio ?? 'pcm';
 
@@ -571,7 +573,8 @@ export async function runExport(job) {
     } catch (error) {
       // The export already failed with `error`; a pending write's own failure adds nothing.
       await sending.catch(() => undefined);
-      await api.exportCancel();
+      const full = await api.exportCancel();
+      if (full && !(error instanceof ExportCanceled)) return { ok: false, full: true };
       throw error;
     } finally {
       if (encoder.state !== 'closed') encoder.close();

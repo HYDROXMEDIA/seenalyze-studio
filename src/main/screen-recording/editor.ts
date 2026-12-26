@@ -8,6 +8,7 @@ import { basename, dirname, extname, join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { ensureRecordingDataSync, interactionLogPath, prepareRecordingData, removeRecordingData, editorProjectPath, editorProjectPaths, isGone } from './recording-data';
 import { cameraPath } from './recording';
+import { hasRecordingSpace } from '../recording-space';
 import { JsMuxer, type ExportAudioCodec } from './js-muxer';
 import { forgetMedia, mediaUrl } from './media-protocol';
 import { loadPage, preloadPath } from './pages';
@@ -54,6 +55,9 @@ type EditorEntry = {
   discarding: boolean;
   pendingSave: Promise<unknown>;
   transcriptionId?: string;
+  // Closing during an export is confirmed first: one question at a time, then the window may close.
+  askingToClose?: boolean;
+  closeConfirmed?: boolean;
 };
 
 // Largest project file accepted from the editor window.
@@ -202,6 +206,11 @@ export class EditorWindows {
     const entry: EditorEntry = { videoPath, window, job: null, beginning: false, saves: 0, lastExport: null, discarding: false, pendingSave: Promise.resolve() };
     releaseTrafficLightRoomInFullScreen(window);
     this.entries.set(videoPath, entry);
+    window.on('close', (event) => {
+      if (entry.job === null || entry.closeConfirmed) return;
+      event.preventDefault();
+      void this.confirmClose(entry);
+    });
     window.on('closed', () => {
       void this.cancelJob(entry);
       if (entry.transcriptionId) this.deps.cancelTranscription(entry.transcriptionId);
@@ -300,14 +309,51 @@ export class EditorWindows {
     return null;
   }
 
-  private async cancelJob(entry: EditorEntry): Promise<void> {
+  private async confirmClose(entry: EditorEntry): Promise<void> {
+    if (entry.askingToClose) return;
+    entry.askingToClose = true;
+    try {
+      const choice = await dialog.showMessageBox(entry.window, {
+        type: 'warning',
+        message: t('dialogs.stopExport'),
+        detail: t('dialogs.stopExportDetail'),
+        buttons: [t('dialogs.stopExportConfirm'), t('dialogs.keepExporting')],
+        defaultId: 1,
+        cancelId: 1,
+        noLink: true
+      });
+      if (choice.response !== 0 || entry.window.isDestroyed()) return;
+      entry.closeConfirmed = true;
+      entry.window.close();
+    } catch (error) {
+      // The window stays open and the export keeps running.
+      this.deps.log(`Closing during an export could not be confirmed: ${errorText(error)}`);
+    } finally {
+      entry.askingToClose = false;
+    }
+  }
+
+  // True when the canceled export was writing to a drive that is (nearly) full.
+  private async cancelJob(entry: EditorEntry): Promise<boolean> {
     const job = entry.job;
-    if (job === null) return;
+    if (job === null) return false;
     entry.job = null;
     job.child?.kill();
     job.js?.kill();
     await job.finished.catch((error: unknown) => this.deps.log(`Canceled export did not stop cleanly: ${errorText(error)}`));
+    const full = await this.outOfSpace(job);
     await fs.rm(job.filePath, { force: true }).catch((error: unknown) => this.deps.log(`Canceled export file could not be removed: ${errorText(error)}`));
+    return full;
+  }
+
+  // Measured before the unfinished file is removed. Finishing a video can need room for a second
+  // copy of it, so a drive with less free than the file's size counts as full.
+  private async outOfSpace(job: ExportJob): Promise<boolean> {
+    const written = await statIfPresent(job.filePath).catch((error: unknown) => {
+      this.deps.log(`Unfinished export could not be measured: ${errorText(error)}`);
+      return null;
+    });
+    return !(await hasRecordingSpace(dirname(job.target), undefined, written?.size ?? 0));
   }
 
   private exportFailed(entry: EditorEntry, job: ExportJob, reason: string): void {
@@ -316,8 +362,10 @@ export class EditorWindows {
     entry.job = null;
     job.failed = true;
     this.deps.log(`Editor export failed: ${reason}`);
-    void fs.rm(job.filePath, { force: true }).catch((error: unknown) => this.deps.log(`Failed export file could not be removed: ${errorText(error)}`));
-    if (!entry.window.isDestroyed()) entry.window.webContents.send('editor:export-failed');
+    void this.outOfSpace(job).then(async (full) => {
+      if (!entry.window.isDestroyed()) entry.window.webContents.send('editor:export-failed', full);
+      await fs.rm(job.filePath, { force: true });
+    }).catch((error: unknown) => this.deps.log(`Failed export could not be cleaned up: ${errorText(error)}`));
   }
 
   // Writes one message to the export helper, waiting while its input is full.
@@ -619,6 +667,11 @@ export class EditorWindows {
       if (await this.isProtected(result.filePath)) return { ok: false, protected: true };
 
       const target = result.filePath;
+      if (!(await hasRecordingSpace(dirname(target)))) {
+        this.deps.log('Editor export refused: the drive is nearly full');
+        return { ok: false, full: true };
+      }
+      entry.closeConfirmed = false;
       const temporary = join(dirname(target), `.${basename(target, extname(target))}.${randomUUID().slice(0, 8)}.exporting.mp4`);
       if (builtIn) {
         let js: JsMuxer;
@@ -742,8 +795,9 @@ export class EditorWindows {
       }
       if (!ok) {
         this.deps.log('Editor export could not be finished');
+        const full = await this.outOfSpace(job);
         await fs.rm(job.filePath, { force: true }).catch((error: unknown) => this.deps.log(`Unfinished export file could not be removed: ${errorText(error)}`));
-        return { ok: false };
+        return { ok: false, full };
       }
       entry.lastExport = job.target;
       this.deps.log('Editor export saved');
@@ -753,7 +807,7 @@ export class EditorWindows {
 
     ipcMain.handle('editor:export-cancel', async (event) => {
       const entry = this.entryFor(event);
-      if (entry !== null) await this.cancelJob(entry);
+      return entry !== null && await this.cancelJob(entry);
     });
 
     // Shows the video this window exported last.

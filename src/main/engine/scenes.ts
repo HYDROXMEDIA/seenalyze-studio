@@ -1,7 +1,7 @@
 // Scene graph: scenes, sources, scene items, transforms, properties and
 // persistence of the scene collection.
 
-import type { ItemPlacement, ItemTransformDTO, ItemTransformPatch, PropertyDTO, PropertyKind, SceneDTO, SceneReadiness, SourceChoiceDTO, SourceKind, SourceTransform, SourceTransformDTO, TransformAnchor, TransformPreset } from "../../shared/types";
+import type { ItemPlacement, ItemTransformDTO, ItemTransformPatch, MissingSourceDTO, PropertyDTO, PropertyKind, SceneDTO, SceneReadiness, SourceChoiceDTO, SourceKind, SourceTransform, SourceTransformDTO, TransformAnchor, TransformPreset } from "../../shared/types";
 import { boundingBox } from "../../shared/transform-geometry";
 import { onCanvas, TRANSFORM_ANCHORS, validateTransform } from "../../shared/transforms";
 import type { EngineSession } from "./engine";
@@ -315,7 +315,8 @@ export class SceneGraph {
         }))
         .reverse();
       const transition = this.transitionOverrides.get(name);
-      return transition ? { name, items, transition } : { name, items };
+      const missing = this.missingIn(name);
+      return { name, items, ...(transition && { transition }), ...(missing.length > 0 && { missing }) };
     });
   }
 
@@ -325,6 +326,31 @@ export class SceneGraph {
 
   get unavailableSourceCount(): number {
     return this.unavailable.size;
+  }
+
+  /** Saved sources of a scene that could not be opened, once each. */
+  private missingIn(scene: string): MissingSourceDTO[] {
+    const names = new Set((this.unavailableItems.get(scene) ?? []).map(({ item }) => item.source));
+    return [...names].map((name) => ({ name, kind: this.unavailable.get(name)?.kind ?? "other" }));
+  }
+
+  /** Global audio sources that could not be opened. */
+  missingAudio(): string[] {
+    return [...this.globalAudio.values()].filter((name) => this.unavailable.has(name));
+  }
+
+  /** Forgets a source that could not be opened: in one scene, or (null) on its global audio channel. */
+  removeMissingSource(scene: string | null, name: string): void {
+    if (!this.unavailable.has(name)) throw new Error("source-not-found");
+    if (scene === null) {
+      for (const [channel, source] of this.globalAudio) if (source === name) this.globalAudio.delete(channel);
+    } else {
+      this.requireScene(scene);
+      const rest = (this.unavailableItems.get(scene) ?? []).filter(({ item }) => item.source !== name);
+      if (rest.length > 0) this.unavailableItems.set(scene, rest);
+      else this.unavailableItems.delete(scene);
+    }
+    this.forgetUnusedUnavailable();
   }
 
   createScene(name: string): void {

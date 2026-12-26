@@ -4,6 +4,7 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { hostname } from "node:os";
 import { app, shell } from "electron";
+import { deviceInfoHeaders } from "./device-info";
 import type { DesignRequest, OverlayDefinition, SeenalyzeAccount } from "../../shared/overlays";
 import type { SessionStatus } from "../../shared/types";
 import { studioConfig } from "../config";
@@ -43,6 +44,7 @@ function deviceHeaders(): Record<string, string> {
     "X-Seenalyze-App": `studio/${app.getVersion()}`,
     "X-Seenalyze-Platform": process.platform,
     "X-Seenalyze-Device": encodeURIComponent(Array.from(hostname()).slice(0, 80).join("")),
+    ...deviceInfoHeaders(),
   };
 }
 

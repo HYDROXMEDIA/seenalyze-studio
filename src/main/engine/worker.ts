@@ -58,6 +58,8 @@ export interface EngineState {
   scenes: SceneDTO[];
   availableSourceKinds: SourceKind[];
   unavailableSourceCount: number;
+  /** Global audio sources that could not be opened. */
+  missingAudio: string[];
   activeScene: string | null;
   audio: AudioSourceDTO[];
   encoders: EncoderOption[];
@@ -171,6 +173,7 @@ const handlers = {
       scenes: graph.listScenes(),
       availableSourceKinds: graph.availableKinds(),
       unavailableSourceCount: graph.unavailableSourceCount,
+      missingAudio: graph.missingAudio(),
       activeScene: graph.activeScene,
       audio: need(audio).list(),
       encoders: need(engine).availableEncoders(),
@@ -212,6 +215,7 @@ const handlers = {
   retargetChatOverlays: (origin: string): number => need(scenes).retargetChatOverlays(origin),
   resizeOverlaySources: (overlayId: string, width: number, height: number): number => need(scenes).resizeOverlaySources(overlayId, width, height),
   removeSceneItem: (scene: string, itemId: number) => withScenes((graph) => graph.removeSceneItem(scene, itemId)),
+  removeMissingSource: (scene: string | null, name: string) => withScenes((graph) => graph.removeMissingSource(scene, name)),
   setItemVisible: (scene: string, itemId: number, visible: boolean) => need(scenes).setItemVisible(scene, itemId, visible),
   setItemLocked: (scene: string, itemId: number, locked: boolean) => need(scenes).setItemLocked(scene, itemId, locked),
   moveSceneItem: (scene: string, itemId: number, direction: "up" | "down") => need(scenes).moveSceneItem(scene, itemId, direction),

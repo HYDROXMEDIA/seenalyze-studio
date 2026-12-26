@@ -81,6 +81,8 @@ export interface StudioApi {
   listSourceChoices(scene: string): Promise<SourceChoiceDTO[]>;
   addExistingSource(scene: string, source: string): Promise<string>;
   removeSceneItem(scene: string, itemId: number): Promise<void>;
+  /** Forgets a source that could not be opened: in a scene, or (null) in the audio mixer. */
+  removeMissingSource(scene: string | null, name: string): Promise<void>;
   setItemVisible(scene: string, itemId: number, visible: boolean): Promise<void>;
   setItemLocked(scene: string, itemId: number, locked: boolean): Promise<void>;
   moveSceneItem(scene: string, itemId: number, direction: "up" | "down"): Promise<void>;
@@ -386,6 +388,7 @@ export const STUDIO_METHODS: readonly StudioMethod[] = [
   "listSourceChoices",
   "addExistingSource",
   "removeSceneItem",
+  "removeMissingSource",
   "setItemVisible",
   "setItemLocked",
   "moveSceneItem",

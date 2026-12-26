@@ -35,3 +35,11 @@ describe("recording disk space", () => {
     expect(stops).toBe(2);
   });
 });
+
+describe("room for an export", () => {
+  test("a large video needs at least its own size free", async () => {
+    const space = async () => ({ freeBytes: 3 * MIN_RECORDING_FREE_BYTES });
+    expect(await hasRecordingSpace("/x", space, 2 * MIN_RECORDING_FREE_BYTES)).toBe(true);
+    expect(await hasRecordingSpace("/x", space, 4 * MIN_RECORDING_FREE_BYTES)).toBe(false);
+  });
+});

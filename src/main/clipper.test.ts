@@ -24,6 +24,9 @@ function system(overrides: Partial<ClipperSystem> & { files?: string[] } = {}) {
   return { value, calls, started };
 }
 
+/** What the registry script prints: the key's command as base64 of its UTF-8 bytes. */
+const printed = (exe: string) => async () => `${Buffer.from(`"${exe}" "%1"`, "utf8").toString("base64")}\r\n`;
+
 const failure = (extra: Record<string, unknown>) => async () => {
   throw Object.assign(new Error("failed"), extra);
 };
@@ -50,22 +53,18 @@ describe("openInClipper", () => {
     expect(started).toEqual([{ program: exe, args: [FILE] }]);
   });
 
-  test("Windows follows the registry to a chosen folder", async () => {
-    const exe = "D:\\Apps\\Seenalyze Clipper\\Seenalyze Clipper.exe";
-    const { value, started } = system({
-      platform: "win32",
-      files: [exe],
-      run: async () => `\r\nHKEY_CURRENT_USER\\x\r\n    (Default)    REG_SZ    "${exe}" "%1"\r\n`,
-    });
+  test("Windows follows the registry to a chosen folder, accents and all", async () => {
+    const exe = "D:\\Programok\\Árvíztűrő Donát\\Seenalyze Clipper\\Seenalyze Clipper.exe";
+    const { value, started } = system({ platform: "win32", files: [exe], run: printed(exe) });
     expect(await openInClipper(FILE, value)).toBe("opened");
     expect(started[0]?.program).toBe(exe);
   });
 
-  test("Windows without the key, or with a stale one, is not installed", async () => {
-    expect(await openInClipper(FILE, system({ platform: "win32", run: failure({ code: 1 }) }).value)).toBe("not-installed");
-    const stale = system({ platform: "win32", run: async () => `(Default) REG_SZ "C:\\gone.exe" "%1"` });
+  test("Windows without the key, or with a stale one, is not installed; a failed lookup is thrown", async () => {
+    expect(await openInClipper(FILE, system({ platform: "win32" }).value)).toBe("not-installed");
+    const stale = system({ platform: "win32", run: printed("C:\\gone.exe") });
     expect(await openInClipper(FILE, stale.value)).toBe("not-installed");
-    await expect(openInClipper(FILE, system({ platform: "win32", run: failure({ code: "ENOENT" }) }).value)).rejects.toThrow("failed");
+    await expect(openInClipper(FILE, system({ platform: "win32", run: failure({ code: 1 }) }).value)).rejects.toThrow("failed");
   });
 
   test("Linux finds the command or an AppImage", async () => {

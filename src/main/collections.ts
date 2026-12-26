@@ -33,14 +33,19 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+/** The parts of a saved scene item the engine needs to place it again. */
+function isSavedItem(item: unknown): boolean {
+  return isRecord(item) && typeof item.source === "string" && [item.position, item.scale, item.bounds, item.crop].every(isRecord);
+}
+
 /** Shape check for collection data read from disk; null when it is not one. */
 export function sanitizeCollection(value: unknown): SceneCollection | null {
   if (!isRecord(value)) return null;
   const { sceneOrder, scenes, sources, globalAudio, activeScene } = value;
   if (!Array.isArray(sceneOrder) || !sceneOrder.every((name) => typeof name === "string")) return null;
-  if (!isRecord(scenes) || !Object.values(scenes).every(Array.isArray)) return null;
-  if (!Array.isArray(sources) || !sources.every((source) => isRecord(source) && typeof source.name === "string" && typeof source.inputId === "string")) return null;
-  if (!Array.isArray(globalAudio)) return null;
+  if (!isRecord(scenes) || !Object.values(scenes).every((items) => Array.isArray(items) && items.every(isSavedItem))) return null;
+  if (!Array.isArray(sources) || !sources.every((source) => isRecord(source) && typeof source.name === "string" && typeof source.inputId === "string" && isRecord(source.settings))) return null;
+  if (!Array.isArray(globalAudio) || !globalAudio.every((entry) => isRecord(entry) && typeof entry.channel === "number" && typeof entry.source === "string")) return null;
   return {
     ...(value as unknown as SceneCollection),
     activeScene: typeof activeScene === "string" ? activeScene : null,

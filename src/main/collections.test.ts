@@ -102,3 +102,12 @@ describe("collection data", () => {
     }
   });
 });
+
+test("a collection with a damaged item, source or audio channel is rejected instead of crashing the engine", () => {
+  const base = { activeScene: null, sceneOrder: ["A"], scenes: { A: [] }, sources: [], globalAudio: [] };
+  expect(sanitizeCollection(base)).not.toBeNull();
+  expect(sanitizeCollection({ ...base, scenes: { A: [null] } })).toBeNull();
+  expect(sanitizeCollection({ ...base, scenes: { A: [{ source: "x" }] } })).toBeNull();
+  expect(sanitizeCollection({ ...base, sources: [{ name: "x", inputId: "y" }] })).toBeNull();
+  expect(sanitizeCollection({ ...base, globalAudio: [null] })).toBeNull();
+});

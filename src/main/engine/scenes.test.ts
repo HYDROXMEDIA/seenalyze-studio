@@ -212,3 +212,26 @@ test("duplicating a source keeps its volume", () => {
   expect(graph.takePendingVolume(copy.sourceName)).toBe(0.4);
   expect(mixer.volumeOf(copy.sourceName)).toBeUndefined();
 });
+
+describe("sources that could not be opened", () => {
+  const item = (source: string) => ({ source, visible: true, locked: false, position: { x: 0, y: 0 }, scale: { x: 1, y: 1 }, rotation: 0, alignment: 5, boundsType: 0, boundsAlignment: 0, bounds: { x: 0, y: 0 }, crop: { left: 0, right: 0, top: 0, bottom: 0 } });
+  const saved: SceneCollection = {
+    activeScene: "Scene",
+    sceneOrder: ["Scene"],
+    scenes: { Scene: [item("Gone")] },
+    sources: ["Gone", "Gone mic"].map((name) => ({ name, kind: "camera" as const, inputId: "not_installed", settings: {}, muted: false })),
+    globalAudio: [{ channel: 3, source: "Gone mic" }],
+  };
+
+  test("are listed where they belong and can be removed for good", () => {
+    const { graph } = fixture(structuredClone(saved));
+    expect(graph.listScenes()[0].missing).toEqual([{ name: "Gone", kind: "camera" }]);
+    expect(graph.missingAudio()).toEqual(["Gone mic"]);
+    graph.removeMissingSource("Scene", "Gone");
+    graph.removeMissingSource(null, "Gone mic");
+    expect(graph.listScenes()[0].missing).toBeUndefined();
+    expect(graph.missingAudio()).toEqual([]);
+    expect(graph.save().sources).toEqual([]);
+    expect(() => graph.removeMissingSource(null, "Gone")).toThrow("source-not-found");
+  });
+});

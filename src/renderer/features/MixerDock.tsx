@@ -15,6 +15,7 @@ import { useAction } from "@/lib/use-action";
 import { cn } from "@/lib/utils";
 import { useStudio } from "@/store/studio";
 import { AudioSettingsDialog } from "./AudioSettingsDialog";
+import { MissingSourceRow } from "./MissingSourceRow";
 import { SourcePropertiesDialog } from "./SourcePropertiesDialog";
 import { Spinner } from "@/components/Spinner";
 
@@ -40,13 +41,14 @@ function useMeterLevels(peak: number[] | undefined): number[] {
 export function MixerDock() {
   const t = useTranslations("mixer");
   const audio = useStudio((state) => state.snapshot?.audio ?? []);
+  const missing = useStudio((state) => state.snapshot?.missingAudio);
   const [editing, setEditing] = useState<string | null>(null);
   const [tuning, setTuning] = useState<string | null>(null);
   const tuningMicrophone = audio.find((source) => source.name === tuning)?.microphone ?? false;
 
   return (
     <Dock title={t("title")}>
-      {audio.length === 0 ? (
+      {audio.length === 0 && !missing?.length ? (
         <DockEmpty icon={SlidersHorizontalIcon} text={t("empty")} />
       ) : (
         <div className="grid grid-cols-1 gap-4 p-3">
@@ -62,6 +64,7 @@ export function MixerDock() {
               onAudioSettings={setTuning}
             />
           ))}
+          {missing?.map((name) => <MissingSourceRow key={name} name={name} scene={null} />)}
         </div>
       )}
       <SourcePropertiesDialog source={editing} onClose={() => setEditing(null)} />
@@ -231,6 +234,11 @@ function DevicePicker({ source, microphone }: { source: string; microphone: bool
         ) : !choice || choice.options.length === 0 ? (
           <p className="px-3 py-4 text-center text-sm text-muted-foreground">{t("noDevices")}</p>
         ) : (
+          <>
+          {/* An unplugged device leaves the channel silent with nothing selected in the list. */}
+          {choice.current !== "default" && !choice.options.some((option) => option.value === choice.current) && (
+            <p role="status" className="px-2 py-2 text-sm text-destructive">{t("deviceMissing")}</p>
+          )}
           <div role="listbox" aria-label={t("device", { name: source })} onKeyDown={listKeys} className="grid max-h-72 overflow-y-auto">
             {choice.options.map((option) => {
               const selected = option.value === choice.current;
@@ -252,6 +260,7 @@ function DevicePicker({ source, microphone }: { source: string; microphone: bool
               );
             })}
           </div>
+          </>
         )}
       </PopoverContent>
     </Popover>

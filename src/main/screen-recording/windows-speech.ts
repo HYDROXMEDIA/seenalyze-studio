@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { createWriteStream, promises as fs } from 'node:fs';
 import { statIfPresent } from './atomic-file';
 import { cpus } from 'node:os';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { Readable, Transform } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 
@@ -120,8 +120,8 @@ async function installRuntime(variant: Variant, signal: AbortSignal): Promise<st
     await downloadVerified(`https://github.com/ggml-org/whisper.cpp/releases/download/${VERSION}/${archiveName}`, archive, hash, signal);
     try {
       await new Promise<void>((resolve, reject) => {
-        // Paths are passed as process arguments, never interpolated into PowerShell code.
-        execFile('tar.exe', ['-xf', archive, '-C', directory], { windowsHide: true, timeout: 60000 }, (error) => error ? reject(new Error('Speech runtime could not be unpacked. Try setup again.')) : resolve());
+        // Names relative to the folder, so tar never has to decode an accented user folder from its arguments.
+        execFile('tar.exe', ['-xf', basename(archive)], { cwd: directory, windowsHide: true, timeout: 60000 }, (error) => error ? reject(new Error('Speech runtime could not be unpacked. Try setup again.')) : resolve());
       });
       if (await findServer(directory) === null) throw new Error('Speech runtime is incomplete. Try setup again.');
       await fs.writeFile(installedMarker(variant), hash);
@@ -156,9 +156,13 @@ export async function installWindowsSpeech(signal: AbortSignal): Promise<string>
   return server;
 }
 
+// whisper-server receives its arguments in the system code page but reads paths as UTF-8, so a user folder such
+// as "Donát" would break the model path: it starts in the model's folder and is given the file name alone.
+export const windowsModelFolder = () => dirname(windowsModelPath());
+
 // The server keeps no context between requests by default, so each dictation starts fresh.
 export function windowsSpeechArgs(port: number, server: string): string[] {
   const threads = String(Math.max(4, Math.min(8, cpus().length - 2)));
   const gpu = variantOf(server) === 'cuda' ? ['--flash-attn'] : ['--no-gpu'];
-  return ['--model', windowsModelPath(), '--host', '127.0.0.1', '--port', String(port), '--language', 'auto', '--threads', threads, ...gpu, '--no-timestamps'];
+  return ['--model', basename(windowsModelPath()), '--host', '127.0.0.1', '--port', String(port), '--language', 'auto', '--threads', threads, ...gpu, '--no-timestamps'];
 }

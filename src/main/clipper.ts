@@ -8,7 +8,16 @@ import path from "node:path";
 
 const APP_NAME = "Seenalyze Clipper";
 /** Written by Clipper's Windows installer; it names the program even in a folder the user chose. */
-const WINDOWS_COMMAND_KEY = "HKCU\\Software\\Classes\\SeenalyzeClipper.Video\\shell\\open\\command";
+const WINDOWS_COMMAND_KEY = "Registry::HKEY_CURRENT_USER\\Software\\Classes\\SeenalyzeClipper.Video\\shell\\open\\command";
+/**
+ * Prints the key's default value as base64 of its UTF-8 bytes, or nothing without the key. reg.exe prints in
+ * the console's code page, which garbles a folder such as "Donát".
+ */
+const WINDOWS_COMMAND_SCRIPT = [
+  "$ErrorActionPreference = 'Stop'",
+  `$key = '${WINDOWS_COMMAND_KEY}'`,
+  "if (Test-Path -LiteralPath $key) { [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes([string](Get-Item -LiteralPath $key).GetValue(''))) }",
+].join("; ");
 
 export type ClipperResult = "opened" | "not-installed";
 
@@ -70,16 +79,10 @@ async function windowsProgram(system: ClipperSystem): Promise<string | null> {
   const local = system.env.LOCALAPPDATA;
   const usual = local ? path.win32.join(local, "Programs", APP_NAME, `${APP_NAME}.exe`) : null;
   if (usual !== null && system.isFile(usual)) return usual;
-  const reg = path.win32.join(system.env.SystemRoot ?? "C:\\Windows", "System32", "reg.exe");
-  let output: string;
-  try {
-    output = await system.run(reg, ["query", WINDOWS_COMMAND_KEY, "/ve"]);
-  } catch (error) {
-    // reg.exe exits with 1 when the key is missing: Clipper was never installed here.
-    if ((error as { code?: unknown }).code === 1) return null;
-    throw error;
-  }
-  const registered = /REG_SZ\s+"([^"]+\.exe)"/iu.exec(output)?.[1];
+  const powershell = path.win32.join(system.env.SystemRoot ?? "C:\\Windows", "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
+  const output = await system.run(powershell, ["-NoProfile", "-NonInteractive", "-Command", WINDOWS_COMMAND_SCRIPT]);
+  const command = Buffer.from(output.trim(), "base64").toString("utf8");
+  const registered = /^"([^"]+\.exe)"/iu.exec(command)?.[1];
   // An uninstall can leave the key behind.
   return registered !== undefined && system.isFile(registered) ? registered : null;
 }

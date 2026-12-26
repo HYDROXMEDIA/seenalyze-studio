@@ -9,10 +9,13 @@ const CHECK_INTERVAL_MS = 5000;
 
 type SpaceReader = (folder: string) => Promise<{ freeBytes: number }>;
 
-/** False when the drive is too full to record. A drive that cannot be measured does not block recording. */
-export async function hasRecordingSpace(folder: string, space: SpaceReader = diskSpace): Promise<boolean> {
+/**
+ * False when the drive is too full to record or export. A drive that cannot be measured does not block anything.
+ * `needed` asks for more than the usual minimum, for example room for a second copy of a large video.
+ */
+export async function hasRecordingSpace(folder: string, space: SpaceReader = diskSpace, needed = 0): Promise<boolean> {
   try {
-    return (await space(folder)).freeBytes >= MIN_RECORDING_FREE_BYTES;
+    return (await space(folder)).freeBytes >= Math.max(MIN_RECORDING_FREE_BYTES, needed);
   } catch (error) {
     console.warn("[recording] free disk space could not be read", error);
     return true;

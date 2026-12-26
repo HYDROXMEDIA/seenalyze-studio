@@ -81,3 +81,34 @@ test('discard cancellation preserves files; confirmation removes camera, source 
 });
 
 afterAll(async () => { delete globalThis.__recordingFixesTest; await rm(directory, { recursive: true, force: true }); });
+
+test('closing an editor during an export asks first, and stopping cancels it', async () => {
+  const video = join(directory, 'Screen Recording export.mp4');
+  await writeFile(video, 'video');
+  const editors = new EditorWindows({ log() {}, theme: () => 'dark' });
+  await editors.open(video);
+  const window = state.windows.at(-1);
+  const entry = [...editors.entries.values()][0];
+  const partial = join(directory, '.partial.exporting.mp4');
+  await writeFile(partial, 'partial');
+  entry.job = { filePath: partial, target: join(directory, 'out.mp4'), child: null, js: null, finished: Promise.resolve(false), finishing: false, failed: false };
+  let closed = 0;
+  window.close = () => { closed += 1; window.destroy(); };
+  const attempt = async () => {
+    let prevented = false;
+    window.emit('close', { preventDefault: () => { prevented = true; } });
+    await new Promise(resolve => setTimeout(resolve, 20));
+    return prevented;
+  };
+  state.response = 1;
+  assert.equal(await attempt(), true);
+  assert.equal(state.dialog.message, 'dialogs.stopExport');
+  assert.equal(closed, 0);
+  assert.notEqual(entry.job, null);
+  state.response = 0;
+  assert.equal(await attempt(), true);
+  await new Promise(resolve => setTimeout(resolve, 20));
+  assert.equal(closed, 1);
+  assert.equal(entry.job, null);
+  await assert.rejects(access(partial));
+});

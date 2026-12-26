@@ -1199,6 +1199,8 @@ $('toast-download').addEventListener('click', async () => {
 
 const exportChoice = { resolution: 'source', fps: 60, quality: 'high' };
 let exportCanceled = false;
+// Why the main process ended the running export, when it did: shown instead of a later, vaguer error.
+let exportFailure = null;
 
 function exportSize() {
   const shortSide = RESOLUTIONS.find((entry) => entry.id === exportChoice.resolution)?.shortSide ?? Infinity;
@@ -1259,6 +1261,7 @@ function setProgress(fraction) {
   const percent = Math.round(fraction * 100);
   $('progress-fill').style.width = `${percent}%`;
   $('progress-value').textContent = t('editor.export.percent', { percent });
+  $('progress-track').setAttribute('aria-valuenow', String(percent));
 }
 
 async function startExport() {
@@ -1266,6 +1269,7 @@ async function startExport() {
   if (!video.paused) video.pause();
   const size = exportSize();
   exportCanceled = false;
+  exportFailure = null;
   setExporting(true);
   setProgress(0);
   try {
@@ -1285,11 +1289,12 @@ async function startExport() {
     });
     if (result.canceled) return;
     if (result.protected) showToast(t('editor.export.protected'));
-    else showToast(t(result.ok ? 'editor.export.saved' : 'editor.export.failed'), { reveal: result.ok });
+    else if (result.ok) showToast(t('editor.export.saved'), { reveal: true });
+    else showToast(result.full ? t('editor.export.diskFull') : exportFailure ?? t('editor.export.failed'));
   } catch (error) {
     if (!(error instanceof ExportCanceled)) {
       console.error(error);
-      showToast(t(error instanceof Error && error.message === 'unsupported' ? 'editor.export.unsupported' : 'editor.export.failed'));
+      showToast(error instanceof Error && error.message === 'unsupported' ? t('editor.export.unsupported') : exportFailure ?? t('editor.export.failed'));
     }
   } finally {
     setExporting(false);
@@ -1313,9 +1318,10 @@ $('export-dialog').addEventListener('close', () => {
 $('export-cancel').addEventListener('click', () => {
   exportCanceled = true;
 });
-api.onExportFailed(() => {
+api.onExportFailed((full) => {
   exportCanceled = true;
-  showToast(t('editor.export.failed'));
+  exportFailure = t(full ? 'editor.export.diskFull' : 'editor.export.failed');
+  showToast(exportFailure);
 });
 
 // ---- Start ----------------------------------------------------------------

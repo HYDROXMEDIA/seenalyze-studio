@@ -66,7 +66,7 @@ import * as youtube from "./platforms/youtube";
 import { deleteSecret, getSecret, hasSecret, secretNames, setSecret } from "./secrets";
 import { SnapshotGate } from "./snapshot-gate";
 import { debounced, readJson, takeMovedAsideFiles, throttled, writeJson } from "./store";
-import { CollectionFiles, migrateWorkspace, type WorkspaceFields } from "./collections";
+import { CollectionFiles, migrateWorkspace, type WorkspaceFields, sanitizeCollection } from "./collections";
 import { Workspace } from "./workspace";
 import { findImportCandidates, importRoots, readImportCandidate, readImportFile, type ConvertedCollection } from "./obs-import";
 import { DEFAULT_AUDIO_FORMAT, sanitizeVideoFormat, type AudioFormat } from "../shared/formats";
@@ -337,7 +337,7 @@ export class Studio {
         if (this.engine.running && this.engineState) this.state.collection = await this.engine.call("saveCollection");
       },
       applyVideo: (video) => this.api.setVideoSettings(video),
-      writeState: () => writeJson(STATE_FILE, this.state),
+      writeState: () => this.writeState(),
       settingsChanged: async () => {
         this.ensureEncoder();
         await this.syncReplay();
@@ -435,7 +435,9 @@ export class Studio {
     else if (this.eraseResult && this.eraseResult.failed.length > 0) this.notify({ kind: "error", key: "notices.localDataEraseFailed" });
     this.eraseResult = null;
     // Saved settings that could not be read were reset; the user learns where the old file was kept.
-    for (const backup of takeMovedAsideFiles()) this.notify({ kind: "error", key: "notices.dataReset", values: { file: path.basename(backup) } });
+    for (const { backup, restored } of takeMovedAsideFiles()) {
+      this.notify({ kind: "error", key: restored ? "notices.dataRestored" : "notices.dataReset", values: { file: path.basename(backup) } });
+    }
     this.pushSnapshot();
   }
 
@@ -622,6 +624,7 @@ export class Studio {
     listSourceChoices: async (scene) => this.engine.call("listSourceChoices", requireName(scene)),
     addExistingSource: async (scene, source) => this.mutate(() => this.engine.call("addExistingSource", requireName(scene), requireName(source))),
     removeSceneItem: async (scene, itemId) => this.mutate(() => this.engine.call("removeSceneItem", requireName(scene), requireItemId(itemId))),
+    removeMissingSource: async (scene, name) => this.mutate(() => this.engine.call("removeMissingSource", scene === null ? null : requireName(scene), requireName(name))),
     setItemVisible: async (scene, itemId, visible) => this.mutate(() => this.engine.call("setItemVisible", requireName(scene), requireItemId(itemId), requireBoolean(visible))),
     setItemLocked: async (scene, itemId, locked) => this.mutate(() => this.engine.call("setItemLocked", requireName(scene), requireItemId(itemId), requireBoolean(locked))),
     moveSceneItem: async (scene, itemId, direction) => this.mutate(() => this.engine.call("moveSceneItem", requireName(scene), requireItemId(itemId), direction === "up" ? "up" : "down")),
@@ -1988,6 +1991,7 @@ export class Studio {
       availableSourceKinds: engine?.availableSourceKinds ?? [],
       activeScene: this.editingScene(),
       audio: engine?.audio ?? [],
+      missingAudio: engine?.missingAudio ?? [],
       video: this.state.video,
       encoders: engine?.encoders ?? [],
       selectedEncoder: this.state.encoder ?? "",
@@ -2341,7 +2345,7 @@ export class Studio {
   }
 
   private loadState(): PersistedState {
-    const saved = readJson<Partial<PersistedState>>(STATE_FILE, {});
+    const saved = readJson<Partial<PersistedState>>(STATE_FILE, {}, isReadableState);
     return {
       version: 1,
       video: saved.video ? sanitizeVideo(saved.video) : DEFAULT_VIDEO,
@@ -2352,7 +2356,7 @@ export class Studio {
       broadcastInfo: saved.broadcastInfo ?? {},
       accounts: saved.accounts ?? [],
       accountOwner: typeof saved.accountOwner === "string" ? saved.accountOwner : null,
-      collection: saved.collection ?? null,
+      collection: saved.collection ? sanitizeCollection(saved.collection) : null,
       overlayPort: saved.overlayPort ?? DEFAULT_OVERLAY_PORT,
       transition: sanitizeTransition(saved.transition),
       hotkeys: sanitizeHotkeys(saved.hotkeys),
@@ -2367,6 +2371,11 @@ export class Studio {
     };
   }
 
+  /** Keeps the previous version too, restored if this one is ever unreadable. */
+  private writeState(): void {
+    writeJson(STATE_FILE, this.state, { backup: true });
+  }
+
   private async saveNow(): Promise<void> {
     // Only replace the saved collection with one the engine actually produced.
     let unread: Error | null = null;
@@ -2378,10 +2387,17 @@ export class Studio {
       }
     }
     // Settings are still written when the scenes could not be read; they keep their last saved version.
-    writeJson(STATE_FILE, this.state);
+    this.writeState();
     // The caller logs this and tells the user that the latest scene changes are not saved.
     if (unread) throw unread;
   }
+}
+
+/** Saved state the studio can use as it is: an object whose scene collection, if any, can be loaded. */
+function isReadableState(value: unknown): boolean {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
+  const { collection } = value as { collection?: unknown };
+  return !collection || sanitizeCollection(collection) !== null;
 }
 
 /** A stinger's video must still exist; other transitions need no file. */

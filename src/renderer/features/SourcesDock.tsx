@@ -47,6 +47,7 @@ import { cn } from "@/lib/utils";
 import { useClipboard } from "@/store/clipboard";
 import { useStudio } from "@/store/studio";
 import { AddSourceDialog } from "./AddSourceDialog";
+import { MissingSourceRow } from "./MissingSourceRow";
 import { EffectsDialog } from "./EffectsDialog";
 import { PICTURELESS_KINDS, SourcePropertiesDialog } from "./SourcePropertiesDialog";
 import { SourceTransformDialog } from "./SourceTransformDialog";
@@ -223,7 +224,7 @@ export function SourcesDock() {
         </Tooltip>
       }
     >
-      {scene.items.length === 0 ? (
+      {scene.items.length === 0 && !scene.missing ? (
         <DockEmpty
           icon={ClapperboardIcon}
           text={t("empty")}
@@ -292,6 +293,9 @@ export function SourcesDock() {
               </ListRow>
             );
           })}
+          {scene.missing?.map((source) => (
+            <MissingSourceRow key={source.name} name={source.name} scene={scene.name} />
+          ))}
         </div>
       )}
 

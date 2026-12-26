@@ -274,6 +274,13 @@ export interface SceneDTO {
   items: SceneItemDTO[];
   /** Transition used when switching into this scene; absent: the default transition. */
   transition?: TransitionChoice;
+  /** Saved sources that could not be opened; their settings are kept. */
+  missing?: MissingSourceDTO[];
+}
+
+export interface MissingSourceDTO {
+  name: string;
+  kind: SourceKind | "other";
 }
 
 export interface AudioSourceDTO {
@@ -333,6 +340,8 @@ export interface StudioSnapshot {
   availableSourceKinds: SourceKind[];
   activeScene: string | null;
   audio: AudioSourceDTO[];
+  /** Global audio sources that could not be opened. */
+  missingAudio: string[];
   video: VideoSettings;
   encoders: EncoderOption[];
   selectedEncoder: string;
