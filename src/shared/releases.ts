@@ -5,7 +5,7 @@
 export interface Release {
   version: string;
   date: string;
-  /** A 16:9 file beside the text; without it the default banner shows. */
+  /** A 16:9 file beside the text; without it the numbered banner `<version>.png` shows. */
   image?: string;
 }
 

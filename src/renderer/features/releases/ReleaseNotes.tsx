@@ -30,7 +30,7 @@ export function ReleaseNotesDialog({ releases, onClose }: { releases: readonly R
               if (!entry) return null;
               return (
                 <article key={release.version}>
-                  <img src={IMAGES[`./${release.image ?? "default.png"}`]} alt="" width={1600} height={900} className="h-auto w-full rounded-lg border" />
+                  <img src={IMAGES[`./${release.image ?? `${release.version}.png`}`]} alt="" width={1600} height={900} className="h-auto w-full rounded-lg border" />
                   <h3 className="mt-3 text-base font-semibold">{entry.title}</h3>
                   <p className="text-sm text-muted-foreground">
                     {t("updates.version", { version: release.version })} · <time dateTime={release.date}>{date.format(new Date(release.date))}</time>

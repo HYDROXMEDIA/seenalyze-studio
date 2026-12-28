@@ -21,7 +21,7 @@ describe("release notes", () => {
       expect(Object.keys(entries).sort()).toEqual(RELEASES.map((release) => release.version).sort());
       for (const entry of Object.values(entries)) expect(entry.title.trim() && entry.items.length > 0).toBeTruthy();
     }
-    for (const release of RELEASES) expect(existsSync(path.join(renderer, "features/releases", release.image ?? "default.png"))).toBe(true);
+    for (const release of RELEASES) expect(existsSync(path.join(renderer, "features/releases", release.image ?? `${release.version}.png`))).toBe(true);
   });
 
   test("shows what arrived since the last seen version", () => {

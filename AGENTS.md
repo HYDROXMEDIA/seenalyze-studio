@@ -55,7 +55,7 @@ bun run dist:mac | dist:win
 Follows the workspace `AGENTS.md` §11c. Every version bump adds release notes in the same change, without being asked.
 - Release list (newest first: version, date, optional `image`): `src/shared/releases.ts`.
 - Text (title and short items, every UI language): `src/renderer/features/releases/text.json` (banner in the same folder).
-- Picture: `default.png` beside the data is used when a release has no `image`. For a custom one, add a 16:9 file (1600×900, PNG, named `<version>.png`) in the same folder and set `image: "<version>.png"`.
+- Picture: `<version>.png` in the same folder, with the version number on it. After adding the release to the list, run `node ../../release-notes-kit/make-banners.cjs studio` from this folder: it draws one for every release that has none. For a custom one, save your own 16:9 file (1600×900, PNG, version number on it) under that name.
 - Window: `ReleaseNotes.tsx` there, also reachable from the updates card. `bun test src` checks the current version has notes.
 
 ## Verification
